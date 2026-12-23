@@ -222,7 +222,9 @@ const isO=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
 /* stage results only hold numbers, true/false and short plain words; anything else is dropped */
 const cleanRes=r=>{const o={};if(isO(r))for(const k of Object.keys(r).slice(0,20)){const v=r[k];if(typeof v==="number"&&Number.isFinite(v))o[k]=v;else if(typeof v==="boolean")o[k]=v;else if(typeof v==="string")o[k]=v.replace(/[<>&"'`]/g,"").slice(0,40)}return o};
 const cleanMis=x=>{const o={st:{},res:{},done:{}};if(!isO(x))return o;for(const k in o)if(isO(x[k]))o[k]=x[k];for(const k in o.res)o.res[k]=cleanRes(o.res[k]);for(const k in x)if(!(k in o))o[k]=x[k];return o};
-try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(isO(o)){if(isO(o.stars))for(const k in o.stars){const n=Math.round(+o.stars[k]);if(n>=1)ST.stars[k]=Math.min(3,n)}if(isO(o.m))for(const k in o.m)ST.m[k]=cleanMis(o.m[k]);ST.mute=!!o.mute}}catch(e){}
+const loadST=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(isO(o)){if(isO(o.stars))for(const k in o.stars){const n=Math.round(+o.stars[k]);if(n>=1)ST.stars[k]=Math.min(3,n)}if(isO(o.m))for(const k in o.m)ST.m[k]=cleanMis(o.m[k]);ST.mute=!!o.mute}}catch(e){}};loadST();
+/* Mission Control open in a second window: take over what it saves */
+addEventListener("storage",e=>{if(e.key!==KEY)return;ST.stars={};ST.m={};loadST();if(!$("home").hidden)home()});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
 const NAME=(()=>{try{return(JSON.parse(localStorage.getItem("robotAcademy2")||"{}").name||"").slice(0,20)}catch(e){return""}})();
 /* ---------- sound ---------- */

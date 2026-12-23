@@ -19,7 +19,7 @@ School.lesson({id:"tech-switches",who:"pixel",pip:"Pip was sitting on top of the
  goals:["How a switch can be turned on by another switch","How switches make decisions, and then sums","How a loop of switches remembers"],
  words:[["Transistor","A tiny switch with no moving parts, turned on and off by electricity."],["Logic gate","A few switches that give an answer from their inputs, such as AND, OR and NOT."],["Adder","Gates arranged to add two binary digits and a carry."],["Memory","A circuit that holds on to a 1 or a 0."],["Processor","The part of a computer that follows instructions."]],
  boss:["Can you build every kind of gate from just one kind?","Yes! A NAND gate is an AND with its answer flipped. Tie its two inputs together and you've got NOT. Put that NOT after another NAND and you've got AND. Flip both inputs first and you've got OR. Everything else is made from those three, so a whole computer could be built from NAND gates."],
- next:{place:"tech",level:10,text:"Wire up some gates in the Logic Lab."},
+ next:{place:"tech",level:13,text:"Wire up some gates in the Logic Lab."},
  scenes:[
  {title:"No tiny brain",bg:"lab",host:"pixel",items:[T("ck",780,250,"Three cards? Keep it simple",66),P("ti",780,170,"A computer from\nlight switches",86),A("ph",780,480,School.K.phone(),{in:"pop",scale:1.3})],beats:[
   {say:"Bolt was right. For a tiny pile, or one that's almost in order, the simple method wins. My clever one spends too long getting organised.",show:["ck@=tiny"]},

@@ -67,7 +67,7 @@ main{padding:14px max(16px,3vw) 30px}
 .panel h3{font-size:17px;margin:0 0 6px}
 .tabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
 .tab{font:700 14px Fredoka,sans-serif;border:2.5px solid var(--ink);border-radius:999px;background:#fff;padding:4px 10px;cursor:pointer;min-height:36px}
-.tab[aria-selected="true"]{background:var(--ink);color:#fff}
+.tab[aria-selected="true"],.tab[aria-checked="true"]{background:var(--ink);color:#fff}
 .parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:max(220px,calc(100vh - 330px));overflow:auto;padding:2px}
 .pt{border:2.5px solid #c9bfa8;border-radius:12px;background:#fffaf0;padding:4px 3px 5px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:grab;touch-action:pan-x pan-y;min-height:44px;user-select:none;-webkit-user-select:none;font:700 12.5px Nunito,sans-serif;line-height:1.15;text-align:center}
 .pt canvas{width:64px;height:44px;display:block;pointer-events:none}
@@ -1806,7 +1806,7 @@ function trainCard(c){const orig=hiDPI;hiDPI=()=>c;try{drawTrain(1e12,true)}fina
 function startRun(){stopRun();show("run");$("rName").textContent=meta.n||"New build";$("rAgain").textContent=RUNW[ws].again;$("rv").setAttribute("aria-label",RUNW[ws].label);$("sRun").setAttribute("aria-label",RUNW[ws].top);
   const SC=ws==="gar"?C.TRACK_IDS.map(id=>({id,n:C.TRACKS[id].n})):ws==="rkt"?C.SKY_IDS.map(id=>({id,n:C.SKY[id].n})):ws==="trn"?C.TSC_IDS.map(id=>({id,n:C.TSC[id].n})):ws==="mrb"?C.MSC_IDS.map(id=>({id,n:C.MSC[id].n})):C.SCENES[ws],cur=sceneBy[ws];
   $("scenes").setAttribute("aria-label",ws==="gar"?"Track":ws==="rkt"?"Launch day":ws==="trn"?"Weather and time":ws==="mrb"?"Where":"Scene");
-  $("scenes").innerHTML=SC.map(s=>`<button class="tab" type="button" role="radio" aria-checked="${s.id===cur}" aria-selected="${s.id===cur}" data-s="${s.id}">${s.n}</button>`).join("");
+  $("scenes").innerHTML=SC.map(s=>`<button class="tab" type="button" role="radio" aria-checked="${s.id===cur}" data-s="${s.id}">${s.n}</button>`).join("");
   $("scenes").querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{sceneBy[ws]=b.dataset.s;startRun()});
   if(ws==="gar"){startDrive();return}if(ws==="rkt"){startFlight();return}if(ws==="trn"){startTrain();return}if(ws==="mrb"){startMarbles();return}const scene=sceneBy.bb;
   const res=C.showOff(ed.b.parts,scene);const parts=C.clone(ed.b.parts);

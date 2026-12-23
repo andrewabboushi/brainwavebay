@@ -17,7 +17,7 @@ School.lesson({id:"engineering-floating",who:"gizmo",pip:"Pip was in the foil bo
  goals:["Why water pushes things up","Why the shape of a ship matters more than the metal","How to work out if anything will float"],
  words:[["Buoyancy","The upward push that water gives to anything in it."],["Density","How much something weighs for the space it takes up."],["Displaced","Moved out of the way."],["Pressure","How hard something pushes on each bit of a surface."]],
  boss:["A small boat floats in a pool with a heavy anchor on board. You throw the anchor over the side and it sinks. Does the water level in the pool go up or down?","It goes down. While the anchor is in the boat, the boat pushes aside enough water to match the anchor's weight, and that's a lot of water, because steel is heavy. On the bottom of the pool, the anchor only pushes aside its own small size."],
- next:{place:"engineering",text:"Then dive under the waves in the Deep Sea Dive expedition."},
+ next:{place:"launch-pad",text:"Dive under the waves in the Deep Sea Dive expedition at the Launch Pad."},
  scenes:[
  {title:"The bolt and the ship",bg:"outside",host:"gizmo",items:[open,P("ti",760,140,"Why steel ships float",70),T("la",760,240,"Three gears in a triangle: stuck!",50)],beats:[
   {say:"Did you work out the three gears? They jam. The third one would have to turn both ways at once, so nothing moves.",show:["la@=jam"],sfx:["thud@=jam"]},

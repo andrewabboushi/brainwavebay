@@ -48,6 +48,6 @@ const Path = (() => {
     if (i > 0) { const p = L.stops[i - 1]; return p.open ? `${p.any ? `Finish ${p.left} more` : "Finish 12"} ${p.left === 1 ? "stage" : "stages"} in ${p.the} to clear this fog.` : `This is stop ${i + 1}. Your next stop is ${L.stops[L.next].the}.`; }
     return L.all ? "Switch the lighthouse on to open this." : "This opens when the lighthouse is lit again.";
   }
-  return { NEED, ALL, KEY, STOPS, PRIZES, look, open, due, mark, why, stages, read };
+  return { NEED, ALL, KEY, STOPS, PRIZES, clean: stars, look, open, due, mark, why, stages, read };
 })();
 if (typeof module !== "undefined") module.exports = Path;

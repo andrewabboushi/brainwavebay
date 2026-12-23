@@ -24,7 +24,7 @@ const Stop = (() => {
   const firstOpen = () => { for (let i = 0; i < Path.ALL; i++) if (!got(i)) return i; return -1; };
 
   function home(o) {
-    O = o; const L = line(), n = count(0, N), now = L.fog ? -1 : firstOpen(), me = Path.STOPS[at()];
+    O = o; O.ST.stars = Path.clean(O.ST.stars, Path.ALL); const L = line(), n = count(0, N), now = L.fog ? -1 : firstOpen(), me = Path.STOPS[at()];
     const stage = i => { const s = O.ST.stars[i] || 0, shut = !!L.fog || locked(i); return `<li><button type="button" class="sp-s${s ? " ok" : ""}${i === now ? " now" : ""}" data-i="${i}" ${shut ? "disabled" : ""} aria-label="Stage ${i + 1}, ${O.LV[i].n}${s ? `, finished with ${s} ${s === 1 ? "star" : "stars"}` : i === now ? ", next" : ", not open yet"}"><b>${s ? TICK : i + 1}</b>${O.LV[i].n}${s ? `<i aria-hidden="true">${"★".repeat(s)}</i>` : ""}</button></li>`; };
     const world = w => `<section style="--c:${O.W[w].c}"><h2>${O.W[w].n}</h2><ol>${[0, 1, 2].map(k => stage(w * 3 + k)).join("")}</ol></section>`;
     const deep = n < N ? "Two extra worlds. They open after stage 12." : "Two extra worlds, whenever you like.";
@@ -39,6 +39,9 @@ const Stop = (() => {
     if (O.extra) O.extra(el("spExtra"));
     el("home").hidden = false; el("play").hidden = true; el("win").hidden = true;
   }
+
+  /* the same building open in a second window: take over the stars it saves, so an older copy never overwrites newer ones */
+  addEventListener("storage", e => { if (!O || e.key !== Path.STOPS[at()].key) return; const s = Path.read(e.key); O.ST.stars = Path.clean(s && s.stars, Path.ALL); if (!el("home").hidden) O.home(); });
 
   /* the win card: was = Stop.before() taken before the stars were saved */
   const before = () => ({ path: count(0, N) === N, w: O.W.map((_, w) => [0, 1, 2].every(k => got(w * 3 + k))) });

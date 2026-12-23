@@ -5,6 +5,8 @@ let ST;try{ST=Rules.cleanSave(JSON.parse(localStorage.getItem(KEY)||"null"))}cat
 let vi=0,V=Data.VEHICLES[0],CK=.36;/* CK: size in the yard */const setCar=k=>{vi=k;V=Data.VEHICLES[k];ST.car=V.id;Art.use(V.id);CK=V.ck||.36},noun=()=>V.noun||"car",I=i=>vi*6+i,got=i=>ST.stars[I(i)]||0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
 setCar(Data.VEHICLES.findIndex(v=>v.id===ST.car));
+/* The Garage open in a second window: take over what it saves, so an older copy never overwrites newer stars */
+addEventListener("storage",e=>{if(e.key!==KEY)return;let n;try{n=Rules.cleanSave(JSON.parse(e.newValue))}catch(x){return}ST.stars=n.stars;ST.seal=n.seal;ST.best=n.best;if(!$("home").hidden){ST.prog=n.prog;ST.setup=n.setup;home()}});
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const total=()=>Object.values(ST.stars).reduce((a,b)=>a+b,0),stars=n=>`<span class="st" role="img" aria-label="${n} of 3 stars">${[1,2,3].map(i=>`<span class="${i<=n?"on":""}">★</span>`).join("")}</span>`;
 const built=()=>[0,1,2].every(got),setup=()=>ST.setup[V.id];

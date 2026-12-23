@@ -11,7 +11,7 @@ function load(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY)||"null")}c
   const S={seen:{},mute:o.mute===true,cc:o.cc!==false,rate:RATES.includes(o.rate)?o.rate:1,last:byId(o.last)?o.last:null};
   if(o.seen&&typeof o.seen==="object")for(const l of ALL){const v=o.seen[l.id];if(v&&typeof v==="object")S.seen[l.id]={t:Number.isFinite(v.t)&&v.t>0?v.t:0,d:v.d?1:0}}
   return S}
-let S=load();const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let S=load();/* a second window: take over what it has watched */addEventListener("storage",e=>{if(e.key!==KEY)return;S.seen=load().seen;if(!$("shelf").hidden)shelf()});const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ---------- shelf ---------- */
 let filt="all";
@@ -83,7 +83,7 @@ async function open(l){const play=auto;auto=false;P.stop();P.C=null;cur=l;L=null
   $("goals").innerHTML=d.goals?`<h3>What you will find out</h3><ul>${d.goals.map(g=>`<li>${esc(g)}</li>`).join("")}</ul>`:"";
   $("words").innerHTML=d.words?`<h3>Words to know</h3><dl>${d.words.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("")}</dl>`:"";
   $("boss").innerHTML=d.boss?`<h3>Boss question</h3><p>${esc(d.boss[0])}</p><details><summary>Show the answer</summary><p>${esc(d.boss[1])}</p></details>`:"";
-  const pc=d.next&&SUBJECTS.find(s=>s.play===d.next.place),fog=pc&&pc.place!=="Brainwave Bay"&&!Path.open(d.next.place);$("next").innerHTML=pc?fog?`<h3>Play it later</h3><p>${esc(d.next.text)}</p><p>${pc.place} is still in the fog. ${Path.why(d.next.place)}</p><button class="btn go" type="button">See it on the map</button>`:`<h3>Now play it</h3><p>${esc(d.next.text)}</p><button class="btn go" type="button">Go to ${pc.place}</button>`:"";if(pc)$("next").querySelector("button").onclick=()=>{P.stop();save();playPlace(d.next)};
+  const pc=d.next&&(d.next.place==="launch-pad"?{place:"the Launch Pad"}:SUBJECTS.find(s=>s.play===d.next.place)),fog=pc&&pc.place!=="Brainwave Bay"&&!Path.open(d.next.place);$("next").innerHTML=pc?fog?`<h3>Play it later</h3><p>${esc(d.next.text)}</p><p>${pc.place[0].toUpperCase()+pc.place.slice(1)} is still in the fog. ${Path.why(d.next.place)}</p><button class="btn go" type="button">See it on the map</button>`:`<h3>Now play it</h3><p>${esc(d.next.text)}</p><button class="btn go" type="button">Go to ${pc.place}</button>`:"";if(pc)$("next").querySelector("button").onclick=()=>{P.stop();save();playPlace(d.next)};
   $("script").innerHTML=C.video?C.caps.map(c=>`<p>${esc(c.text)}</p>`).join(""):C.scenes.map(s=>`${s.def.title?`<h4>${esc(s.def.title)}</h4>`:""}${s.def.beats.some(b=>b.by)?s.def.beats.filter(b=>b.say).map(b=>`<p><b>${CAST[b.by||s.def.host||d.who].n}:</b> ${esc(School.shown(b.say))}</p>`).join(""):`<p>${s.def.beats.map(b=>esc(School.shown(b.say))).join(" ")}</p>`}`).join("");
   if(play)P.play()}
 function go(id){if(location.hash!=="#"+id)location.hash=id;else route()}
