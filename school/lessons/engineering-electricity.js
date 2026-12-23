@@ -1,0 +1,58 @@
+/* E6. What electricity actually does. Drift speed for 1 A in 1 mm2 of copper: I / (n A e) = 1 / (8.5e28 x 1e-6 x 1.6e-19) = 0.07 mm/s. A garden snail
+   manages about 1 mm/s or more. The signal in a cable goes at roughly half to nine tenths of light speed. Mains current reverses 50 or 60 times a second. */
+{
+const{ink,C,T,P,B,A,D,t,dot,box,line,arrow,at,g:G,q,qa,op,tr,rnd,range,e,cl,mix,S,win}=School.K,PI=Math.PI;
+/* a loop: battery on the left, switch at the top, lamp on the right */
+const PT=[[450,180],[1130,180],[1130,560],[450,560]],LEN=[680,380,680,380],TOT=2120,on=d=>{d=((d%TOT)+TOT)%TOT;let j=0;while(d>LEN[j]){d-=LEN[j];j++}const a=PT[j],b=PT[(j+1)%4],u=d/LEN[j];return[mix(a[0],b[0],u),mix(a[1],b[1],u)]};
+const cell=`<rect x="-46" y="-70" width="92" height="130" rx="10" fill="${ink}"/><rect x="-46" y="-70" width="92" height="46" fill="${C.orange}"/><rect x="-18" y="-88" width="36" height="18" fill="#c6cddd" ${S(4)}/><rect x="-46" y="-70" width="92" height="130" rx="10" fill="none" ${S(6)}/>`;
+const loop=(id,o={})=>D(id,g=>{g.innerHTML=`<path d="M450 180H1130V560H450z" fill="none" ${S(o.fat||34)}/><path d="M450 180H1130V560H450z" fill="none" ${S((o.fat||34)-10,"#f0c79a")}/>`+range(40,()=>dot(0,0,9,C.blue,3)).map(x=>`<g class="e">${x}</g>`).join("")+at(450,376,cell)+(o.sw?box(730,150,120,60,"#fff7e0",6,0)+G("sw",`<path d="M0 0H-120" ${S(14,C.brick)}/>`)+dot(730,180,12,ink,0)+dot(850,180,12,ink,0):"")+G("b0",at(1130,400,School.K.bulb(0),1.5))+G("b1",at(1130,400,School.K.bulb(1),1.5));const es=qa(g,"e"),[sw,b0,b1]=q(g,"sw","b0","b1");
+ return(s,TT,m)=>{const v=m("on"),live=o.live||v>.25;es.forEach((c,i)=>{const base=i*TOT/40,d=o.ac?6*Math.sin(TT*16):(o.live?TT*(o.v||26):v>.25?(v-.25)*(o.v||26):0),p=on(base+d);tr(c,p[0]+1.5*Math.sin(TT*13+i*5),p[1]+1.5*Math.cos(TT*11+i*3))});if(sw)sw.setAttribute("transform",`translate(850 180) rotate(${(28*(1-e(v,.25))).toFixed(1)})`);op(b1,live?1:0);op(b0,live?0:1)}});
+const pipe=D("mp",g=>{g.innerHTML=box(430,300,680,96,"#dff4ff",20,8)+range(15,i=>`<g class="b">${dot(0,0,36,i?C.blue:C.red,5)}</g>`).join("")+`<rect x="430" y="300" width="680" height="96" rx="20" fill="none" ${S(8)}/>`+t(770,500,"A pipe that's already full",54);const bs=qa(g,"b");return(s,TT,m)=>{const v=m("push"),k=v<0?0:e(v/.28);bs.forEach((b,i)=>{let x=392+i*75.5+k*75.5,y=348;if(i===9&&k>0){const u=Math.max(0,v-.2);x+=Math.min(u,.5)*150;y+=u*u*260}if(i>9){op(b,0);return}if(i===0)op(b,1);tr(b,x,Math.min(y,640))})}});
+const snail=D("sn",g=>{g.innerHTML=`<path d="M400 330H1210" ${S(40)}/><path d="M400 330H1210" ${S(28,"#f0c79a")}/><path d="M400 560H1210" ${S(8)}/>`+G("el",dot(0,0,14,C.blue,4))+G("sl",`<path d="M-60 0h110q26 0 26-26v-34" fill="none" ${S(26)}/><path d="M-60 0h110q26 0 26-26v-34" fill="none" ${S(15,"#d9c07a")}/><circle cx="-4" cy="-38" r="40" fill="#c0703a" ${S(6)}/><path d="M-4-38q14-14 14 4t-26 8-6-34 40 2" fill="none" ${S(5)}/><path d="M72-66l-8-24M80-66l10-22" ${S(5)}/>`)+t(800,270,"Electron: under a tenth of a millimetre a second",42)+t(800,640,"Snail: about a millimetre a second",42);const[a,b]=q(g,"el","sl");return(s,TT,m)=>{const v=Math.max(0,m("go"));tr(a,430+v*4,330);tr(b,470+v*56,548)}});
+/* the water version of push, flow and squeeze */
+const water=D("wt",g=>{g.innerHTML=G("tk",`<path d="M400 120V520H600V120" fill="#dff4ff" ${S(0)}/><rect class="lv" x="404" width="192" fill="#6cc3ee"/><path d="M400 120V520M600 120V420M600 520H400" fill="none" ${S(9)}/>`)+`<path class="pp" fill="#6cc3ee" ${S(8)}/>`+range(16,()=>dot(0,0,8,"#fff",3)).map(x=>`<g class="d">${x}</g>`).join("")+G("l1",t(500,96,"Voltage",52,C.brick))+G("l2",t(1120,360,"Current",52,C.blue))+G("l3",t(850,360,"Resistance",52,C.purple))+t(820,640,"",56,ink,"middle","eq");const lv=g.querySelector(".lv"),pp=g.querySelector(".pp"),ds=qa(g,"d"),ls=q(g,"l1","l2","l3"),eq=g.querySelector(".eq");let ph=0,lt=0;
+ return(s,TT,m)=>{const h=mix(170,360,e(m("vu"),1.4)),n=e(m("ru"),1.2),w=mix(34,13,n),sp=(h/170)*(w/34);lv.setAttribute("y",520-h);lv.setAttribute("height",h);pp.setAttribute("d",`M600 436H740V${(470-w).toFixed(1)}H960V436H1200V504H960V${(470+w).toFixed(1)}H740V504H600`);const hv=Math.max(0,m("vu")),hr=Math.max(0,m("ru"));ph=TT*70+hv*70*1.1-hr*70*1.35;ds.forEach((d,i)=>{const x=600+((ph+i*38)%608+608)%608;tr(d,x,470+(x>740&&x<960?0:12*Math.sin(i*2.3)))});ls.forEach((l,i)=>op(l,m("l"+(i+1))*4));eq.textContent=m("eq")>=0?"Current = voltage ÷ resistance":""}});
+const fil=D("fi",g=>{g.innerHTML=`<rect class="hot" x="400" y="210" width="800" height="300" rx="30" fill="#ffd9a0" ${S(8)}/>`+range(18,i=>`<g class="a">${dot(0,0,34,"#d98a4a",6)}</g>`).join("")+range(12,()=>`<g class="e">${dot(0,0,13,C.blue,4)}</g>`).join("")+t(800,590,"Bump, bump, bump: heat and light",52,"#fff");const as=qa(g,"a"),es=qa(g,"e"),h=g.querySelector(".hot");return(s,TT,m)=>{const k=e(m("hot"),3);h.setAttribute("fill",k<.5?`rgb(255,${Math.round(236-60*k)},${Math.round(200-150*k)})`:`rgb(255,${Math.round(206+90*(k-.5))},${Math.round(125-90*(k-.5))})`);as.forEach((a,i)=>tr(a,470+(i%6)*132+(3+9*k)*Math.sin(TT*(17+i%5)+i),280+(i/6|0)*82+(3+9*k)*Math.cos(TT*(19+i%4)+i*2)));es.forEach((x,i)=>{const X=420+((TT*42+i*66)%760);tr(x,X+7*Math.sin(TT*9+i*4),322+(i%2)*82+22*Math.sin(TT*6+i*3))})}});
+const stall=D("st",g=>{g.innerHTML=`<g transform="rotate(24 760 370)"><path d="M540 370q40-60 160-52t280 60q-300 24-400 14-40-6-40-22z" fill="#e6ebf5" ${S(6)}/></g>`+range(4,i=>`<path class="c" d="M0 0a26 26 0 1 1-26 26" fill="none" ${S(9,C.brick)}/>`).join("")+range(3,i=>`<path d="M370 ${450+i*46}q260 ${10-i*6} 420 ${70-i*10}" fill="none" ${S(8,C.blue)}/>`).join("")+`<path d="M370 340q120-60 230-90t330-30" fill="none" ${S(8,C.brick)}/>`;const c=qa(g,"c");return(s,TT)=>c.forEach((x,i)=>tr(x,790+i*88,290+i*34+6*Math.sin(TT*4+i),TT*-160+i*70))});
+School.lesson({id:"engineering-electricity",who:"gizmo",pip:"Pip was racing the snail along the wire.",
+ goals:["Why the light is instant when electrons are slow","What voltage, current and resistance really mean","What a lamp uses up, and what it doesn't"],
+ words:[["Electron","A tiny charged particle. In metals, some of them are free to move."],["Current","How much charge flows past each second. Measured in amps."],["Voltage","How hard the charge is being pushed. Measured in volts."],["Resistance","How much a material gets in the way. Measured in ohms."],["Circuit","A complete loop for the current to go around."]],
+ boss:["A battery lights a bulb. Is there less current after the bulb than before it?","No, it's exactly the same. Electrons can't disappear, and they can't pile up in the wire, so just as many leave the bulb as go in. What the bulb takes is their energy. It's like a water wheel: the river turns the wheel, but all of the water carries on."],
+ next:{place:"engineering",level:7,text:"Wire things up in the Circuit Lab."},
+ scenes:[
+ {title:"Slower than a snail",bg:"outside",host:"gizmo",items:[stall,T("sl",1060,250,"Stall!",80,C.brick),P("ti",770,110,"What electricity\nactually does",82),A("bu",770,440,School.K.bulb(1),{in:"pop",scale:1.6}),snail,School.K.pip(700,304,.5)],beats:[
+  {say:"Tilt a wing too far, and the air can't follow the top any more. It breaks away in a mess of swirls, and the lift drops. That's called a stall.",show:["st@0.02","sl@=breaks"],sfx:["wrong@=breaks"]},
+  {say:"Now, flick a light switch, and the light comes on at once. So the electrons must race down the wire, mustn't they?",hide:["st","sl"],show:["ti@0.02","bu@=light"]},
+  {say:"They don't. In an ordinary wire, they crawl along so slowly that a snail would leave them behind.",hide:["ti","bu"],show:["sn@0.02","pip@0.02"],mark:["go@=snail"],sfx:["ding@=snail"],dur:9},
+  {say:"In a whole hour, one electron might move about the length of your arm. So how can the light be instant?",gap:1}]},
+ {title:"The full pipe",bg:"paper",host:"gizmo",items:[pipe],beats:[
+  {say:"Here's the trick. Think of a pipe that's already full of marbles, from one end to the other.",show:["mp@0.1"]},
+  {say:"Push one in at this end.",mark:["push@=Push"],sfx:["tick@=Push","pop@=end"],dur:3.5},
+  {say:"One pops out at the far end, straight away! No marble went the whole way. They all just shuffled along by one."},
+  {say:"A wire is like that. It's already full of electrons, before you ever touch the switch.",act:["hop@=already"]}]},
+ {title:"All together now",bg:"paper",host:"gizmo",items:[loop("lp",{sw:1})],beats:[
+  {say:"So here's a circuit. The blue dots are electrons. They're everywhere in the loop, but with a gap at the switch, they can't go anywhere.",show:["lp@0.02"]},
+  {say:"Close the switch.",mark:["on@=Close"],sfx:["tick@=Close","ding@0.7"],dur:4},
+  {say:"They all start moving together, right round the loop. The ones already inside the lamp do the work. Nobody has to wait for a delivery."},
+  {say:"The message to get moving does travel fast, though. It's an electric push, and it rushes along the wire at more than half of the speed of light."}]},
+ {title:"Push, flow and squeeze",bg:"paper",host:"gizmo",items:[water],beats:[
+  {say:"Engineers use three words for this, and water makes them easy to picture.",show:["wt@0.05"]},
+  {say:"Voltage is the push. Raise the water higher, and it pushes harder. A bigger battery does the same.",mark:["l1@=Voltage","vu@=Raise"],dur:7.5,sfx:["pop@=Voltage"]},
+  {say:"Current is the flow. It's how much goes past every second. More push gives you more flow.",mark:["l2@=Current"],sfx:["pop@=Current"]},
+  {say:"Resistance is the squeeze. Make the pipe thinner, and less gets through.",mark:["l3@=Resistance","ru@=thinner"],dur:6.5,sfx:["pop@=Resistance"]},
+  {say:"Put them together, and you've got the most useful rule in electronics. The current is the voltage, divided by the resistance. It's called Ohm's law.",mark:["eq@=current"],sfx:["ding@=Ohm's"]}]},
+ {title:"Where the light comes from",bg:"space",host:"gizmo",items:[fil],beats:[
+  {say:"Inside an old-fashioned bulb is a very thin wire, with lots of resistance. The electrons keep bumping into the atoms, and every bump makes the atoms shake.",show:["fi@=thin"]},
+  {say:"Shaking atoms means heat. It gets so hot that it glows. That's your light!",mark:["hot@0.05"],sfx:["ding@=glows"]},
+  {say:"Modern lamps are smarter. In an LED, electrons drop into lower energy spots, and each drop gives out a little flash. It wastes far less heat."}]},
+ {title:"The electrons in your house",bg:"paper",host:"gizmo",items:[loop("ac",{live:1,ac:1})],beats:[
+  {say:"It gets even stranger. The electricity in your walls keeps changing direction, fifty or sixty times every second, depending on where you live.",show:["ac@0.02"]},
+  {say:"So the electrons don't travel anywhere. They wiggle back and forth, by much less than the width of a hair.",act:["shake@=wiggle"]},
+  {say:"The electrons in your lamp didn't come from the power station. They were in the wire when you bought it. What you pay for is the wiggle!",sfx:["ding@=wiggle"],act:["hop@=wiggle"]}]},
+ {title:"The boss question",bg:"boss",host:"gizmo",items:[School.K.boss(),loop("bq",{live:1}),T("a",790,246,"Before",48,C.yellow),T("b",790,526,"After",48,C.yellow)],beats:[
+  {say:"Slow electrons, a fast push, and a loop that's always full. You're ready for the boss.",show:["boss@=boss"],sfx:["ding@=boss"]},
+  {say:"Here's a battery and a bulb. I measure the current in the wire before the bulb. Then I measure it after the bulb.",show:["bq@0.02","a@=before","b@=after"],sfx:["tick@=before","tick@=after"]},
+  {say:"The bulb is shining away. So it must be using something up. Is there less current afterwards?"},
+  {call:true,x:790,y:350},
+  {say:"Before you say yes, ask yourself where the missing electrons would go."}]}]});
+}

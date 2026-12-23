@@ -1,0 +1,28 @@
+.bay{position:relative;width:100%;overflow:hidden;background:#3d9fd0;font-family:Fredoka,"Trebuchet MS",sans-serif;--k:1;user-select:none}
+.bay canvas,.bay .top,.bay .far,.bay .flat,.bay .flat>img,.poster{position:absolute;inset:0;width:100%;height:100%}
+.bay canvas{opacity:0;transition:opacity .4s}.bay.on canvas{opacity:1}.poster{filter:blur(12px) saturate(.6);transition:opacity .4s}.bay.on .poster{opacity:0}
+.sky,.veil{position:absolute;inset:0 0 auto}.sky{background:linear-gradient(#4fa9ea,#9fd6f6 55%,#ffeccb 85%,#ffe2b8)}
+.veil{height:32%;background:linear-gradient(#5f7fa8,#a9bed6);opacity:0}
+.far path{fill:#8fb4da;opacity:.75}
+.clouds img{position:absolute;will-change:transform}
+.top i,.flat i,.gear{position:absolute;display:block}.top i[hidden]{display:none}
+.lampdot{border-radius:50%;background:radial-gradient(#ffd0c8,#ff5a5a88 35%,#ff5a5a00 70%);animation:lampdot 2.6s ease-in-out infinite}
+.lid{background:#f0bb35;border-radius:50%;transform:scaleY(0);transform-origin:50% 0;animation:lid 6s infinite}
+.pane{background:#7fd6dc;border-radius:2px;opacity:0;animation:pane 16s infinite}
+.gear{transform:scaleY(.8207)}.gear{transform-origin:50% 0}.gear img{display:block;width:100%;animation:gear 14s linear infinite;transform-origin:50% 50%}
+.puff{border-radius:50%;background:radial-gradient(#fff,#fff8 45%,#fff0 70%);opacity:0;animation:puff 7s linear infinite}
+@keyframes lampdot{0%,100%{opacity:.15}50%{opacity:1}}@keyframes lid{0%,92%,100%{transform:scaleY(0)}95%,97%{transform:scaleY(1)}}
+@keyframes pane{0%,55%,100%{opacity:0}58%,90%{opacity:1}}@keyframes gear{to{transform:rotate(360deg)}}
+@keyframes puff{0%{opacity:0;transform:translateY(0) scale(.7)}25%{opacity:.8}100%{opacity:0;transform:translateY(-170%) scale(2)}}
+.calm i,.calm .gear img,.calm .sign{animation:none!important}.plain .far{display:none}
+.flat i{border-radius:50%;background:radial-gradient(#eef3fa 35%,#dfe8f3e0 55%,#dfe8f300 71%)}
+.sign{position:absolute;transform:translate(-50%,-50%) scale(clamp(.62,var(--k),1.25));display:flex;align-items:center;height:30px;padding:0 15px;border:0;border-radius:15px;background:linear-gradient(#fffdf6,#fff1d2);box-shadow:0 2.5px 0 #d9c6a0,0 6px 10px #10254a55;color:#26304a;font:600 17.5px/30px Fredoka,"Trebuchet MS",sans-serif;white-space:nowrap;cursor:pointer}
+.tall .sign{transform:translate(-50%,-50%) scale(clamp(.8,var(--k),1.2))}
+.sign b{flex:none;width:34px;height:34px;margin:0 9px 0 -19px;border-radius:50%;background:linear-gradient(#ffe07a,#ffbd2e);box-shadow:0 2.5px 0 #c98a12,inset 0 0 0 2.5px #ffbd2e,inset 0 0 0 4px #fff9;color:#5b3a00;font:600 19px/34px Fredoka,sans-serif;text-align:center}
+.sign svg{display:block;width:20px;margin:7px}.sign path{fill:none;stroke:#5b3a00;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.sign.shut{background:none;box-shadow:none;padding:0;cursor:default}.sign.shut b{margin:0;background:linear-gradient(#c3ccda,#9aa6ba);box-shadow:0 2.5px 0 #717d93,inset 0 0 0 2.5px #9aa6ba,inset 0 0 0 4px #fff7;color:#fff}
+.sign.next{animation:next 2.2s ease-in-out infinite}.sign.next b{background:linear-gradient(#3fdcbd,#16aa8c);box-shadow:0 2.5px 0 #0c7a64,inset 0 0 0 2.5px #16aa8c,inset 0 0 0 4px #fff9;color:#fff}
+@keyframes next{0%,100%{box-shadow:0 2.5px 0 #d9c6a0,0 6px 10px #10254a55,0 0 0 3px #ffe27a}50%{box-shadow:0 2.5px 0 #d9c6a0,0 6px 10px #10254a55,0 0 14px 9px #ffe27acc}}
+.sign:focus-visible{outline:3px solid #26304a;outline-offset:3px}
+.calm .sign.next{box-shadow:0 2.5px 0 #d9c6a0,0 6px 10px #10254a55,0 0 10px 6px #ffe27a}
+.hit{position:absolute;padding:0;border:0;background:none;cursor:pointer;border-radius:30%}.hit:focus-visible{outline:3px solid #26304a;outline-offset:2px;background:#ffe27a33}

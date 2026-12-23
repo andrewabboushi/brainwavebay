@@ -1,0 +1,48 @@
+/* A15. The harness. "Agent = Model + Harness" and the parts of a harness: LangChain, "The anatomy of an agent harness".
+   MCP, the Model Context Protocol: announced November 2024, given to a foundation under the Linux Foundation in December 2025 (Wikipedia). 5 apps x 6 tools = 30 connections, against 5 + 6 = 11. */
+{
+const{ink,C,T,P,B,A,D,t,dot,box,line,arrow,at,g:G,q,qa,op,tr,rnd,range,e,cl,mix,S,tiles,cast,person,gear}=School.K,GR="#2f8f3c",MO="#c9efc0",HA="#ffe2b8",ME="#cfe4ff";
+const chat=(id,R,y0=60,h=92)=>D(id,g=>{g.innerHTML=R.map(([w,s],i)=>{const c={you:ME,model:MO,harness:HA}[w];return`<g class="r">${box(330,y0+i*h,190,h-14,c,14,5)}${t(425,y0+i*h+h/2+7,w==="you"?"You":w==="model"?"Model":"Harness",42)}${box(532,y0+i*h,700,h-14,"#fff",14,5)}${t(556,y0+i*h+h/2+8,s,43,ink,"start")}</g>`}).join("");const r=qa(g,"r");return(s,TT,m)=>r.forEach((x,i)=>op(x,m("r"+i)*3))});
+const jar=D("ja",g=>{g.innerHTML=at(780,330,`<path d="M-120-150h240v30q30 20 30 60v180q0 40-40 40h-220q-40 0-40-40v-180q0-40 30-60z" fill="#dff4ff" opacity=".8"/><g class="b"><path d="M-80 30q-30-60 20-90 40-40 90-10 60 0 60 60 10 60-50 70-80 20-120-30z" fill="${C.pink}" ${S(6)}/><path d="M-50 0q30-20 40 10t50-10M-30 40q30-20 60 0" fill="none" ${S(5)}/></g><path d="M-120-150h240v30q30 20 30 60v180q0 40-40 40h-220q-40 0-40-40v-180q0-40 30-60z" fill="none" ${S(7,"#7aa7c7")}/><rect x="-134" y="-184" width="268" height="40" rx="10" fill="#8a97bd" ${S(6)}/>`)+G("h",at(590,360,`<path d="M0 0Q-60-10-90-60" fill="none" ${S(30)}/><path d="M0 0Q-60-10-90-60" fill="none" ${S(18,"#ffd9b0")}/>`+dot(-94,-74,30,"#ffd9b0",5))+at(970,360,`<path d="M0 0Q60-10 90-60" fill="none" ${S(30)}/><path d="M0 0Q60-10 90-60" fill="none" ${S(18,"#ffd9b0")}/>`+dot(94,-74,30,"#ffd9b0",5))+t(780,610,"Agent = model + harness",58,C.brick));const[h,b]=q(g,"h","b");return(s,TT,m)=>{op(h,m("h")*3);tr(b,0,8*Math.sin(TT*1.7),0,1)}});
+const parts=D("pa",g=>{const R=["Instructions","Tools","Memory","Permissions","The loop"];g.innerHTML=dot(780,330,100,MO,7)+t(780,346,"Model",56)+R.map((s,i)=>{const a=-Math.PI/2+i*2*Math.PI/5,x=780+330*Math.cos(a),y=335+235*Math.sin(a);return`<g class="r">${line([[780+110*Math.cos(a),330+110*Math.sin(a)],[780+215*Math.cos(a),332+170*Math.sin(a)]],C.purple,9)}${box(x-145,y-40,290,80,HA,16,5)}${t(x,y+16,s,48)}</g>`}).join("");const r=qa(g,"r");return(s,TT,m)=>r.forEach((x,i)=>op(x,m("r"+i)*3))});
+const loop=D("lp",g=>{const P0=[[780,120,"Think",MO],[1050,330,"Ask for a tool",MO],[780,540,"Run it",HA],[510,330,"Read the result",MO]];g.innerHTML=P0.map(([x,y],i)=>{const[X,Y]=P0[(i+1)%4],dx=X-x,dy=Y-y;return arrow(x+dx*.32,y+dy*.32,x+dx*.68,y+dy*.68,C.purple,11)}).join("")+P0.map(([x,y,s,c])=>`<g>${box(x-180,y-46,360,92,c,20,6)}${t(x,y+16,s,46)}</g>`).join("")+`<g class="k">${dot(0,0,20,C.yellow,6)}</g>`+t(780,346,"",60,C.brick,"middle","n");const[k,n]=q(g,"k","n");return(s,TT,m)=>{const u=TT*.8,i=Math.floor(u),p=e(u-i,.7),a=P0[i%4],b=P0[(i+1)%4];tr(k,mix(a[0],b[0],p),mix(a[1],b[1],p)-62,0,1)}});
+const plugs=D("pl",g=>{const X=i=>440+i*170,Y=i=>390+i*140;g.innerHTML=G("a",range(5,i=>range(6,j=>`<path d="M${X(i)} 150L${X(0)-30+j*148} 520" ${S(4,"#b88a5a")}/>`).join("")).join(""))+G("b",range(5,i=>`<path d="M${X(i)} 150L780 335" ${S(7,GR)}/>`).join("")+range(6,j=>`<path d="M${X(0)-30+j*148} 520L780 335" ${S(7,GR)}/>`).join("")+box(640,290,280,90,"#8fd14f",18,6)+t(780,352,"One plug",56))+range(5,i=>box(X(i)-62,70,124,80,ME,14,5)+t(X(i),126,"App",46)).join("")+range(6,j=>box(X(0)-92+j*148,520,124,80,HA,14,5)+t(X(0)-30+j*148,576,"Tool",46)).join("")+G("na",t(780,668,"5 × 6 = 30 connections",52,C.brick))+G("nb",t(780,668,"5 + 6 = 11 connections",52,GR));const[a,b,na,nb]=q(g,"a","b","na","nb");return(s,TT,m)=>{const v=e(m("go"),.6);op(a,1-v);op(b,v);op(na,(1-v)*(m("n")>=0?1:0));op(nb,v)}});
+const race=D("rc",g=>{g.innerHTML=[["Model A","Harness 1"],["Model B","Harness 2"]].map(([a,b],i)=>box(400+i*400,220,340,90,MO,18,6)+t(570+i*400,282,a,56)+box(400+i*400,322,340,90,HA,18,6)+t(570+i*400,384,b,56)).join("")+t(770,346,"or",1,"#fff0");return()=>{}});
+School.lesson({id:"ai-harness",who:"quill",pip:"Pip had climbed onto the lid of the jar.",
+ goals:["How software gives a model hands","What a harness does, and what an agent is","What MCP is for"],
+ words:[["Harness","All the ordinary software round a model: instructions, tools, memory, permissions and the loop that keeps it going."],["Tool","Something the harness can do for the model, such as searching or running a program."],["Agent","A model in a harness, working through a job in several steps."],["MCP","Model Context Protocol: an agreed way to connect AI apps to tools, like one standard plug."]],
+ boss:["Two models, two harnesses. How would you find out which pair is best?","Try all four combinations on the same set of jobs, chosen by you, where you already know what a good result looks like. Changing only one thing at a time tells you which part made the difference. And do it enough times to be sure that it wasn't luck. The next lesson is all about fair races."],
+ next:{place:"robot-lab",text:"Join a sensor, a rule and a motor in the Robot Lab."},
+ scenes:[
+ {title:"A brain in a jar",bg:"paper",host:"quill",items:[jar,School.K.pip(780,126,.6)],beats:[
+  {say:"How does something that only writes words ever do anything? On its own, a model's a bit like a brain in a jar. Full of ideas, and no hands."},
+  {say:"So we give it some. The hands are ordinary software, called a harness. Put the two together, and you've got what people call an agent.",mark:["h@=hands are"],sfx:["pop@=hands are"],act:["hop@=agent"]}]},
+ {title:"Passing notes",bg:"paper",host:"quill",items:[chat("c0",[["you","Will it rain on our picnic?"],["model","WEATHER for Saturday, please"],["harness","(really looks it up)"],["harness","Saturday: rain, 80%"],["model","Yes, probably. Take a coat!"]])],beats:[
+  {say:"Here's the trick, and it's simpler than you'd think. You ask: will it rain on our picnic? The model can't know that. So it writes a special kind of note.",mark:["r0@0","r1@=special"],sfx:["tick@=special"]},
+  {say:"The harness is watching for notes like that. It doesn't show it to you. It really goes and looks up the weather.",mark:["r2@=really"],sfx:["whoosh@=really"]},
+  {say:"Then it puts the result on the desk, for the model to read. And now the model can answer you.",mark:["r3@=result","r4@=answer"],sfx:["ding@=answer"]},
+  {say:"The green lines are the only things the model did. It wrote two notes. Everything else was ordinary software. That's all that hands are."}]},
+ {title:"Round the loop",bg:"paper",host:"quill",items:[loop],beats:[
+  {say:"Now let it go round more than once. Think. Ask for a tool. The harness runs it. Read the result. And think again, about what to do next."},
+  {say:"That loop is what makes it an agent. It can try something, see that it didn't work, and try something else. It might go round a hundred times for one job."},
+  {say:"But small mistakes can pile up. If each step works ninety-nine times out of a hundred, what are the chances of getting through a hundred steps? Half? More? Less?"},
+  {call:true,x:1130,y:520},
+  {say:"Only about thirty-seven percent. So a good harness checks the work as it goes along, and doesn't just hope.",act:["shake@=thirty-seven"],sfx:["wrong@=thirty-seven"]}]},
+ {title:"What's in a harness",bg:"paper",host:"quill",items:[parts],beats:[
+  {say:"What else is in there? The instructions, telling it how to behave. The tools. And a memory: notes that it can save for next time.",mark:["r0@=instructions","r1@=tools","r2@=memory"],sfx:["tick@=instructions","tick@=tools","tick@=memory"]},
+  {say:"Then the permissions. What's it allowed to do? And of course, the loop.",mark:["r3@=permissions","r4@=loop"],sfx:["tick@=permissions","tick@=loop"]},
+  {say:"People argue about which model is cleverest. But the same model can be hopeless in one harness, and brilliant in another."}]},
+ {title:"Ask first",bg:"paper",host:"quill",items:[chat("c1",[["model","SEND to all 400 people"],["harness","Stop! That can't be undone"],["harness","Do you want to send this?"],["you","Goodness, no."]],110,110)],beats:[
+  {say:"Permissions matter a lot. Suppose it writes a note saying: send this to all four hundred people.",mark:["r0@0"],sfx:["wrong@=four hundred"]},
+  {say:"The model can only ask. It's the harness that decides. For anything that can't be undone, a good one stops, and checks with a person.",mark:["r1@=harness","r2@=checks"],sfx:["thud@=stops"]},
+  {say:"Goodness, no!",mark:["r3@0"]}]},
+ {title:"One plug for everything",bg:"paper",host:"quill",items:[plugs],beats:[
+  {say:"One last bit of jargon. Say there are five AI apps, and six useful tools. If every app needs its own special wire to every tool, that's thirty wires to build.",mark:["n@=thirty"],sfx:["wrong@=thirty"]},
+  {say:"Or everybody could agree on one kind of plug. Then it's only eleven. That's what MCP is. An agreed plug, that lets any app talk to any tool.",mark:["go@=one kind"],sfx:["ding@=eleven"]},
+  {say:"It came out in 2024, and a lot of rival companies use the same one."},
+  {say:"You didn't need to know that to use it. But now, when somebody says MCP, you can nod wisely.",act:["hop@=nod"]}]},
+ {title:"The boss question",bg:"boss",host:"quill",items:[School.K.boss(),race],beats:[
+  {say:"So what looks like one clever thing is really two. There's a model, and there's a harness. You can swap either of them.",show:["boss@0"]},
+  {say:"Here's the boss question. If you had two models and two harnesses, how would you find out which pair is the best?",sfx:["ding@=boss question"]},
+  {call:true,x:780,y:520}]}]});
+}

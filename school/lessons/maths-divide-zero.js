@@ -1,0 +1,69 @@
+/* M2. Why you can't divide by zero. USS Yorktown, September 1997: a zero typed into a database led to a divide by zero that stopped the
+   ship's engines for about 2 hours 45 minutes (Government Computer News, July and November 1998). Motor-driven mechanical calculators
+   divide by repeated subtraction and spin without end when dividing by zero (TU Delft, Mechanical Calculators; Smithsonian-style demonstrations). */
+{
+const{ink,C,T,P,B,A,D,t,dot,box,line,arrow,at,g:G,q,qa,op,tr,rnd,range,e,cl,mix,S,win}=School.K;
+const cookie=(x,y,r=30)=>dot(x,y,r,"#d99a55",5)+range(5,i=>dot(x+r*.5*Math.cos(i*1.3+x),y+r*.5*Math.sin(i*1.3+x),r*.12,"#5b3a22",0)).join("");
+const share=D("sh",g=>{g.innerHTML=range(3,i=>G("p",at(0,0,School.K.person([C.purple,C.green,C.orange][i]),1.35))).join("")+range(6,()=>G("c",cookie(0,0))).join("")+G("n",t(760,630,"",60));const ps=qa(g,"p"),cs=qa(g,"c"),n=q(g,"n")[0].firstChild;
+ const pose=[[0,"6 cookies"],[3,"6 ÷ 3 = 2 each"],[2,"6 ÷ 2 = 3 each"],[1,"6 ÷ 1 = 6"],[0,"6 ÷ 0 = ?"]];
+ const spot=(k,i)=>{const n=pose[k][0];if(!n)return[610+i*60,k?300:300];const w=i%n,lv=i/n|0,x=760+(w-(n-1)/2)*250;return[x+(n===1?(i%3-1)*68:(lv-.5*(6/n-1))*66),n===1?300-(lv>2?70:0):300]};
+ return(s,TT,m)=>{let k=0;for(let j=1;j<5;j++)if(m("k"+j)>=0)k=j;const u=k?e(m("k"+k),.8):1,o=Math.max(0,k-1);cs.forEach((c,i)=>{const a=spot(o,i),b=spot(k,i);tr(c,mix(a[0],b[0],u),mix(a[1],b[1],u))});ps.forEach((p,i)=>{const N=pose[k][0];op(p,i<N?u*2:0);tr(p,760+(i-(N-1)/2)*250,560)});n.textContent=pose[k][1]}});
+/* a calculator that counts how many times it can take the number away */
+const mach=D("mc",g=>{g.innerHTML=box(520,170,480,390,"#7d8797",26)+box(556,206,408,96,"#e9f0d8",10)+G("s",t(760,272,"",60))+range(3,r=>range(5,c=>dot(590+c*84,360+r*60,20,r===2&&c===4?C.red:"#f3ead7",4)).join("")).join("")+G("w",at(0,0,`<circle r="46" fill="${C.wood}" ${S(6)}/><path d="M0-34V34M-34 0H34" ${S(7)}/>`))+G("ct",t(760,630,"",56));const[s1,w,ct]=q(g,"s","w","ct");
+ return(s,TT,m)=>{const z=m("z"),a=m("a");let v,c,r=0;if(z>=0){const n=z<.6?0:Math.floor((z-.6)*(z-.6)*3+(z-.6)*3);v="6 − 0 = 6";c="Times taken away: "+n;r=z*z*70}else{const n=cl(Math.floor((a-.2)/1),0,3);v=a<0?"6 ÷ 2":n?`${8-2*n} − 2 = ${6-2*n}`:"6 ÷ 2";c=a<0?"":"Times taken away: "+n;r=n*120}
+  s1.firstChild.textContent=v;ct.firstChild.textContent=c;tr(w,1010,300,r)}});
+/* six divided by x */
+const X0=780,Y0=370,kx=56,ky=5.6;const cx=x=>X0+x*kx,cy=y=>Y0-y*ky;
+const curve=D("cv",g=>{const br=s=>range(90,i=>{const x=s*(6-i*(6-.11)/89);return[cx(x),cy(6/x)]}).filter(p=>p[1]>72&&p[1]<625);g.innerHTML=`<path d="M430 ${Y0}H1130M${X0} 76V625" ${S(5,"#fff")}/>`+t(1120,Y0+52,"Divide by",40,"#fff","end")+t(X0+26,664,"",40,"#fff")+G("r",line(br(1),C.yellow,9))+G("l",line(br(-1),C.blue,9))+G("pr",dot(0,0,15,C.yellow))+G("pl",dot(0,0,15,C.blue))+box(960,84,230,150,"#16463c",16,4)+G("a",t(1075,138,"",44,C.yellow))+G("b",t(1075,200,"",44,C.yellow))+`<path class="z" d="M${X0-24} ${Y0-24}l48 48m0-48l-48 48" ${S(11,C.red)}/>`;
+ const[r,l,pr,pl,a,b,z]=q(g,"r","l","pr","pl","a","b","z"),pa=r.firstChild,pb=l.firstChild,La=1600;
+ for(const p of[pa,pb]){p.setAttribute("pathLength",100);p.setAttribute("stroke-dasharray","100 200")}
+ return(s,TT,m)=>{const R=[6,1,.1,.01],i=m("r3")>=0?3:m("r2")>=0?2:m("r1")>=0?1:0,neg=m("l1")>=0,j=m("l3")>=0?3:m("l2")>=0?2:1,x=neg?-R[j]:R[i]===6?3:R[i];
+  const pos=(x)=>[cx(x),cl(cy(6/x),80,620)];const F=x=>{const ax=Math.abs(x),x1=Math.max(ax,.115);return x1};
+  const sweep=(p,mm,last)=>p.setAttribute("stroke-dashoffset",(100-100*cl(mm)).toFixed(1));sweep(pa,m("r0")<0?0:e(Math.max(0,m("r0")),4));sweep(pb,neg?e(m("l1"),2.5):0);
+  const A1=pos(Math.max(R[i]===6?3:R[i],.13)),B1=pos(-Math.max(R[j],.13));tr(pr,A1[0],A1[1]);op(pr,m("r0")>=0&&!neg?1:0);tr(pl,B1[0],B1[1]);op(pl,m("z")<0?m("l1")*2-3:0);
+  a.firstChild.textContent=neg?`6 ÷ −${R[j]}`:`6 ÷ ${i===0?3:R[i]}`;b.firstChild.textContent="= "+(neg?"−":"")+(neg?6/R[j]:i===0?2:Math.round(6/R[i]));op(z,m("z")*4)}});
+const ship=`<path d="M-230 0h460l-46 62h-360z" fill="#8fa0b8" ${S(6)}/><path d="M-120 0v-50h210v50M-70-50v-46h110v46M-20-96v-56M-44-130h48" fill="#b9c6d8" ${S(6)}/><path d="M130 0v-22h50" fill="none" ${S(9)}/>`;
+School.lesson({id:"maths-divide-zero",who:"numi",pip:"Pip was sitting on the deck of the ship.",
+ goals:["What division is really asking","Why nothing can answer when you divide by zero","Why infinity isn't the answer either"],
+ words:[["Undefined","It has no answer that makes sense, so maths leaves it without one."],["Inverse","The operation that undoes another. Division undoes multiplication."],["Infinity","The idea of going on without end. It isn't an ordinary number."]],
+ boss:["So what about zero divided by zero?","It has the opposite problem. The question is: what times zero gives zero? One works. So does seven. So does a million. Every number works, so there isn't one answer, and we still can't write one down."],
+ next:{place:"math",text:"Share things out fairly at Number Peaks."},
+ scenes:[
+ {title:"The one button combination",bg:"board",host:"numi",items:[T("la",760,220,"19 × 21 = 400 − 1",80,"#fff"),P("ti",760,145,"Why you can't\ndivide by zero",72,C.yellow),P("x",760,385,"6 ÷ 0",140,"#fff"),T("er",760,540,"Error",72,C.red)],beats:[
+  {say:"First, last time's boss question. Slice one strip off a nineteen by twenty-one rectangle, lay it on top, and you get a twenty by twenty square with a single tile missing.",show:["la@=single"]},
+  {say:"Now, find a calculator and type six divided by zero.",hide:["la"],show:["ti@0.05","x@=six"],sfx:["pop@=six"]},
+  {say:"It gives up. Every calculator gives up. A phone, a laptop, a computer as big as a house. They can guide a rocket, but they can't do this.",show:["er@=gives up"],sfx:["wrong@=gives up"]},
+  {say:"Why not? Is it just a rule that somebody made up? No. Let's find out what goes wrong."}]},
+ {title:"Sharing cookies",bg:"outside",host:"numi",items:[share],beats:[
+  {say:"Here are six cookies.",show:["sh@0.05"]},
+  {say:"Share them between three people, and they get two each.",mark:["k1@=three"],sfx:["pop@=three"]},
+  {say:"Share them between two people, and it's three each.",mark:["k2@=two"],sfx:["pop@=two"]},
+  {say:"Give them all to one person, and that person gets six. And probably a tummy ache.",mark:["k3@=one"],sfx:["pop@=one"]},
+  {say:"Now share six cookies between nobody. How many does each person get?",mark:["k4@=nobody"],sfx:["whoosh@=nobody"]},
+  {call:true,x:1130,y:300},
+  {say:"There is no each person! The question has stopped making sense."}]},
+ {title:"Division runs backwards",bg:"board",host:"numi",items:[P("a",760,130,"6 ÷ 2 = ?",80,"#fff"),P("b",760,245,"? × 2 = 6",80,C.yellow),P("c",760,385,"6 ÷ 0 = ?",80,"#fff"),P("d",760,500,"? × 0 = 6",80,C.red)],beats:[
+  {say:"Here's a more careful way to see it. Division undoes multiplication. When you ask for six divided by two, you're really asking, what times two makes six?",show:["a@=six divided","b@=what"]},
+  {say:"The answer's three, because three times two is six. Lovely."},
+  {say:"So six divided by zero is asking, what times zero makes six?",show:["c@0.05","d@=what"]},
+  {say:"But anything times zero is zero. One times zero. A billion times zero. Nothing will ever make six. The answer doesn't exist."}]},
+ {title:"The machine that never stopped",bg:"lab",host:"numi",items:[mach],beats:[
+  {say:"Old mechanical calculators had a wonderful way of showing this. They divided by taking away, again and again, and counting.",show:["mc@0.05"]},
+  {say:"Six divided by two. Take away two, take away two, take away two. Nothing left. The answer is three.",mark:["a@=Take"],sfx:["tick@=Take","tick@0.6"]},
+  {say:"Now six divided by zero. Take away zero, and you still have six. So it takes away zero again. And again. The wheels just spin, until somebody pulls the plug!",mark:["z@=Take"],sfx:["whoosh@=The wheels"],act:["spin@=The wheels"]}]},
+ {title:"Is it infinity?",bg:"board",host:"numi",items:[curve],beats:[
+  {say:"Some people say the answer must be infinity. It's a clever idea, so let's test it. We'll divide six by smaller and smaller numbers.",show:["cv@0.4"]},
+  {say:"Six divided by three is two. Divided by one, it's six. Divided by a tenth, it's sixty. By a hundredth, six hundred. It's heading for the sky!",mark:["r0@0.02","r1@=Divided by one","r2@=Divided by a tenth","r3@=By a"],sfx:["whoosh@=heading"]},
+  {say:"But there's another way to reach zero. We can come from below, with negative numbers.",mark:["l1@=from below"]},
+  {say:"Now the answers go to minus sixty, then minus six hundred. They're diving the other way!",mark:["l2@=minus sixty","l3@=minus six hundred"],sfx:["whoosh@=diving"]},
+  {say:"So at zero, should the answer be up there, or down there? It can't be both. So mathematicians call it undefined. It means there's no sensible answer to give.",mark:["z@=undefined"],sfx:["ding@=undefined"]}]},
+ {title:"The ship that stopped",bg:"outside",host:"numi",items:[A("sea",0,0,win(0,0,1280,720,`<path d="M270 740Q300 600 420 560q40-26 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0V740z" fill="#3aa0e0" ${S(5)}/>`)),A("sp",800,520,ship,{in:"left"}),School.K.pip(960,506,.45),P("z",800,240,"0",130,C.brick)],beats:[
+  {say:"This can cause real trouble. In 1997, an American warship called the Yorktown was testing new computers.",show:["sp@=Yorktown","pip@=testing"],hide:["pip@0"]},
+  {say:"Somebody typed a zero into the wrong box. The computers tried to divide by it, one crash led to another, and the engines stopped.",show:["z@=zero"],sfx:["pop@=zero","thud@=stopped"]},
+  {say:"The whole ship sat in the water for nearly three hours. So today, good programmers always check for zero before they divide."}]},
+ {title:"The boss question",bg:"boss",host:"numi",items:[School.K.boss(),P("q",760,360,"0 ÷ 0",170,"#fff")],beats:[
+  {say:"Now you know why the calculator gives up. It isn't being lazy. It's being honest.",act:["hop@=honest"]},
+  {say:"And here's your boss question. What about zero divided by zero?",show:["boss@=boss","q@=zero divided"],sfx:["ding@=boss"]},
+  {call:true,x:1120,y:330},
+  {say:"Try turning it round, like we did before. What times zero makes zero? Something new goes wrong."}]}]});
+}

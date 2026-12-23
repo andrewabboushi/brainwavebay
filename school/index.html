@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Schoolhouse</title>
+<meta name="claude:search" content="The Schoolhouse is a sit-back-and-watch classroom for users of all ages. Six cartoon teachers give short lectures, demos and videos about science, technology, engineering, maths, robotics and AI, with captions, a reading voice, chapters, key words and a full script. It looks like a bright cartoon schoolroom with a green chalkboard. Like a video course library or an educational channel.">
+<link href="../fonts/fonts.css" rel="stylesheet">
+<link href="school.css" rel="stylesheet">
+</head>
+<body>
+<header class="top"><h1><button id="home" type="button">Schoolhouse</button></h1><span class="sub">Sit back and watch</span></header>
+<main id="shelf">
+  <section class="front"><div class="wrap frontin">
+    <svg id="heroArt" viewBox="0 0 640 400" aria-hidden="true"></svg>
+    <div class="say"><h2 id="fT"></h2><p id="fD"></p><button class="btn go" id="fB" type="button"></button></div>
+  </div></section>
+  <div class="wrap">
+    <nav class="chips" id="chips" aria-label="Subjects"></nav>
+    <div id="classes"></div>
+  </div>
+</main>
+<main id="room" hidden><div class="wrap">
+  <div class="crumb"><button class="btn small" id="back" type="button">← All lessons</button><span id="kind" class="tag"></span></div>
+  <div class="watch">
+    <div class="player" id="player" role="region" aria-label="Lesson player">
+      <div class="screen" id="screen"><svg id="stage" role="img" aria-label="Lesson picture"></svg><video id="vid" playsinline preload="metadata" hidden></video>
+        <button id="bigPlay" type="button" aria-label="Play lesson"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M28 18l36 22-36 22z"/></svg></button>
+        <div id="endCard" hidden><p id="endT"></p><div id="endB"></div><p id="endPip" hidden><span></span><button id="ePip" type="button">Show me</button></p></div></div>
+      <div class="cap" id="cap"><span></span></div>
+      <div class="ctl">
+        <div class="scrub"><div class="track"><i id="fill"></i><div id="ticks"></div></div><input id="bar" type="range" min="0" max="1000" step="1" value="0" aria-label="Move through the lesson"></div>
+        <button id="play" type="button" aria-label="Play"></button>
+        <button id="rew" type="button" aria-label="Back 10 seconds">−10</button>
+        <button id="fwd" type="button" aria-label="Forward 10 seconds">+10</button>
+        <span id="time"></span><span class="grow"></span>
+        <button id="voice" type="button"></button>
+        <button id="cc" type="button" aria-label="Captions">CC</button>
+        <button id="rate" type="button"></button>
+        <button id="full" type="button" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      </div>
+    </div>
+    <aside><h3>Parts</h3><ol id="chaps"></ol></aside>
+  </div>
+  <p id="note" class="note" role="status"></p>
+  <h2 id="lT"></h2>
+  <div class="notes"><section id="goals"></section><section id="words"></section><section id="boss"></section><section id="next"></section></div>
+  <details id="scr"><summary>Read the script</summary><div id="script"></div></details>
+</div></main>
+<script src="../path/rules.js"></script>
+<script src="engine.js"></script>
+<script src="props.js"></script>
+<script src="catalog.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

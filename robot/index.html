@@ -5,11 +5,14 @@ body{background-image:radial-gradient(circle at 20px 20px,rgba(31,42,68,.07) 2px
 .top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 22 Q150 4 300 18 T600 16 Q750 2 900 18 T1200 14 V40 H0Z' fill='%23fff7e0'/%3E%3Cpath d='M0 22 Q150 4 300 18 T600 16 Q750 2 900 18 T1200 14' fill='none' stroke='%231f2a44' stroke-width='4'/%3E%3C/svg%3E") center bottom/100% 100% no-repeat;pointer-events:none}
 .top>*{position:relative;z-index:1}
 canvas{box-shadow:0 6px 0 var(--ink),0 16px 28px rgba(31,42,68,.14)}
+
+.sp .paintrow{margin-top:26px}.sp .paintrow h2{font-size:22px;font-weight:600;margin:0 0 12px}.sp .paintrow small{font-size:15px}
 </style></head><body>
 <title>Robot Lab</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="A bright, playful robotics learning game for users of all ages, guided by a friendly robot mascot named Bolt. Players clear eighteen levels across six worlds: moving a robot arm, tuning push, catch-up and brakes on a wobbly joint, driving a rover that learns to drive itself, smoothing a jittery sensor, racing a line-following robot, picking up blocks with a robot arm, and writing if-then rules for a factory sorting robot. Levels have speech-bubble lessons, goal checklists, hints, quiz questions, star ratings, badges, sounds and unlockable paint colours. Like a cartoon science app or coding game.">
+<meta name="claude:search" content="A bright, playful robotics learning game for users of all ages, guided by a friendly robot mascot named Bolt. Players clear eighteen stages across six worlds: moving a robot arm, tuning push, catch-up and brakes on a wobbly joint, driving a rover that learns to drive itself, smoothing a jittery sensor, racing a line-following robot, picking up blocks with a robot arm, and writing if-then rules for a factory sorting robot. Stages have speech-bubble lessons, goal checklists, hints, quiz questions, star ratings, badges, sounds and unlockable paint colours. Like a cartoon science app or coding game.">
 <link href="../fonts/fonts.css" rel="stylesheet">
+<link href="../path/stop.css" rel="stylesheet">
 <style>
 /* VOICE occasion: a children's game, bright and cheerful
    IDEA a cartoon robot academy, levels laid out like a board-game map, Bolt the robot as guide
@@ -117,24 +120,10 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 }
 </style>
 
-<div id="home">
-  <header class="hero pad"><div class="wrap">
-    <svg class="bolt" id="heroBolt" viewBox="0 0 120 140" aria-hidden="true"></svg>
-    <div>
-      <h1>Robot Lab</h1>
-      <p id="greet">Hi, I'm Bolt! Help me learn to reach, balance, drive, see and help. Every level teaches a real robot trick.</p>
-      <div class="hrow"><span class="pill">Stars <b id="starCount">0</b> / 54</span><input class="nm" id="nm" maxlength="20" placeholder="Your engineer name" aria-label="Your engineer name"><button class="btn" id="mute">Sound: on</button></div>
-    </div>
-  </div></header>
-  <main class="pad"><div class="wrap">
-    <section class="sec"><h2>Your badges</h2><div class="medals" id="medals"></div></section>
-    <section class="sec"><h2>Pick a level</h2><div class="worlds" id="worlds"></div></section>
-    <section class="sec"><h2>Bolt's paint shop</h2><p style="margin:-6px 0 12px">Collect stars to unlock new colours for Bolt.</p><div class="paint" id="paint"></div></section>
-  </div></main>
-</div>
+<div id="home"></div>
 
 <div id="play" hidden>
-  <div class="top pad" id="topbar"><button class="btn" id="back">← Map</button><h2 id="ttl"></h2><span class="pill">Level <b id="lvn"></b></span></div>
+  <div class="top pad" id="topbar"><button class="btn" id="back">← All stages</button><h2 id="ttl"></h2><span class="pill">Stage <b id="lvn"></b></span></div>
   <div class="pad"><div class="wrap play">
     <div class="bub"><svg id="miniBolt" viewBox="0 0 120 140" aria-hidden="true"></svg><div class="say" id="say"></div></div>
     <div class="stage"><canvas id="cv" width="640" height="420"></canvas><div class="chips" id="chips"></div></div>
@@ -150,9 +139,11 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
   <h2>Mission complete!</h2><div class="st" id="winStars"></div>
   <p id="winTxt"></p>
   <div id="quiz"><h3 id="qq"></h3><div class="qa" id="qa"></div><p id="qwhy"></p></div>
-  <div class="row" id="winBtns" style="justify-content:center"><button class="btn" id="winMap">Map</button><button class="btn" id="winAgain">Play again</button><button class="btn go" id="winNext">Next level →</button></div>
+  <p id="winNews" style="font-weight:800;margin:10px 0"></p>
+  <div class="row" id="winBtns" style="justify-content:center"><button class="btn" id="winMap">All stages</button><button class="btn" id="winAgain">Play again</button><button class="btn go" id="winNext">Next stage →</button></div>
 </div></div>
 
+<script src="../path/rules.js"></script><script src="../path/ring.js"></script><script src="../path/stop.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),D=Math.PI/180;
@@ -260,21 +251,7 @@ const LV=[
 
 /* ---- home ---- */
 const stars=n=>`<span class="st">${[1,2,3].map(i=>`<span class="${i<=n?"on":""}">★</span>`).join("")}</span>`;
-const locked=i=>i>0&&!ST.stars[i-1];
-const worldDone=wi=>LV.every((l,i)=>l.w!==wi||ST.stars[i]);
-function home(){
-  const tot=total();$("starCount").textContent=tot;$("heroBolt").innerHTML=bolt(1);
-  $("greet").textContent=(ST.name?`Hi ${ST.name}! `:"Hi! ")+"I'm Bolt. Help me learn to reach, balance, drive, see and help. Every level teaches a real robot trick.";
-  $("nm").value=ST.name;$("mute").textContent="Sound: "+(ST.mute?"off":"on");
-  $("medals").innerHTML=W.map((w,wi)=>`<div class="medal ${worldDone(wi)?"":"off"}"><div style="${worldDone(wi)?"background:"+w.c:""}">${worldDone(wi)?"★":wi+1}</div>${w.b}</div>`).join("");
-  $("worlds").innerHTML=W.map((w,wi)=>`<section class="world" style="border-color:${w.c};box-shadow:0 6px 0 ${w.c}"><h2>${w.n} <span class="tag" style="background:${w.c}">${w.tag}</span></h2><p>${w.d}</p><div class="lvls">${
-    LV.map((l,i)=>l.w!==wi?"":`<button class="lv" data-i="${i}" ${locked(i)?"disabled":""}><div class="n" style="background:${w.c}">${locked(i)?"🔒":i+1}</div><div class="ln">${l.n}</div>${stars(ST.stars[i]||0)}</button>`).join("")}</div></section>`).join("");
-  document.querySelectorAll(".lv").forEach(b=>b.onclick=()=>{snd("click");start(+b.dataset.i)});
-  $("paint").innerHTML=PAINT.map((p,i)=>`<button class="sw ${ST.paint===i?"sel":""}" data-p="${i}" ${tot<p.s?"disabled":""}><svg viewBox="0 0 120 140">${bolt(1,p.c)}</svg><b>${p.n}</b><small>${tot<p.s?"★ "+p.s+" needed":ST.paint===i?"Wearing it!":"Tap to paint"}</small></button>`).join("");
-  document.querySelectorAll(".sw").forEach(b=>b.onclick=()=>{ST.paint=+b.dataset.p;save();snd("ok");home()});
-  $("home").hidden=false;$("play").hidden=true;$("win").hidden=true;}
-$("nm").oninput=()=>{ST.name=$("nm").value.trim().slice(0,20);save();$("greet").textContent=(ST.name?`Hi ${ST.name}! `:"Hi! ")+"I'm Bolt. Help me learn to reach, balance, drive, see and help. Every level teaches a real robot trick."};
-$("mute").onclick=()=>{ST.mute=!ST.mute;save();$("mute").textContent="Sound: "+(ST.mute?"off":"on");snd("click")};
+function home(){Stop.home({id:"robot-lab",name:"Robot Lab",guide:bolt(1),W,LV,ST,total,start,home,snd,save,extra:box=>{const tot=total();box.innerHTML=`<section class="paintrow"><h2>Bolt's paint shop</h2><div class="paint">${PAINT.map((p,i)=>`<button class="sw ${ST.paint===i?"sel":""}" data-p="${i}" ${tot<p.s?"disabled":""}><svg viewBox="0 0 120 140" aria-hidden="true">${bolt(1,p.c)}</svg><b>${p.n}</b><small>${tot<p.s?p.s+" stars needed":ST.paint===i?"Wearing it":"Tap to paint"}</small></button>`).join("")}</div></section>`;box.querySelectorAll(".sw").forEach(b=>b.onclick=()=>{const y=scrollY;ST.paint=+b.dataset.p;save();snd("ok");home();scrollTo(0,y)})}})}
 
 /* ---- play setup ---- */
 let bonusMiss=false,cur=0,hintUsed=false,won=false,gkey="",okCount=0;
@@ -298,7 +275,7 @@ const deg=r=>Math.round(((r/D+540)%360)-180);
 
 function start(i){if(LV[i].x){xStart(i);return}
   cur=i;hintUsed=false;won=false;gkey="";okCount=0;drawArm.k=drawRover.k=drawLine.k=null;const L=LV[i],w=W[L.w];L.init();
-  $("ttl").textContent=L.n;$("lvn").textContent=i+1;$("say").textContent=(i===0&&ST.name?`Hi ${ST.name}! `:"")+L.say;$("fact").innerHTML="<h3>Did you know?</h3>"+L.fact;$("hintTxt").textContent="";
+  $("ttl").textContent=L.n;$("lvn").textContent=Stop.num(i);$("say").textContent=(i===0&&ST.name?`Hi ${ST.name}! `:"")+L.say;$("fact").innerHTML="<h3>Did you know?</h3>"+L.fact;$("hintTxt").textContent="";
   $("topbar").style.background=w.c;$("miniBolt").innerHTML=bolt(0);
   const hb='<button class="btn" id="hintB">Hint</button>';let h="";
   if(L.k==="arm"){cv.height=420;h=slider("t1",deg(A.t1))+slider("t2",deg(A.t2))+`<div class="row">${i===1?'<button class="btn" id="flip">Flip elbow</button>':""}${hb}</div>`}
@@ -520,9 +497,9 @@ function tick(){const L=LV[cur];(({arm:drawArm,pick:drawArm,pid:drawPID,rover:dr
   if(oks>okCount&&!won&&oks<cs.length)snd("ok");okCount=oks;
   if(!won&&cs.every(c=>c.ok||c.b)){won=true;bonusMiss=cs.some(c=>c.b&&!c.ok);const wait=L.k==="pid"?500:L.k==="avg"?600:400;setTimeout(win,wait)}}
 function confetti(){const cols=["#ff6b6b","#ffc93c","#4cc9f0","#7b5cff","#22c3a6"];for(let k=0;k<50;k++){const c=document.createElement("i");c.className="conf";c.style.left=Math.random()*100+"vw";c.style.background=cols[k%5];c.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),2600)}}
-function win(){if(!won)return;if(LV[cur].x){xWin();return}if($("play").hidden)return;const L=LV[cur],base=hintUsed?1:2;$("miniBolt").innerHTML=bolt(1);snd("win");confetti();
+function win(){if(!won)return;if(LV[cur].x){xWin();return}if($("play").hidden)return;const L=LV[cur],base=hintUsed?1:2,was=Stop.before();Stop.begin();$("miniBolt").innerHTML=bolt(1);snd("win");confetti();
   ST.stars[cur]=Math.max(ST.stars[cur]||0,base);save();
-  $("winStars").innerHTML=stars(base);$("winTxt").textContent=(bonusMiss?"Level done! You missed the bonus goal, so 2 stars is the most this time. ":"")+(hintUsed?"You used a hint, so that\'s 1 star. ":"No hints! That\'s 2 stars. ")+(bonusMiss&&!hintUsed?"Play again and beat the bonus for all three!":"Answer my question to win one more!");
+  $("winStars").innerHTML=stars(base);$("winTxt").textContent=(bonusMiss?"Stage done! You missed the bonus goal, so 2 stars is the most this time. ":"")+(hintUsed?"You used a hint, so that\'s 1 star. ":"No hints! That\'s 2 stars. ")+(bonusMiss&&!hintUsed?"Play again and beat the bonus for all three!":"Answer my question to win one more!");
   const order=[0,1,2].map(j=>(j+cur)%3);$("qq").textContent=L.q[0];$("qwhy").textContent="";$("winBtns").hidden=true;$("quiz").hidden=false;
   $("qa").innerHTML=order.map(j=>`<button data-j="${j}"></button>`).join("");
   $("qa").querySelectorAll("button").forEach(b=>{b.textContent=L.q[1][+b.dataset.j];b.onclick=()=>{const right=b.dataset.j==="0";
@@ -530,9 +507,9 @@ function win(){if(!won)return;if(LV[cur].x){xWin();return}if($("play").hidden)re
     const n=Math.min(base+(right?1:0),bonusMiss?2:3);ST.stars[cur]=Math.max(ST.stars[cur]||0,n);save();snd(right?"right":"buzz");
     $("qwhy").textContent=right?L.q[2]:"Not quite! The answer is: "+L.q[1][0]+".";$("winStars").innerHTML=stars(n);
     $("winTxt").textContent=n===3?"Three stars! Amazing work, engineer!":"Great job! Play again for all three stars.";
-    $("winNext").textContent=cur<NLV-1?"Next level →":"Back to map";$("winBtns").hidden=false}});
+    Stop.after(was,cur);$("winBtns").hidden=false}});
   $("win").hidden=false}
-$("winMap").onclick=()=>{snd("click");home()};$("winAgain").onclick=()=>{snd("click");start(cur)};$("winNext").onclick=()=>{snd("click");cur<NLV-1?start(cur+1):home()};$("back").onclick=()=>{snd("click");home()};
+$("winMap").onclick=Stop.winMap;$("winAgain").onclick=()=>{snd("click");start(cur)};$("winNext").onclick=()=>Stop.winNext(cur);$("back").onclick=()=>{snd("click");home()};
 
 let last=0,accL=0;
 function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
@@ -546,7 +523,7 @@ function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
     else if(k==="pick"&&K.t0!=null&&!K.tEnd)tick()
     else if(k==="sort"&&SO.run){SO.t+=dt;if(SO.t>=SO.items.length*SPER){SO.run=false;SO.done=true;const ok=SO.res.filter(r=>r.ok).length;$("chips").innerHTML=`<span class="chip">Right bin: ${ok} of ${SO.items.length}</span>`;snd(ok===SO.items.length?"ok":"buzz")}tick()}}
   requestAnimationFrame(frame)}
-home();requestAnimationFrame(frame);
+home();Stop.link(location.hash);requestAnimationFrame(frame);
 /* ===== Expedition art kit: shared drawings for Mission Control and the mission stages ===== */
 const XA_INK="#1f2a44";
 function xaRng(seed){let s=(seed>>>0)||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}

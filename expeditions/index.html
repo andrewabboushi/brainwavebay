@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mission Control</title>
-<meta name="claude:search" content="Mission Control for Brainwave Bay Expeditions: story missions for users of all ages that chain games from five school buildings. Mission to Mars: pack a supply crate with Numi, launch a rocket into orbit with Gizmo, drive a rover to an ice cave with Bolt, grow potatoes in a greenhouse with Fizz and phone home in binary with Pixel. Briefings with read-aloud, a stage track, mission patches, a debrief quiz, postcards and explorer ranks. Volcano Island Rescue: read volcano warning signs with Fizz, build a bridge on a budget with Gizmo, buy supplies with exact money with Numi, steer a rescue robot in curves with Bolt and send an all-clear in a shift code with Pixel. Storm Chasers: track a storm on radar with Fizz, time the warnings on a clock with Numi, wire backup lights in parallel with Gizmo, program flood defences with logic gates with Pixel and sort the storm mess with if-then rules with Bolt. Rainforest Research Station: lever logs, fence a study plot, grow seedlings, count night visitors and pack bird songs into loops. Space Station Repair: stop a spinning space station with equal fractions, catch loose bolts with a magnet crane, gear up a repair arm, program a jetpack spacewalk and lock the airlock with a strong password. Deep Sea Dive: test a sub hull against deep-water pressure, sink, hover and rise with ballast tanks, answer glowing creatures with number patterns, steer a claw arm with angles and send a photo as run-length pixel code.">
+<title>Launch Pad: Mission Control</title>
+<meta name="claude:search" content="Mission Control at the Launch Pad in Brainwave Bay, which opens when the lighthouse is lit again: six story missions for users of all ages that chain games from all five stops on the road. Mission to Mars: pack a supply crate with Numi, launch a rocket into orbit with Gizmo, drive a rover to an ice cave with Bolt, grow potatoes in a greenhouse with Fizz and phone home in binary with Pixel. Briefings with read-aloud, a stage track, mission patches, a debrief quiz, postcards and explorer ranks. Volcano Island Rescue: read volcano warning signs with Fizz, build a bridge on a budget with Gizmo, buy supplies with exact money with Numi, steer a rescue robot in curves with Bolt and send an all-clear in a shift code with Pixel. Storm Chasers: track a storm on radar with Fizz, time the warnings on a clock with Numi, wire backup lights in parallel with Gizmo, program flood defences with logic gates with Pixel and sort the storm mess with if-then rules with Bolt. Rainforest Research Station: lever logs, fence a study plot, grow seedlings, count night visitors and pack bird songs into loops. Space Station Repair: stop a spinning space station with equal fractions, catch loose bolts with a magnet crane, gear up a repair arm, program a jetpack spacewalk and lock the airlock with a strong password. Deep Sea Dive: test a sub hull against deep-water pressure, sink, hover and rise with ballast tanks, answer glowing creatures with number patterns, steer a claw arm with angles and send a photo as run-length pixel code.">
 <link href="../fonts/fonts.css" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#fff4ec;--ink:#1f2a44;--mars:#c1440e;--space:#1b1440;--sun:#ffc93c;--mint:#22c3a6;--coral:#ff6b6b;--sky:#4cc9f0;--grape:#7b5cff;--card:#fff;--soft:#ffe1cf}
@@ -135,7 +135,7 @@ body{background-color:var(--bg);background-image:radial-gradient(circle at 20px 
     <canvas class="planet" id="planetCv" width="420" height="420" aria-hidden="true"></canvas>
     <div style="flex:1">
       <h1>Mission Control</h1>
-      <p id="greet">Story missions that need every building on campus. Pick a mission, read the briefing and get going!</p>
+      <p id="greet">These six missions use everything you learned on the road through the Bay. Pick one, read the briefing and get going!</p>
       <div class="hrow"><span class="pill">Stars <b id="starCount">0</b> / <span id="starMax">15</span></span><button class="btn small" id="mute">Sound: on</button></div>
     </div>
     <div class="rank" id="rank"></div>
@@ -166,7 +166,7 @@ body{background-color:var(--bg);background-image:radial-gradient(circle at 20px 
   <h2 id="bTitle" style="font-size:30px;text-align:center;margin-bottom:14px"></h2>
   <div class="who"><svg id="bWho" viewBox="0 0 120 140" aria-hidden="true"></svg><div class="say" id="bSay"></div></div>
   <div class="chips" id="bChips"></div>
-  <div class="row c"><button class="btn" id="bRead">Read to me</button><button class="btn" id="bLater">Not yet</button><button class="btn go" id="bGo">Let's go!</button></div>
+  <div class="row c"><button class="btn" id="bLater">Not yet</button><button class="btn go" id="bGo">Let's go!</button></div>
 </div></div>
 
 <div id="stageOv" hidden><iframe id="stageFrame" title="Mission stage" allow="autoplay"></iframe>
@@ -188,7 +188,7 @@ body{background-color:var(--bg);background-image:radial-gradient(circle at 20px 
   <h3 id="dQ" style="font-size:22px"></h3>
   <div class="qa" id="dA"></div>
   <p id="dWhy" style="font-weight:700"></p>
-  <div class="row c"><button class="btn" id="dRead">Read to me</button><button class="btn" id="dQuit">Finish later</button><button class="btn go" id="dNext" hidden>Next question</button></div>
+  <div class="row c"><button class="btn" id="dQuit">Finish later</button><button class="btn go" id="dNext" hidden>Next question</button></div>
 </div></div>
 
 <div class="ov" id="rewOv" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="wTitle" style="text-align:center">
@@ -231,10 +231,6 @@ function snd(type){if(ST.mute)return;try{AC=AC||new(window.AudioContext||window.
   const N={click:[[660,.05]],ok:[[760,.06],[1140,.1]],win:[[523,.11],[659,.11],[784,.11],[1047,.3]],buzz:[[170,.28]],right:[[880,.1],[1320,.18]],whoosh:[[300,.12],[500,.12],[800,.16]]}[type];let t=AC.currentTime;
   N.forEach(([f,d])=>{const o=AC.createOscillator(),gn=AC.createGain();o.type=type==="buzz"?"sawtooth":"triangle";o.frequency.value=f;gn.gain.setValueAtTime(.16,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(gn).connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d*.9})}catch(e){}}
 /* ---------- read aloud ---------- */
-const CAN_SPEAK="speechSynthesis" in window&&typeof SpeechSynthesisUtterance!=="undefined";
-let speaking=null;
-function speak(text,btn){if(!CAN_SPEAK)return;try{if(speaking===btn){speechSynthesis.cancel();speaking=null;btn.textContent="Read to me";return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g,""));u.rate=.95;u.pitch=1.05;u.onend=u.onerror=()=>{if(speaking===btn){speaking=null;btn.textContent="Read to me"}};speaking=btn;btn.textContent="Stop reading";speechSynthesis.speak(u)}catch(e){}}
-function hush(){if(CAN_SPEAK){try{speechSynthesis.cancel()}catch(e){}}speaking=null;["bRead","dRead"].forEach(id=>{const b=$(id);if(b)b.textContent="Read to me"})}
 /* ---------- guides ---------- */
 const bolt=(c="#4cc9f0")=>`<line x1="60" y1="8" x2="60" y2="26" stroke="${INK}" stroke-width="4"/><circle cx="60" cy="9" r="7" fill="#ff6b6b" stroke="${INK}" stroke-width="3"/><rect x="12" y="44" width="12" height="22" rx="5" fill="#ff6b6b" stroke="${INK}" stroke-width="3"/><rect x="96" y="44" width="12" height="22" rx="5" fill="#ff6b6b" stroke="${INK}" stroke-width="3"/><rect x="20" y="24" width="80" height="62" rx="20" fill="${c}" stroke="${INK}" stroke-width="4"/><rect x="31" y="36" width="58" height="38" rx="13" fill="${INK}"/><circle cx="47" cy="52" r="7" fill="#9ff7ff"/><circle cx="73" cy="52" r="7" fill="#9ff7ff"/><path d="M49 62 Q60 71 71 62" stroke="#9ff7ff" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="32" y="90" width="56" height="42" rx="14" fill="#ffc93c" stroke="${INK}" stroke-width="4"/><path d="M63 96 L51 113 H60 L56 127 L70 108 H61 Z" fill="#ff6b6b" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
 const eyes=(y,a=47,b=73)=>`<circle cx="${a}" cy="${y}" r="7" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="${b}" cy="${y}" r="7" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="${a+2}" cy="${y+1}" r="3" fill="${INK}"/><circle cx="${b+2}" cy="${y+1}" r="3" fill="${INK}"/>`;
@@ -654,9 +650,9 @@ function patchSvg(m,state){const gold=state==="gold",ring=gold?"#ffc93c":state==
 const patchState=m=>mst(m).gold?"gold":complete(m)?"silver":"none";
 /* ---------- home ---------- */
 let curM=0,cvM=null;
-function home(){hush();$("home").hidden=false;$("mission").hidden=true;
+function home(){$("home").hidden=false;$("mission").hidden=true;
   $("starCount").textContent=totalStars();$("starMax").textContent=TOTAL_MAX;$("mute").textContent="Sound: "+(ST.mute?"off":"on");
-  if(NAME)$("greet").textContent=`Welcome, ${NAME}! These story missions need every building on campus. Pick a mission, read the briefing and get going!`;
+  if(NAME)$("greet").textContent=`Welcome, ${NAME}! These six missions use everything you learned on the road through the Bay. Pick one, read the briefing and get going!`;
   const r=rankInfo();$("rank").innerHTML=rankSvg(r.lv)+`<div><b>${r.n}</b><span>${r.next}</span></div>`;
   $("missions").innerHTML=MIS.map((m,mi)=>{const dc=doneCount(m),sc=mStars(m,mi);return`<div class="mcard"><canvas id="mcv${mi}" width="960" height="400" aria-hidden="true"></canvas><div class="in"><h3>${m.n}</h3><p style="margin:0;font-weight:700">${m.d}</p><div class="bar"><i style="width:${Math.round(dc/5*100)}%"></i></div><div class="meta"><span>${dc} of 5 stages</span><span>${sc} of 15 stars</span><span>Patch: ${patchState(m)==="gold"?"gold":patchState(m)==="silver"?"silver":"not yet"}</span></div><div class="row" style="margin-top:4px"><button class="btn mars" data-open="${mi}">${dc===0?"Start mission":complete(m)?"Visit mission":"Continue mission"}</button></div></div></div>`}).join("");
   $("missions").querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{snd("click");openMission(+b.dataset.open)});
@@ -697,10 +693,9 @@ function brief(sn){const m=MIS[curM],s=m.stages[sn-1],R=results(m);curS=sn;
   $("bDots").innerHTML=m.stages.map(x=>`<i class="${x.sn<=sn?"on":""}"></i>`).join("");
   $("bTitle").textContent=`Stage ${sn}: ${s.n}`;$("bWho").innerHTML=WHO[s.who]();$("bSay").innerHTML=s.brief(R);
   $("bChips").innerHTML=s.chips(R).map(c=>`<span class="chip">${esc(c)}</span>`).join("");
-  $("bRead").hidden=!CAN_SPEAK;$("briefOv").hidden=false;$("bGo").focus()}
-$("bRead").onclick=()=>speak($("bTitle").textContent+". "+$("bSay").textContent,$("bRead"));
-$("bLater").onclick=()=>{hush();$("briefOv").hidden=true};
-$("bGo").onclick=()=>{hush();snd("click");$("briefOv").hidden=true;launchStage(curS)};
+  $("briefOv").hidden=false;$("bGo").focus()}
+$("bLater").onclick=()=>{$("briefOv").hidden=true};
+$("bGo").onclick=()=>{snd("click");$("briefOv").hidden=true;launchStage(curS)};
 /* ---------- stage frame ---------- */
 let frameTimer=0,stageWas=null,stageGot=null;
 function launchStage(sn){const m=MIS[curM],s=m.stages[sn-1],R=results(m);let c={};try{c=s.carry(R)}catch(e){c={}}
@@ -1681,17 +1676,16 @@ function loop(ts){const dt=Math.min(.05,(ts-lastT)/1000||0);lastT=ts;drawHero(RM
   requestAnimationFrame(loop)}
 /* ---------- debrief ---------- */
 let DQ=null;
-function debrief(){const m=MIS[curM],R=results(m);DQ={qs:m.debrief(R),i:0,right:0};$("debOv").hidden=false;$("dRead").hidden=!CAN_SPEAK;showQ()}
+function debrief(){const m=MIS[curM],R=results(m);DQ={qs:m.debrief(R),i:0,right:0};$("debOv").hidden=false;showQ()}
 function showQ(){const q=DQ.qs[DQ.i];$("dDots").innerHTML=DQ.qs.map((_,k)=>`<i class="${k<DQ.i?"on":""}"></i>`).join("");$("dSub").textContent=`Question ${DQ.i+1} of ${DQ.qs.length}. Get all three right for a gold patch!`;
   $("dQ").textContent=q.q;$("dWhy").textContent="";$("dNext").hidden=true;const order=[0,1,2].map(j=>(j+DQ.i+1)%3);
   $("dA").innerHTML=order.map(j=>`<button data-j="${j}">${esc(q.a[j])}</button>`).join("");
-  $("dA").querySelectorAll("button").forEach(b=>b.onclick=()=>{hush();const ok=b.dataset.j==="0";$("dA").querySelectorAll("button").forEach(x=>{x.disabled=true;if(x.dataset.j==="0")x.classList.add("right")});if(!ok)b.classList.add("wrong");
+  $("dA").querySelectorAll("button").forEach(b=>b.onclick=()=>{const ok=b.dataset.j==="0";$("dA").querySelectorAll("button").forEach(x=>{x.disabled=true;if(x.dataset.j==="0")x.classList.add("right")});if(!ok)b.classList.add("wrong");
     if(ok)DQ.right++;snd(ok?"right":"buzz");$("dWhy").textContent=ok?q.why:`Not quite. The answer is: ${q.a[0]}.`;$("dNext").textContent=DQ.i<DQ.qs.length-1?"Next question":"See my patch";$("dNext").hidden=false;$("dNext").focus()});
   $("dA").querySelector("button").focus()}
 $("dNext").onclick=()=>{snd("click");if(DQ.i<DQ.qs.length-1){DQ.i++;showQ()}else finishDeb()};
-$("dQuit").onclick=()=>{hush();$("debOv").hidden=true};
-$("dRead").onclick=()=>{const q=DQ.qs[DQ.i];speak(q.q+" "+q.a.map((a,k)=>a).join(". Or, "),$("dRead"))};
-function finishDeb(){hush();const m=MIS[curM],o=mst(m),all=DQ.right===DQ.qs.length,was=!!o.gold;if(all)o.gold=true;o.deb=Math.max(o.deb||0,DQ.right);save();$("debOv").hidden=true;
+$("dQuit").onclick=()=>{$("debOv").hidden=true};
+function finishDeb(){const m=MIS[curM],o=mst(m),all=DQ.right===DQ.qs.length,was=!!o.gold;if(all)o.gold=true;o.deb=Math.max(o.deb||0,DQ.right);save();$("debOv").hidden=true;
   SC.gold=!!o.gold;renderMission();
   $("wTitle").textContent=all?(was?"Still gold!":"Gold patch!"):"Silver patch!";$("wPatch").innerHTML=patchSvg(m,o.gold?"gold":"silver");
   const pl=m.place||"Mars";$("wCard").setAttribute("aria-label","Your postcard from "+pl);$("wTxt").textContent=all?`You got every debrief question right. Here's your postcard from ${pl}!`:`You got ${DQ.right} of 3. Try the debrief again any time to turn your patch gold. Here's your postcard from ${pl}!`;
@@ -1714,7 +1708,7 @@ function drawCard(el,m,R){const c=sharp(el,600,380);c.clearRect(0,0,600,380);c.s
 home();requestAnimationFrame(loop);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!$("home").hidden)home()});
 const hm=MIS.findIndex(m=>"#"+m.id===location.hash);if(hm>=0)openMission(hm);
-addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("briefOv").hidden){hush();$("briefOv").hidden=true}else if(!$("pcOv").hidden)$("pcOv").hidden=true;else if(!$("resetOv").hidden)$("resetOv").hidden=true});
+addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("briefOv").hidden){$("briefOv").hidden=true}else if(!$("pcOv").hidden)$("pcOv").hidden=true;else if(!$("resetOv").hidden)$("resetOv").hidden=true});
 window.__mc={ST,MIS,SC,openMission,brief,launchStage,report,debrief,home,drawScene,playCut};
 }
 </script>

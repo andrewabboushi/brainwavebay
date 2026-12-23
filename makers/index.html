@@ -78,8 +78,10 @@ main{padding:14px max(16px,3vw) 30px}
 .sw[aria-checked="true"]::after{content:"";position:absolute;inset:-7px;border:3px solid var(--grape);border-radius:50%}
 .lbl{font:800 13px Nunito,sans-serif;color:var(--mute);margin-top:8px}
 .cvwrap{position:relative}
-#cv{display:block;width:100%;border:4px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);background:#dbe9f3;touch-action:none;cursor:crosshair}
-.zoom{position:absolute;right:10px;top:10px;display:none;flex-direction:column;gap:6px}
+#cv{display:block;width:100%;border:4px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);background:#dbe9f3;touch-action:none}
+.tools{display:flex;gap:8px;justify-content:center;margin:0 0 10px}
+.tool[aria-pressed="true"]{background:var(--grape);color:#fff}
+.zoom{position:absolute;right:10px;top:64px;display:none;flex-direction:column;gap:6px}
 .zoom .btn{width:44px;height:44px;padding:0;font-size:22px}
 .sign{margin-top:12px;min-height:30px;font-weight:800;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .sign .warn{background:#fff1dc;border:3px solid #ff9f1c;border-radius:12px;padding:3px 10px;color:#8a4b00;cursor:pointer}
@@ -99,7 +101,6 @@ main{padding:14px max(16px,3vw) 30px}
 .must{margin-top:12px;border-top:3px dashed #e3d7bb;padding-top:8px;font-weight:800;font-size:14px}
 .must div{display:flex;gap:6px;align-items:center}
 .closeS{display:none}
-.spk{border:0;background:#eef3ff;border-radius:10px;min-height:36px;min-width:36px;cursor:pointer;font-size:18px;margin-left:auto}
 /* run */
 .runrow{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
 #rv{display:block;width:100%;border:4px solid var(--ink);border-radius:20px;box-shadow:0 6px 0 var(--ink);background:#223}
@@ -144,7 +145,7 @@ main{padding:14px max(16px,3vw) 30px}
  .bench{display:flex;flex-direction:column;gap:10px;align-items:stretch}
  .cvwrap{order:1;position:sticky;top:0;z-index:6;background:var(--bg);padding-top:4px}
  #bin{order:2}.card{order:3}
- .zoom{display:flex}
+ .zoom{display:flex}.tools{margin-bottom:8px;gap:6px}
  .parts{display:flex;overflow-x:auto;overflow-y:hidden;max-height:none;padding-bottom:6px;scroll-snap-type:x proximity}
  .pt{flex:0 0 86px;scroll-snap-align:start}
  .card{order:2;border-color:var(--grape);box-shadow:0 5px 0 var(--grape);padding:12px 14px}
@@ -154,7 +155,7 @@ main{padding:14px max(16px,3vw) 30px}
  .card .grid2{grid-template-columns:repeat(3,minmax(0,1fr))}
  .pad4{grid-template-columns:repeat(4,56px);grid-template-rows:44px}.pad4 [data-n]{grid-row:1!important}.pad4 [data-n="-1,0"]{grid-column:1}.pad4 [data-n="0,-1"]{grid-column:2}.pad4 [data-n="0,1"]{grid-column:3}.pad4 [data-n="1,0"]{grid-column:4}
  .card .must{display:none}
- .tab,.opt{min-height:44px}.sw{width:42px;height:42px}.spk{min-height:44px;min-width:44px}.paint{gap:6px}
+ .tab,.opt{min-height:44px}.sw{width:42px;height:42px}.paint{gap:6px}
  .bar .nm span{max-width:9em}
  .lng{display:none}
  #sBench .bar{gap:6px}#sBench .bar .btn.small{padding:5px 9px;font-size:15px}#sBench .bar .grow{display:none}#sBench .bar .nm{flex:1 1 150px;font-size:18px}.showwrap{margin-left:auto}#bShow{font-size:17px;padding:6px 12px}.cnt{font-size:14px;padding:3px 9px}
@@ -165,7 +166,7 @@ main{padding:14px max(16px,3vw) 30px}
  .door .pic{grid-area:pic;align-self:center}.door h3{grid-area:h}.door p{grid-area:p}.door .btn,.door .tag{grid-area:b}
 }
 @media(max-width:760px) and (max-aspect-ratio:3/4){#rv{position:sticky;top:4px;z-index:5}}
-@media(pointer:coarse){.tab,.opt{min-height:44px}.sw{width:42px;height:42px}.spk{min-height:44px;min-width:44px}.paint{gap:6px}}
+@media(pointer:coarse){.tab,.opt{min-height:44px}.sw{width:42px;height:42px}.paint{gap:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -179,7 +180,7 @@ main{padding:14px max(16px,3vw) 30px}
 
 <section id="sDoor" aria-labelledby="dH">
   <div class="hello"><svg viewBox="0 0 120 140" aria-hidden="true" id="gDoor"></svg>
-    <div class="bub"><p id="hiTxt"></p><div class="row"><button class="btn small" type="button" id="hiRead">Read to me</button></div></div></div>
+    <div class="bub"><p id="hiTxt"></p></div></div>
   <h2 id="dH" style="font-size:30px;margin-bottom:12px">Pick a workshop</h2>
   <div class="doors" id="doors"></div>
   <p class="note">Everything here is free building: no scores, no stars, and every part in the bin is yours to use. Your builds are saved on this device only.</p>
@@ -199,7 +200,7 @@ main{padding:14px max(16px,3vw) 30px}
     <span class="cnt" id="bCount">0 / 150</span>
     <div class="showwrap"><button class="btn go" type="button" id="bShow">Show off ★</button><span class="why" id="bWhy"></span></div>
   </div>
-  <div id="spark" hidden><div class="bub" style="margin-left:16px"><p id="sparkTxt"></p><div class="row"><button class="btn small" type="button" id="sparkRead">Read to me</button><button class="btn small" type="button" id="sparkNext">Another idea</button><button class="btn small" type="button" id="sparkX">Close</button></div></div></div>
+  <div id="spark" hidden><div class="bub" style="margin-left:16px"><p id="sparkTxt"></p><div class="row"><button class="btn small" type="button" id="sparkNext">Another idea</button><button class="btn small" type="button" id="sparkX">Close</button></div></div></div>
   <div class="bench" style="margin-top:12px">
     <aside class="panel" id="bin" aria-label="Parts bin">
       <h3>Parts bin</h3>
@@ -209,6 +210,7 @@ main{padding:14px max(16px,3vw) 30px}
       <div class="paint" role="radiogroup" aria-labelledby="paintL" id="paint"></div>
     </aside>
     <div class="cvwrap" id="cvwrap">
+      <div class="tools" role="toolbar" aria-label="Tools"><button class="btn small tool" type="button" id="tSel" aria-pressed="true" title="Select a part, or drag it (V)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 8-6 2-3 6z" fill="currentColor"/></svg>Select</button><button class="btn small tool" type="button" id="tRot" aria-pressed="false" title="Rotate a part a quarter turn (R)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 3v5h-5"/></svg>Rotate</button><button class="btn small tool" type="button" id="tFlip" aria-pressed="false" title="Flip a part to face the other way (F)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M9 7L3 17h6zM15 7l6 10h-6z"/></svg>Flip</button></div>
       <canvas id="cv" tabindex="0" aria-label="Workbench grid. Pick a part from the bin, then click or tap here to place it."></canvas>
       <div class="zoom"><button class="btn" type="button" id="zIn" aria-label="Zoom in">+</button><button class="btn" type="button" id="zOut" aria-label="Zoom out">−</button><button class="btn" type="button" id="zFit" aria-label="Show the whole bench" style="font-size:14px">Fit</button></div>
       <div class="sign" id="sign" aria-live="polite"></div>
@@ -228,7 +230,7 @@ main{padding:14px max(16px,3vw) 30px}
     <canvas id="rv" width="960" height="600" aria-label="Your build on show"></canvas>
     <div>
       <div class="reads" id="reads"></div>
-      <div class="tipbox"><svg viewBox="0 0 120 140" aria-hidden="true" id="gTip"></svg><div class="bub"><p id="tip" aria-live="polite">Lights up...</p><div class="row"><button class="btn small" type="button" id="tipRead">Read to me</button></div></div></div>
+      <div class="tipbox"><svg viewBox="0 0 120 140" aria-hidden="true" id="gTip"></svg><div class="bub"><p id="tip" aria-live="polite">Lights up...</p></div></div>
       <div class="acts"><button class="btn" type="button" id="rAgain">Show again</button><button class="btn mint" type="button" id="rCard">Save postcard</button></div>
     </div>
   </div>
@@ -256,7 +258,7 @@ const W=40,H=24,MAXP=150,UNDO=100,SHELF_MAX=30,NAME_MAX=24,VER="MP1";
 const COLS=["#ff5a5f","#ff9f1c","#ffd23f","#2ebf6e","#3a9be8","#7b5cff","#f472b6","#f6f2e6","#8f98ab","#a0673a"];
 const CN=["Red","Orange","Yellow","Green","Blue","Purple","Pink","White","Grey","Brown"];
 /* connector types per side [top,right,bottom,left]: s stud, k socket, c clip, n smooth (never joins) */
-const WS={bb:{n:"Brick Box",open:true,drawers:["bricks","shapes","wheels","decor","sky"]},gar:{n:"Garage",open:true,drawers:["frame","wheels","power","bricks","shapes","decor"]},rkt:{n:"Rocket Pad",open:true,drawers:["power","flight","bricks","shapes","decor"]},trn:{n:"Train Yard",open:true,drawers:["track","trains","scenery"]},mrb:{n:"Marble Run",open:true,drawers:["run","bricks","shapes","decor"]}};
+const WS={bb:{n:"Brick Box",open:true,drawers:["bricks","shapes","wheels","decor","sky"]},gar:{n:"The Carport",open:true,drawers:["frame","wheels","power","bricks","shapes","decor"]},rkt:{n:"Rocket Pad",open:true,drawers:["power","flight","bricks","shapes","decor"]},trn:{n:"Train Yard",open:true,drawers:["track","trains","scenery"]},mrb:{n:"Marble Run",open:true,drawers:["run","bricks","shapes","decor"]}};
 const DRAWERS=[["frame","Frame"],["wheels","Wheels"],["power","Power"],["flight","Flight"],["bricks","Bricks"],["shapes","Shapes"],["decor","Decor"],["sky","Sky"],["track","Track"],["trains","Trains"],["scenery","Scenery"],["run","Marble run"]];
 const BRICK=["s","c","k","c"];
 const P=(id,n,d,w,h,e,o)=>Object.assign({id,n,d,w,h,e,rot:false,flip:false,col:true,def:0,opts:null,float:0,wt:1,art:"brick",grip:0,rad:0,push:0,energy:0,sun:0,anchor:false,thrust:0,burn:0,fuel:0,nose:0,fin:0,chute:0,snap:0,pull:0,seats:0,cargo:0,car:0,mk:""},o,{ws:(o&&o.ws)||(d==="track"||d==="trains"||d==="scenery"?["trn"]:d==="run"?["mrb"]:d==="sky"?["bb"]:d==="frame"||d==="power"?["gar"]:d==="flight"?["rkt"]:d==="wheels"?["bb","gar"]:["bb","gar","rkt","mrb"])});
@@ -329,7 +331,7 @@ const CAT=[
  P("elec","Electric engine","trains",2,2,["n","c","n","c"],{rot:true,def:4,wt:0,art:"electric",snap:2,car:1,pull:14,anchor:true}),
  P("coach","Coach","trains",2,2,["n","c","n","c"],{rot:true,def:1,wt:1,art:"coach",snap:2,car:1,seats:4}),
  P("wagon","Cargo wagon","trains",2,2,["n","c","n","c"],{rot:true,def:9,wt:1,art:"wagon",snap:2,car:1,cargo:1,opts:["Crates","Logs","Coal"]}),
- /* Marble Run: side view, marbles move one cell per step; mk says what a piece does to a marble */
+ /* Marble Run: side view; mk says what a piece does to a marble (outlines in mshape) */
  P("drop","Marble drop","run",3,2,["n","n","n","n"],{def:4,wt:0,art:"dropper",anchor:true,mk:"drop",opts:["1 marble","3 marbles","5 marbles","10 marbles"]}),
  P("ramp","Ramp","run",2,1,["n","n","n","n"],{flip:true,def:1,wt:0,art:"ramp",mk:"push"}),
  P("lramp","Long ramp","run",4,1,["n","n","n","n"],{flip:true,def:4,wt:0,art:"ramp",mk:"push"}),
@@ -385,7 +387,7 @@ function attached(parts,air=true){const L=links(parts),seen=new Set(),st=[];
   while(st.length){const u=st.pop();for(const v of L.get(u))if(!seen.has(v)){seen.add(v);st.push(v)}}
   return seen}
 /* the rules check: pure, same build in, same answer out */
-/* ---------- Garage: the car, its rules and the drive simulator ---------- */
+/* ---------- The Carport (called Garage until Dec 22; id gar): the car, its rules and the drive simulator ---------- */
 const isWheel=q=>BY[q.p].rad>0;
 /* the car is every part joined, through connectors, to the first chassis */
 function carSet(parts,L){const ch=parts.filter(q=>BY[q.p].anchor).sort((a,b)=>a.u-b.u)[0];const set=new Set();if(!ch)return set;
@@ -635,99 +637,145 @@ function trainTip(r,x){const i=x.info,T=x.T0;
   if(x.switches&&!x.turns)return "Your switch always sent the train straight on. Set it to Turn or Take turns to try the other way.";
   if(r.riders||r.crates)return "Round and round! On this run it delivered "+(r.riders?plural(r.riders,"rider","riders"):"")+(r.riders&&r.crates?" and ":"")+(r.crates?plural(r.crates,"load","loads")+" of cargo":"")+"."+(x.switches?"":" A switch can send it to more places.");
   return "Round and round! Each lap takes "+r.lapTime+" s.";}
-/* ---------- Marble Run: cell by cell, side view ---------- */
-const MSC={work:{n:"Workshop",fall:1,spring:4},moon:{n:"Moon",fall:2,spring:7},night:{n:"Night",fall:1,spring:4}};
-const MSC_IDS=["work","moon","night"],MAXTK=900,TICK=.1,DROPN=[1,3,5,10];
-/* what one cell of a placed piece does: s solid, t top surface (flat, push, flip, see, spring, bell, drop), d push way, c catches (cup, bucket) */
-function mcell(q,i,j){const p=BY[q.p],[w,h]=dims(q),li=q.f?w-1-i:i,sg=q.f?-1:1;
+/* ---------- Marble Run: real rolling, falling, bouncing and bumping, side view ----------
+   Lengths are in cells, times in seconds. The run moves on in fixed small steps and uses only + - * / and square roots,
+   so the same build gives exactly the same run on every device.
+   Every flat top sits FLAT below its cell's top edge and a ramp drops exactly one row, so pieces one row apart line up. */
+const MSC={work:{n:"Workshop",g:30},moon:{n:"Moon",g:5},night:{n:"Night",g:30}};
+const MSC_IDS=["work","moon","night"],TICK=1/60,SUBS=4,MAXTK=5400,DROPN=[1,3,5,10],MR=.4,FLAT=.1;
+const MPH={grip:.3,roll:.02,mat:.09,bounce:.36,bellB:.55,glass:.86,spring:.8,kick:9.5,lean:.23,gap:36,vmax:55,seeI:3,seeMax:.16,flipMax:.34};
+const DOME=[[0,1],[.03,.72],[.13,.5],[.3,.32],[.5,.2],[.75,.12],[1,.1],[1.25,.12],[1.5,.2],[1.7,.32],[1.87,.5],[1.97,.72],[2,1]];
+const box=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]];
+/* the solid outlines of a part in its own unturned box, each one convex and listed clockwise on screen */
+function mshape(p){const w=p.w,h=p.h,T=FLAT;
   switch(p.mk){
-   case "drop":return {s:1,t:"flat"};
-   case "push":return {s:1,t:"push",d:sg};
-   case "flat":return {s:1,t:"flat"};
-   case "funnel":if(li===1)return {chute:1};return j===0?{s:1,t:"push",d:li===0?1:-1}:{s:1,t:"flat"};
-   case "flip":return {s:1,t:"flip"};
-   case "see":return {s:1,t:"see",d:li<w/2?-1:1};
-   case "spring":return {s:1,t:"spring",d:sg};
-   case "bell":return {s:1,t:"bell"};
-   case "domino":return {s:1,t:"flat",dom:1};
-   case "bucket":return j===0?{c:"bucket"}:{s:1,t:"flat"};
-   case "cup":return {c:"cup"};}
-  if((p.art==="slope"||p.art==="wedge")&&!q.r)return {s:1,t:"push",d:-sg};
-  return {s:1,t:"flat"}}
-function mgrid(parts){const G=new Map();for(const q of parts){const [w,h]=dims(q);for(let i=0;i<w;i++)for(let j=0;j<h;j++){const c=mcell(q,i,j);if(c)G.set((q.x+i)+","+(q.y+j),Object.assign({u:q.u},c))}}return G}
-const dropSpot=q=>({x:q.x+1,y:q.y+2});
+   case "push":return [[[0,T],[w,h+T],[w-.6,h+T],[0,T+.45]]];
+   case "flat":return [box(0,T,w,.6)];
+   case "funnel":return [[[0,T],[.98,1.1],[.98,2],[0,2]],[[3,T],[3,2],[2.02,2],[2.02,1.1]]];
+   case "spring":return [box(.04,T,w-.04,h)];
+   case "bell":return [box(.1,T,.9,.85)];
+   case "domino":return [box(.12,T,.88,h)];
+   case "bucket":return [box(0,T,.05,.96),box(1.95,T,2,.96),box(0,.9,2,1),box(.8,1,1.2,h)];
+   case "cup":return [box(0,T,.05,h),box(1.95,T,2,h),box(0,.92,2,h)];
+   case "flip":case "see":return [];}
+  switch(p.art){
+   case "slope":return [[[0,h-.34],[w/2,T],[w,T],[w,h],[0,h]]];
+   case "wedge":return [[[0,h-.3],[w,T],[w,h],[0,h]]];
+   case "dome":return [DOME];
+   case "arch":return [box(0,T,w,.59),box(0,.5,1,h),box(3,.5,w,h),[[1,.5],[1.6,.5],[1,1.2]],[[2.4,.5],[3,.5],[3,1.2]]];}
+  return [box(0,T,w,h)]}
+/* the same outlines where the part really is: flipped, turned and moved */
+function mpoly(q){const p=BY[q.p];return mshape(p).map(P=>{let L=P.map(([x,y])=>{let w=p.w,h=p.h;if(q.f)x=w-x;for(let i=0;i<q.r%4;i++){[x,y]=[h-y,x];[w,h]=[h,w]}return [q.x+x,q.y+y]});if(q.f)L.reverse();return L})}
 function checkMarbles(parts,problems){const has=parts.some(q=>BY[q.p].mk==="drop");
   const must=[{t:"A marble drop",ok:has,r:"Add a marble drop first"}];const runnable=!problems.length&&has&&parts.length<=MAXP;
   return {problems,loose:[],must,count:parts.length,runnable,reason:runnable?"":!has?"Add a marble drop first":"Fix the build first"}}
-/* the run: every marble, every step; the same build always gives the same run */
-function marbleRun(parts,scId){const sc=MSC[scId]||MSC.work,G=mgrid(parts),byU=new Map(parts.map(q=>[q.u,q]));
-  const st={};for(const q of parts){const k=BY[q.p].mk;if(k==="flip")st[q.u]=q.f?-1:1;if(k==="bucket")st[q.u]={n:0,out:0,next:0,tips:0};if(k==="domino")st[q.u]=0}
-  const drops=parts.filter(q=>BY[q.p].mk==="drop").sort((a,b)=>a.u-b.u).map(q=>({q,left:DROPN[q.o]||1,next:0}));
-  const M=[],ev=[],occ2=new Map(),pend=[];let rings=0,cups=0,lost=0,tips=0,downs=0,blocked=0,t=0,dropped=0;
-  const key=(x,y)=>x+","+y,inside2=(x,y)=>x>=0&&x<W&&y>=0&&y<H;
-  const solid=(x,y)=>{const c=G.get(key(x,y));return !!(c&&c.s&&!(c.dom&&st[c.u]))};
-  const mAt=(x,y)=>occ2.get(key(x,y));
-  const spawn=(x,y,hd,from)=>{if(!inside2(x,y)||solid(x,y)||mAt(x,y))return false;const c=G.get(key(x,y));if(c&&c.c)return false;
-    const m={id:M.length,x,y,hd,s:"fall",up:0,rev:0,born:t,on:null,path:[[x,y]],end:null,how:null,from};M.push(m);occ2.set(key(x,y),m);return true};
+/* the run: every marble, every step. path holds x, y and turn for each tick after the marble was born (null while it waits in a bucket) */
+function marbleRun(parts,scId){const sc=MSC[scId]||MSC.work,g=sc.g,slow=Math.sqrt(30/g),/* weak gravity: the same path, only slower, so every small speed limit and wait below is scaled to match */tk=n=>Math.round(n*slow),dt=TICK/SUBS,R2=MR*MR,sin=a=>a-a*a*a/6+a*a*a*a*a/120;
+  const M=[],ev=[],pend=[],swing=[],near=new Map(),none=[];let rings=0,cups=0,lost=0,tips=0,downs=0,blocked=0,dropped=0,top=0,t=0;
+  /* the solids, listed under every cell a marble's centre can be in while touching them */
+  const addTo=(s,x0,y0,x1,y1)=>{for(let x=Math.floor(x0-.5);x<=Math.floor(x1+.5);x++)for(let y=Math.floor(y0-.5);y<=Math.floor(y1+.5);y++){const k=x*100+y,l=near.get(k);if(l)l.push(s);else near.set(k,[s])}};
+  const st=new Map();
+  for(const q of parts){const p=BY[q.p],mk=p.mk||"",[w,h]=dims(q),dir=q.f?-1:1,o={q,mk,dir,w,h};st.set(q.u,o);
+    for(const P of mpoly(q)){const s={P,o,u:q.u};let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const [x,y] of P){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}addTo(s,a,b,c,d)}
+    if(mk==="flip"||mk==="see"){const f=mk==="flip";Object.assign(o,{cx:q.x+w/2,cy:q.y+(f?.44:.36),L:w/2-(f?.08:.04),T:f?.13:.14,a:f?dir*MPH.flipMax:0,w0:0,aim:f?dir*MPH.flipMax:0,side:0,on:0,hist:[]});
+      o.s={P:null,o,u:q.u};pose(o);swing.push(o);addTo(o.s,q.x,q.y-.2,q.x+w,q.y+1)}
+    if(mk==="bucket")Object.assign(o,{n:0,held:[],out:[],next:0});if(mk==="domino")o.down=0}
+  function pose(o){const s=sin(o.a),c=Math.sqrt(1-s*s),L=o.L,T=o.T,f=(x,y)=>[o.cx+x*c-y*s,o.cy+x*s+y*c];o.s.P=[f(-L,-T),f(L,-T),f(L,T),f(-L,T)]}
+  const listAt=(x,y)=>near.get(Math.floor(x)*100+Math.floor(y))||none;
+  /* how far a point is from an outline, and which way is out */
+  const hit={d:0,nx:0,ny:0,px:0,py:0};
+  function probe(P,x,y){let inside=true,best=1e9,bx=0,by=0,ms=-1e9,mx=0,my=0;const n=P.length;
+    for(let i=0;i<n;i++){const A=P[i],B=P[i+1<n?i+1:0],ex=B[0]-A[0],ey=B[1]-A[1],l2=ex*ex+ey*ey,wx=x-A[0],wy=y-A[1],side=(wx*ey-wy*ex);
+      if(side>0){inside=false;let k=(wx*ex+wy*ey)/l2;k=k<0?0:k>1?1:k;const qx=A[0]+ex*k,qy=A[1]+ey*k,d2=(x-qx)*(x-qx)+(y-qy)*(y-qy);if(d2<best){best=d2;bx=qx;by=qy}}
+      else if(inside){const l=Math.sqrt(l2),sd=side/l;if(sd>ms){ms=sd;mx=ey/l;my=-ex/l}}}
+    if(inside){hit.d=ms;hit.nx=mx;hit.ny=my;hit.px=x-mx*ms;hit.py=y-my*ms;return}
+    const d=Math.sqrt(best);hit.d=d;hit.px=bx;hit.py=by;if(d>1e-9){hit.nx=(x-bx)/d;hit.ny=(y-by)/d}else{hit.nx=0;hit.ny=-1}}
+  const ghost=(m,s)=>s.o.down||(m.skip===s.u&&t<m.skipT);
+  const free=(x,y,skip)=>{if(y+MR>H+.01)return false;for(const s of listAt(x,y))if(s.u!==skip&&!s.o.down){probe(s.P,x,y);if(hit.d<MR-.02)return false}return true};
+  const crowd=(x,y)=>M.some(m=>(m.s==="go"||m.s==="rest")&&(m.x-x)*(m.x-x)+(m.y-y)*(m.y-y)<4*R2);
+  const wake=m=>{if(m.s!=="rest")return;m.s="go";m.how=null;m.still=0;m.ax=m.x;m.ay=m.y;for(const o of M)if(o.s==="rest"&&(o.x-m.x)*(o.x-m.x)+(o.y-m.y)*(o.y-m.y)<.75)wake(o)};
+  const wakeBy=(x0,y0,x1,y1)=>{for(const m of M)if(m.s==="rest"&&m.x>x0-.6&&m.x<x1+.6&&m.y>y0-.6&&m.y<y1+.6)wake(m)};
   const ring=(u,by)=>{rings++;ev.push({t,k:"ring",u,by})};
-  const knock=(u,dir)=>{if(st[u])return;st[u]=dir;downs++;ev.push({t,k:"domino",u,d:dir});const q=byU.get(u),[w,h]=dims(q);
-    for(let k=1;k<=2;k++){const x=dir>0?q.x+w-1+k:q.x-k;for(let j=0;j<h;j++){const c=G.get(key(x,q.y+j));if(!c)continue;
-      if(c.dom&&!st[c.u]){pend.push({t:t+2,u:c.u,d:dir});k=9;break}if(c.t==="bell"&&k===1){pend.push({t:t+1,bell:c.u});k=9;break}if(c.s)k=9}}};
-  const finish=(m,how,by)=>{m.s="done";m.how=how;m.end=t;occ2.delete(key(m.x,m.y));if(by!=null)m.by=by};
-  const catchIn=(m,c)=>{if(c.c==="cup"){cups++;finish(m,"cup",c.u);ev.push({t,k:"cup",u:c.u})}else{const b=st[c.u];b.n++;finish(m,"bucket",c.u);ev.push({t,k:"fill",u:c.u,n:b.n});
-      if(b.n>=3){b.out+=b.n;b.n=0;b.tips++;tips++;b.next=t+3;ev.push({t,k:"tip",u:c.u})}}};
-  const moveTo=(m,x,y)=>{occ2.delete(key(m.x,m.y));m.x=x;m.y=y;const c=G.get(key(x,y));if(c&&c.c){catchIn(m,c);return}if(c&&c.chute){m.s="fall";m.hd=0;m.up=0;m.on=null}occ2.set(key(x,y),m)};
-  const live=()=>M.some(m=>m.s!=="done"&&m.s!=="rest")||drops.some(d=>d.left>0)||parts.some(q=>st[q.u]&&st[q.u].out>0)||pend.length;
+  function knock(o,dir){if(o.down)return;o.down=dir;downs++;const q=o.q;ev.push({t,k:"domino",u:q.u,d:dir});wakeBy(q.x,q.y,q.x+1,q.y+2);
+    /* it reaches the next domino one or two squares along; the further it has to fall, the longer that takes */
+    for(let k=1;k<=2;k++){const x=q.x+dir*k;let stop=false;for(const z of parts){const p=BY[z.p],[w,h]=dims(z);if(x<z.x||x>=z.x+w||z.y>=q.y+2||z.y+h<=q.y)continue;const zo=st.get(z.u);
+        if(p.mk==="domino"){if(!zo.down){pend.push({t:t+tk(k===1?8:16),o:zo,d:dir});stop=true}}else{if(p.mk==="bell"&&k===1)pend.push({t:t+tk(8),bell:z.u});stop=true}}if(stop)break}
+    pend.push({t:t+tk(10),push:q,d:dir})}
+  function finish(m,how){m.s="done";m.how=how;m.end=t}
+  function born(o){const q=o.q,x=q.x+1.5,m={id:M.length,x,y:q.y+1.55,vx:[0,.05,-.05,.09,-.09][M.length%5]/slow,vy:0,w:0,a:0,s:"go",how:null,born:t,end:null,from:q.u,path:[],ax:x,ay:q.y,still:0,skip:q.u,skipT:t+tk(30),wall:0,floor:0,bells:new Map()};M.push(m)}
+  /* a marble touching something: push it out, bounce it, and let grip turn sliding into rolling */
+  function touch(m,s,depth){const nx=hit.nx,ny=hit.ny,px=hit.px,py=hit.py,o=s?s.o:null,mk=o?o.mk:"floor";m.x+=nx*depth;m.y+=ny*depth;
+    let sx=0,sy=0,K=1,arm=0;if(mk==="see"){const rx=px-o.cx,ry=py-o.cy;sx=-o.w0*ry;sy=o.w0*rx;arm=rx*ny-ry*nx;K+=arm*arm/MPH.seeI}
+    const vn=(m.vx-sx)*nx+(m.vy-sy)*ny;if(ny>-.35&&ny<.35&&s)m.wall=t;if(!s)m.floor=t;
+    if(mk==="flip"&&ny<0){o.on=t;m.flip=s}
+    if(mk==="bell"){const b=m.bells.get(s.u);if(!b||t-b.seen>tk(20)||(vn*slow<-1.5&&t-b.rang>tk(8))){ring(s.u,"marble");m.bells.set(s.u,{seen:t,rang:t})}else b.seen=t}
+    if(mk==="spring"&&ny<-.7&&!o.q.r){/* the harder it lands the higher it goes: the spring gives back most of the landing speed and adds its own push */
+      const l=Math.sqrt(1+MPH.lean*MPH.lean),ux=o.dir*MPH.lean/l,uy=-1/l,un=m.vx*ux+m.vy*uy,tx=-uy,ty=ux,ut=m.vx*tx+m.vy*ty,in2=un<0?un*un*MPH.spring*MPH.spring:0,out=Math.sqrt(in2+MPH.kick*MPH.kick);
+      m.vx=ux*out+tx*ut;m.vy=uy*out+ty*ut;ev.push({t,k:"spring",u:s.u,v:out});return}
+    if(vn>=0)return;
+    if(mk==="domino"&&(nx>.7||nx<-.7)&&vn*slow<-.7){/* knocking it over costs the marble some of its speed */m.vx-=nx*vn*.6;knock(o,nx>0?-1:1);return}
+    const hard=-vn,hs=hard*slow;let e=mk==="bell"?MPH.bellB:MPH.bounce;e*=hs<1.4?0:hs<4.4?(hs-1.4)/3:1;const jn=(1+e)*hard/K;
+    m.vx+=jn*nx;m.vy+=jn*ny;if(arm)o.w0-=arm*jn/MPH.seeI;if(hs>5&&t-(m.thud||-99)>9){m.thud=t;ev.push({t,k:"land",u:s?s.u:0,v:hard})}
+    const tx=-ny,ty=nx,slip=(m.vx-sx)*tx+(m.vy-sy)*ty-m.w*MR,cap=MPH.grip*jn;let jt=-slip/3.5;jt=jt>cap?cap:jt<-cap?-cap:jt;m.vx+=jt*tx;m.vy+=jt*ty;m.w-=jt*2.5/MR;
+    const vt=(m.vx-sx)*tx+(m.vy-sy)*ty,drag=(s?MPH.roll:MPH.mat)*jn/1.4,dv=vt>0?-Math.min(vt,drag):Math.min(-vt,drag);m.vx+=dv*tx;m.vy+=dv*ty;m.w+=dv/MR}
+  function move(m){m.vy+=g*dt;const v2=m.vx*m.vx+m.vy*m.vy;if(v2>MPH.vmax*MPH.vmax){const k=MPH.vmax/Math.sqrt(v2);m.vx*=k;m.vy*=k}if(v2>top)top=Math.min(v2,MPH.vmax*MPH.vmax);
+    m.x+=m.vx*dt;m.y+=m.vy*dt;m.a+=m.w*dt;
+    if(m.x<-MR||m.x>W+MR){lost++;finish(m,"lost");return}
+    /* deepest touch first, so a marble rolls smoothly over the join between two pieces */
+    for(let n=0;n<4;n++){let best=null,deep=1e-9,sv=null;for(const s of listAt(m.x,m.y)){if(ghost(m,s))continue;probe(s.P,m.x,m.y);if(MR-hit.d>deep){deep=MR-hit.d;best=s;sv=[hit.nx,hit.ny,hit.px,hit.py]}}
+      if(m.y+MR-H>deep){deep=m.y+MR-H;best=null;sv=[0,-1,m.x,H]}else if(MR-m.y>deep){deep=MR-m.y;best=null;sv=[0,1,m.x,0]}
+      if(!sv)break;[hit.nx,hit.ny,hit.px,hit.py]=sv;touch(m,best,deep)}
+    for(const s of listAt(m.x,m.y)){const o=s.o,q=o.q;if((o.mk!=="cup"&&o.mk!=="bucket")||m.x<q.x+.1||m.x>q.x+1.9||m.y<q.y+.42||m.y>q.y+1)continue;if(m.skip===s.u&&t<m.skipT)continue;
+      if(o.mk==="cup"){cups++;finish(m,"cup");ev.push({t,k:"cup",u:q.u,id:m.id})}else{m.s="held";m.how="bucket";o.held.push(m);o.n++;ev.push({t,k:"fill",u:q.u,n:o.n,id:m.id});
+        if(o.n>=3){o.n=0;tips++;ev.push({t,k:"tip",u:q.u});o.out.push(...o.held.splice(0));o.next=Math.max(o.next,t+tk(18))}}
+      return}}
+  /* marbles are glass: a bump passes nearly all the speed on */
+  const cell=new Int32Array((W+4)*(H+4)),link=[],at=m=>(Math.max(0,Math.min(W+3,Math.floor(m.x)+2)))*(H+4)+Math.max(0,Math.min(H+3,Math.floor(m.y)+2));
+  function bump(a,b){if(a.s!=="go"&&b.s!=="go")return;const dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;if(d2>=4*R2)return;const d=Math.sqrt(d2),nx=d>1e-9?dx/d:0,ny=d>1e-9?dy/d:1,deep=2*MR-d,vn=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+    if(a.skipT>t&&BY[st.get(a.skip).q.p].mk==="drop"&&a.y<st.get(a.skip).q.y+2)return;if(b.skipT>t&&BY[st.get(b.skip).q.p].mk==="drop"&&b.y<st.get(b.skip).q.y+2)return;
+    if(vn*slow<-.35||deep>.03){wake(a);wake(b)}const fa=a.s==="rest"?0:1,fb=b.s==="rest"?0:1,n=fa+fb;if(!n)return;const push=deep*.8/n;a.x-=nx*push*fa;a.y-=ny*push*fa;b.x+=nx*push*fb;b.y+=ny*push*fb;
+    if(vn>=0)return;const e=vn*slow<-1?MPH.glass:0,j=-(1+e)*vn/n;a.vx-=j*nx*fa;a.vy-=j*ny*fa;b.vx+=j*nx*fb;b.vy+=j*ny*fb;if(vn*slow<-2&&t-(a.clk||-99)>6&&t-(b.clk||-99)>6){a.clk=b.clk=t;ev.push({t,k:"clack",u:0,v:-vn,id:a.id,id2:b.id})}}
+  function bumps(){const L=[];for(const m of M)if(m.s==="go"||m.s==="rest")L.push(m);if(L.length<2)return;if(L.length<9){for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)bump(L[i],L[j]);return}
+    cell.fill(0);for(let i=0;i<L.length;i++){const c=at(L[i]);link[i]=cell[c];cell[c]=i+1}
+    for(let i=0;i<L.length;i++){if(L[i].s!=="go")continue;const c=at(L[i]);for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){let j=cell[c+dx*(H+4)+dy]||0;while(j){const k=j-1;if(k!==i&&(L[k].s!=="go"||k>i))bump(L[i],L[k]);j=link[k]}}}}
+  function turn(o){/* seesaws tip under the marbles' weight; a flipper swaps sides once its marble has left */
+    if(o.mk==="see"){o.w0+=(-8*o.a*g/30/MPH.seeI-2*o.w0/slow)*dt;o.a+=o.w0*dt;if(o.a>MPH.seeMax){o.a=MPH.seeMax;if(o.w0>0)o.w0=0}else if(o.a<-MPH.seeMax){o.a=-MPH.seeMax;if(o.w0<0)o.w0=0}
+      const s=o.a>.1?1:o.a<-.1?-1:0;if(s&&s!==o.side){o.side=s;ev.push({t,k:"tilt",u:o.q.u,d:s})}if(o.a-o.still>.01||o.a-o.still<-.01||o.still==null){o.still=o.a;wakeBy(o.q.x,o.q.y-1,o.q.x+4,o.q.y+1)}pose(o)}
+    else if(o.a!==o.aim){const d=o.aim-o.a,k=5.7*dt/slow;o.a=d>k?o.a+k:d<-k?o.a-k:o.aim;pose(o);wakeBy(o.q.x,o.q.y-1,o.q.x+2,o.q.y+1)}}
+  const drops=parts.filter(q=>BY[q.p].mk==="drop").sort((a,b)=>a.u-b.u).map(q=>({o:st.get(q.u),left:DROPN[q.o]||1,next:0})),buckets=[...st.values()].filter(o=>o.mk==="bucket");
+  const live=()=>drops.some(d=>d.left>0)||pend.length>0||buckets.some(o=>o.out.length)||M.some(m=>m.s==="go");
+  const nap=tk(30);
   for(t=0;t<MAXTK;t++){
-    for(const d of drops)if(d.left>0&&t>=d.next){const sp=dropSpot(d.q);if(spawn(sp.x,sp.y,0,d.q.u)){d.left--;dropped++;d.next=t+4}else if(t-d.next>30){blocked+=d.left;d.left=0}}
-    for(const q of parts){const b=st[q.u];if(b&&b.out>0&&t>=b.next){const dir=q.f?-1:1,x=dir>0?q.x+2:q.x-1;if(spawn(x,q.y,dir,q.u)){b.out--;b.next=t+3}else if(t-b.next>30)b.out=0}}
-    for(let i=pend.length-1;i>=0;i--)if(pend[i].t<=t){const p=pend.splice(i,1)[0];if(p.bell!=null)ring(p.bell,"domino");else knock(p.u,p.d)}
-    for(const m of M){if(m.s==="done"||m.born===t)continue;step(m)}
-    for(const m of M)if(m.s!=="done"||m.end===t)m.path[t-m.born]=[m.x,m.y];
+    for(const d of drops)if(d.left>0&&t>=d.next){const q=d.o.q,x=q.x+1.5,y=q.y+2+MR;if(free(x,y,q.u)&&!crowd(x,y)&&!crowd(x,y-.7)){born(d.o);d.left--;dropped++;d.next=t+tk(MPH.gap)}else if(t-d.next>tk(180)){blocked+=d.left;d.left=0}}
+    for(const o of buckets)if(o.out.length&&t>=o.next){const x=o.dir>0?o.q.x+2.3:o.q.x-.3,y=o.q.y+.4,m=o.out[0];
+      if(free(x,y,o.q.u)&&!crowd(x,y)){o.out.shift();Object.assign(m,{x,y,vx:o.dir*2.4/slow,vy:0,w:0,s:"go",how:null,skip:o.q.u,skipT:t+tk(30),ax:x,ay:y,still:0});o.next=t+tk(16)}else if(t-o.next>tk(180))o.out.length=0}
+    for(let i=0;i<pend.length;i++)if(pend[i].t<=t){const p=pend.splice(i--,1)[0];if(p.bell!=null)ring(p.bell,"domino");else if(p.o)knock(p.o,p.d);
+      else for(const m of M)if((m.s==="go"||m.s==="rest")&&m.y>p.push.y+.3&&m.y<p.push.y+2.1&&(m.x-p.push.x-.5)*p.d>.8&&(m.x-p.push.x-.5)*p.d<2.2&&m.vx*p.d*slow<2){wake(m);m.vx+=p.d*2.2/slow}}
+    for(let k=0;k<SUBS;k++){for(const o of swing)turn(o);for(const m of M)if(m.s==="go")move(m);bumps()}
+    for(const m of M){if(m.flip&&m.s!=="rest"){const o=m.flip.o,q=o.q;if(m.s!=="go"||m.x<q.x-.15||m.x>q.x+2.15||m.y<q.y-1.6||m.y>q.y+1){ev.push({t,k:"flip",u:q.u,d:m.x<o.cx?-1:1});o.swap=1;m.flip=null}}
+      if(m.s==="go"){if((m.x-m.ax)*(m.x-m.ax)+(m.y-m.ay)*(m.y-m.ay)>.0009){m.ax=m.x;m.ay=m.y;m.still=0}else if(++m.still>nap){m.s="rest";m.vx=m.vy=m.w=0;m.how=t-m.floor<3?"floor":t-m.wall<3?"wall":"stopped"}}
+      if(m.s==="held"){m.path.push(null)}else if(m.end==null||m.end===t)m.path.push([m.x,m.y,m.a])}
+    for(const o of swing){if(o.swap&&t-o.on>1){o.swap=0;o.aim=-o.aim}o.hist.push(o.a)}
     if(!live()){t++;break}}
-  function step(m){const {x,y}=m;
-    if(m.s==="fly"){if(m.up>0){const tx=x+m.hd,ty=y-1;if(tx<0||tx>=W){finish(m,"lost");lost++;return}if(ty<0||solid(tx,ty)||mAt(tx,ty)){m.up=0}else{moveTo(m,tx,ty);m.up--;return}}
-      if(y+1>=H){m.s="rest";m.how="floor";return}const tx=x+m.hd;if(tx<0||tx>=W){finish(m,"lost");lost++;return}
-      if(!solid(tx,y+1)&&!mAt(tx,y+1)&&!solid(tx,y)&&!mAt(tx,y)){if(t%sc.fall===0)moveTo(m,tx,y+1);return}
-      if(!solid(x,y+1)&&!mAt(x,y+1)){if(t%sc.fall===0)moveTo(m,x,y+1);return}m.s="roll";m.on=null;const lb=solid(x,y+1)&&G.get(key(x,y+1));if(lb&&lb.t==="spring")m.on="u"+lb.u}
-    if(y+1>=H){if(m.s!=="rest"){m.how="floor";m.s="rest"}return}
-    const below=G.get(key(x,y+1)),bm=mAt(x,y+1);let surf=null;
-    if(!solid(x,y+1)){if(bm){if(bm.s!=="rest")return;surf={t:"flat",u:-1}}else{m.s="fall";m.on=null;m.how=null;if(t%sc.fall===0)moveTo(m,x,y+1);return}}
-    else surf=below;
-    const onK=surf.u>=0?"u"+surf.u:key(x,y+1),arrived=m.on!==onK;m.on=onK;
-    if(m.s==="rest"&&!arrived)return;
-    switch(surf.t){
-     case "push":if(m.s==="roll"&&m.hd&&surf.d!==m.hd&&++m.rev>=2){m.s="rest";m.how="stopped";return}m.hd=surf.d;break;
-     case "flip":if(arrived){m.hd=st[surf.u];st[surf.u]=-st[surf.u];ev.push({t,k:"flip",u:surf.u,d:m.hd})}break;
-     case "see":if(arrived){if(m.s==="roll"&&m.hd&&surf.d!==m.hd&&++m.rev>=2){m.s="rest";m.how="stopped";return}m.hd=surf.d;ev.push({t,k:"tilt",u:surf.u,d:surf.d})}break;
-     case "spring":if(arrived){m.hd=m.hd||surf.d;m.s="fly";m.up=sc.spring;ev.push({t,k:"spring",u:surf.u});return}break;
-     case "bell":if(arrived)ring(surf.u,"marble");break}
-    if(!m.hd){m.s="rest";m.how="stopped";return}
-    const tx=x+m.hd;if(tx<0||tx>=W){finish(m,"lost");lost++;return}
-    const c=G.get(key(tx,y)),om=mAt(tx,y);
-    if(om){m.s="rest";m.how="stopped";return}
-    if(c&&c.s&&!(c.dom&&st[c.u])){if(c.dom){knock(c.u,m.hd);return}if(c.t==="bell"){ring(c.u,"marble");m.bn=(m.bn||0)+1;if(m.bn<=3){m.hd=-m.hd;return}}m.s="rest";m.how="wall";return}
-    m.s="roll";m.how=null;moveTo(m,tx,y)}
-  const timeUp=live();
-  const ends={cup:0,bucket:0,lost:0,floor:0,stopped:0,wall:0};for(const m of M){if(m.how&&ends[m.how]!=null)ends[m.how]++}
-  const longest=M.reduce((a,m)=>Math.max(a,(m.end!=null?m.end:t)-m.born),0);
-  const bells=parts.filter(q=>BY[q.p].mk==="bell"),dominoes=parts.filter(q=>BY[q.p].mk==="domino"),buckets=parts.filter(q=>BY[q.p].mk==="bucket");
+  const timeUp=live(),ends={floor:0,stopped:0,wall:0};for(const m of M)if(m.how in ends)ends[m.how]++;
+  const longest=M.reduce((a,m)=>Math.max(a,(m.end!=null?m.end:t)-m.born),0),count=k=>parts.filter(q=>BY[q.p].mk===k).length,r1=x=>Math.round(x*10)/10;
   const res={result:timeUp?"time up":"done",marbles:dropped,cups,rings,bells:new Set(ev.filter(e=>e.k==="ring").map(e=>e.u)).size,dominoes:downs,tips,lost,blocked,
-    floor:ends.floor,stopped:ends.stopped+ends.wall,time:Math.round(t*TICK*10)/10,longest:Math.round(longest*TICK*10)/10,ticks:t};
-  const ctx={nBells:bells.length,nDom:dominoes.length,nCups:parts.filter(q=>BY[q.p].mk==="cup").length,half:buckets.some(q=>st[q.u].n>0),springs:ev.some(e=>e.k==="spring"),sc:scId in MSC?scId:"work"};
-  return {res,marbles:M.map(m=>({id:m.id,born:m.born,end:m.end,how:m.how,path:m.path,from:m.from})),ev,ticks:t,tip:marbleTip(res,ctx)}}
+    floor:ends.floor,stopped:ends.stopped+ends.wall,wall:ends.wall,bumps:ev.filter(e=>e.k==="clack").length,top:r1(Math.sqrt(top)),time:r1(t*TICK),longest:r1(longest*TICK),ticks:t};
+  const ctx={nBells:count("bell"),nDom:count("domino"),nCups:count("cup"),half:buckets.some(o=>o.n>0),springs:ev.some(e=>e.k==="spring"),sc:scId in MSC?scId:"work"};
+  return {res,marbles:M.map(m=>({id:m.id,born:m.born,end:m.end,how:m.how,path:m.path,from:m.from})),ev,ticks:t,slow,swing:swing.map(o=>({u:o.q.u,a:o.hist})),tip:marbleTip(res,ctx)}}
 function marbleTip(r,x){const n=(k,a,b)=>plural(k,a,b);
   if(!r.marbles)return "The marble drop is blocked. Leave the space just under it clear.";
   if(r.result==="time up")return x.springs?"Still bouncing! Springs keep sending a marble back and forth. Move one spring.":"Still rolling when time ran out!";
   if(r.blocked)return "The marble drop got blocked, so "+n(r.blocked,"marble never","marbles never")+" came out. Give the marbles room to roll away.";
   if(x.sc==="moon"&&x.springs&&(r.lost||r.floor))return "Gravity is weak on the Moon, so springs send marbles much higher and further. Move the catcher further away.";
-  if(r.lost)return n(r.lost,"marble","marbles")+" rolled off the edge. Add a wall or a cup at the end of the track.";
-  if(r.cups===r.marbles)return (r.marbles===1?"The marble landed":"All "+r.marbles+" marbles landed")+" in a cup!"+(x.nBells&&!r.rings?" Can you ring the bell on the way?":!x.nBells?" Try adding a bell on the way.":"")+(x.sc==="moon"?" Marbles fall more slowly on the Moon.":"");
+  if(r.cups===r.marbles)return (r.marbles===1?"The marble landed":"All "+r.marbles+" marbles landed")+" in a cup!"+(x.nBells&&!r.rings?" Can you ring the bell on the way?":!x.nBells?" Try adding a bell on the way.":"")+(x.sc==="moon"?" Gravity is weak on the Moon, so everything falls and rolls more slowly.":" Top speed: "+r.top+" squares a second.");
+  if(r.lost)return n(r.lost,"marble","marbles")+" shot off the edge. The further a marble drops, the faster it goes. Use smaller drops, or add a wall or a cup.";
   if(x.nDom&&!r.dominoes)return "The dominoes never fell. Roll a marble into the side of the first one.";
   if(x.half)return "The bucket tips when 3 marbles are in it. Drop more marbles to tip it.";
   if(x.nBells&&!r.rings)return "The bell never rang. Put it where a marble rolls into it or lands on it.";
+  if(r.wall)return n(r.wall,"marble","marbles")+" stopped against something. A ramp goes down one row, so put the next piece one row lower.";
   if(r.floor)return n(r.floor,"marble","marbles")+" fell to the floor. Catch "+(r.floor===1?"it":"them")+" with a finish cup.";
-  if(r.stopped)return n(r.stopped,"marble","marbles")+" stopped on the way. A ramp keeps marbles rolling; a flat piece or a wall stops them.";
+  if(r.stopped)return n(r.stopped,"marble","marbles")+" stopped on the way. Rubbing slows a marble on the flat. A ramp or a bigger drop gives it more speed.";
   if(!x.nCups)return "Add a finish cup to catch your marbles at the end.";
   return "Nice run! "+(r.rings?n(r.rings,"bell ring","bell rings")+", ":"")+n(r.cups,"marble","marbles")+" in a cup.";}
 function check(b,ws){const parts=b.parts,problems=[],g=new Map();
@@ -758,6 +806,7 @@ function apply(b,a,ws){const parts=b.parts,nu=b.nu,find=u=>parts.find(q=>q.u===u
      if(!validSettings(q))return fail("That setting isn't allowed");if(!inside(q))return fail("That's off the edge of the bench");if(!fits(parts,q))return fail("That spot is taken");
      return R(true,clone(parts).concat([q]),nu+1,"",q.u)}
    case "move":case "nudge":{const q=find(a.u);if(!q)return fail("Pick a part first");const k=BY[q.p].snap||1,t=Object.assign({},q,a.t==="move"?snapXY(q.p,a.x|0,a.y|0):{x:q.x+(a.dx|0)*k,y:q.y+(a.dy|0)*k});
+     if(a.t==="move"&&a.f!==undefined&&BY[q.p].flip)t.f=a.f?1:0;/* side parts turn to face what they are dropped against */
      if(t.x===q.x&&t.y===q.y)return fail("");if(!inside(t))return fail("That's off the edge of the bench");if(!fits(parts,t,q.u))return fail("That spot is taken");
      return R(true,clone(parts).map(z=>z.u===q.u?t:z),nu,"",q.u)}
    case "rotate":{const q=find(a.u);if(!q)return fail("Pick a part first");const p=BY[q.p];if(!p.rot)return fail("This part doesn't turn");
@@ -776,6 +825,12 @@ function apply(b,a,ws){const parts=b.parts,nu=b.nu,find=u=>parts.find(q=>q.u===u
    case "load":{const d=decode(a.code);if(!d)return fail("That build could not be opened");if(ws&&d.ws!==ws)return fail("That build belongs to another workshop");return R(true,d.parts,d.parts.length,"",null)}
   }
   return fail("Unknown action")}
+
+/* parts with one clip on their side (fin, wing, headlight, horn): which way should this one face to join something? */
+const sideMount=p=>p.flip&&!p.rot&&p.e[3]!=="n"&&p.e[0]==="n"&&p.e[1]==="n"&&p.e[2]==="n";
+function facing(parts,q,skip){if(!sideMount(BY[q.p]))return q.f;const others=parts.filter(z=>z.u!==skip&&z.u!==q.u),me=skip!=null?skip:1e9;
+  const on=f=>links(others.concat([Object.assign({},q,{u:me,f})])).get(me).size>0;
+  return !on(q.f)&&on(1-q.f)?1-q.f:q.f}
 
 /* ---------- editor: build + undo/redo (undo and redo are actions too) ---------- */
 function Editor(ws){this.ws=ws||"bb";this.b={parts:[],nu:0};this.past=[];this.future=[];this.sel=null}
@@ -878,9 +933,9 @@ function tipFor(s,nLoose,balloonsDown,sc,fin,hung){
   return "Lovely build! You used "+s.colours+" "+(s.colours===1?"colour":"colours")+" and "+s.count+" parts.";}
 
 /* ---------- ideas (example builds) and idea sparks ---------- */
-const IDEAS={mrb:[{"n":"Zigzag","b":"MP1~mrb~drop.4.0.0.4.0.1_lramp.3.4.0.4.0.0_lramp.6.7.0.4.1.0_lramp.3.10.0.4.0.0_lramp.6.13.0.4.1.0_lramp.3.16.0.4.0.0_ramp.7.19.0.1.0.0_bell.9.21.0.2.0.0_cup.10.23.0.2.0.0_b1.9.22.0.4.0.0_flw.14.22.0.6.0.0_bush.16.22.0.3.0.0"},{"n":"Bell stairs","b":"MP1~mrb~drop.2.0.0.4.0.2_lramp.2.3.0.4.0.0_bell.6.5.0.2.0.0_bell.7.7.0.2.0.0_bell.8.9.0.2.0.0_bell.9.11.0.2.0.0_bell.10.13.0.2.0.0_lramp.9.16.0.4.1.0_bell.8.18.0.2.0.0_bell.7.20.0.2.0.0_cup.5.23.0.2.0.0"},{"n":"Domino chain","b":"MP1~mrb~drop.2.0.0.4.0.0_lramp.2.4.0.4.0.0_rail.6.6.0.8.0.0_rail.10.6.0.8.0.0_b4.15.6.0.2.0.0_domino.9.4.0.7.0.0_domino.11.4.0.7.0.0_domino.13.4.0.7.0.0_domino.15.4.0.7.0.0_domino.17.4.0.7.0.0_bell.18.5.0.2.0.0_ramp.13.12.0.1.0.0_cup.15.23.0.2.0.0"},{"n":"Flipper split","b":"MP1~mrb~drop.12.0.0.4.0.2_flipper.12.5.0.0.0.0_lramp.8.8.0.4.1.0_lramp.14.8.0.4.0.0_bell.7.12.0.2.0.0_bell.18.12.0.2.0.0_cup.5.23.0.2.0.0_cup.19.23.0.2.0.0"},{"n":"Bucket surprise","b":"MP1~mrb~drop.2.0.0.4.0.1_lramp.2.4.0.4.0.0_bucket.6.7.0.6.0.0_b22.6.9.0.1.0.0_b22.6.11.0.1.0.0_lramp.8.12.0.4.0.0_bell.12.14.0.2.0.0_lramp.13.17.0.4.0.0_cup.17.23.0.2.0.0"},{"n":"Spring jump","b":"MP1~mrb~drop.2.0.0.4.0.1_lramp.2.4.0.4.0.0_lramp.6.8.0.4.0.0_spring.10.12.0.3.0.0_funnel.16.10.0.5.0.0_ramp.17.15.0.1.0.0_cup.19.23.0.2.0.0"}],trn:[{"n": "First loop", "b": "MP1~trn~crv.8.4.3.9.0.0_trk.10.4.0.9.0.0_coach.12.4.0.1.0.0_coach.14.4.0.1.0.0_loco.16.4.0.0.0.0_trk.18.4.0.9.0.0_trk.20.4.0.9.0.0_crv.22.4.0.9.0.0_stn.22.6.1.0.0.0_trk.22.8.1.9.0.0_crv.22.10.1.9.0.0_trk.20.10.0.9.0.0_trk.18.10.0.9.0.0_trk.16.10.0.9.0.0_stn.14.10.2.4.0.0_trk.12.10.0.9.0.0_trk.10.10.0.9.0.0_crv.8.10.2.9.0.0_trk.8.8.1.9.0.0_trk.8.6.1.9.0.0_tree.12.14.0.3.0.0_tree.28.2.0.3.0.0_pond.14.6.0.4.0.0_house.18.6.0.4.0.0_sheep.3.14.0.7.0.0_sheep.5.15.0.7.0.0_blooms.30.14.0.6.0.0_blooms.31.15.0.6.0.0_pine.2.2.0.3.0.0_pine.34.8.0.3.0.0"}, {"n": "Figure eight", "b": "MP1~trn~xing.20.12.0.9.0.0_coach.22.12.0.1.0.0_coach.24.12.0.1.0.0_loco.26.12.0.5.0.0_crv.28.12.1.9.0.0_trk.28.10.1.9.0.0_trk.28.8.1.9.0.0_stn.28.6.1.0.0.0_crv.28.4.0.9.0.0_trk.26.4.0.9.0.0_trk.24.4.0.9.0.0_trk.22.4.0.9.0.0_crv.20.4.3.9.0.0_trk.20.6.1.9.0.0_trk.20.8.1.9.0.0_trk.20.10.1.9.0.0_trk.20.14.1.9.0.0_trk.20.16.1.9.0.0_trk.20.18.1.9.0.0_crv.20.20.1.9.0.0_trk.18.20.0.9.0.0_stn.16.20.0.2.0.0_trk.14.20.0.9.0.0_crv.12.20.2.9.0.0_trk.12.18.1.9.0.0_trk.12.16.1.9.0.0_trk.12.14.1.9.0.0_crv.12.12.3.9.0.0_trk.14.12.0.9.0.0_trk.16.12.0.9.0.0_trk.18.12.0.9.0.0_pond.24.10.0.4.0.0_tree.4.4.0.3.0.0_tree.30.16.0.3.0.0_house.32.4.0.2.0.0_sheep.26.14.0.7.0.0_pine.6.14.0.3.0.0_pine.8.20.0.3.0.0"}, {"n": "Passing loop", "b": "MP1~trn~crv.6.8.3.9.0.0_trk.8.8.0.9.0.0_trk.10.8.0.9.0.0_sw.12.8.2.9.1.2_trk.14.8.0.9.0.0_stn.16.8.2.4.0.0_trk.18.8.0.9.0.0_trk.20.8.0.9.0.0_sw.22.8.2.9.0.0_trk.24.8.0.9.0.0_trk.26.8.0.9.0.0_trk.28.8.0.9.0.0_trk.30.8.0.9.0.0_crv.32.8.0.9.0.0_trk.32.10.1.9.0.0_trk.32.12.1.9.0.0_stn.32.14.1.0.0.0_trk.32.16.1.9.0.0_crv.32.18.1.9.0.0_trk.30.18.0.9.0.0_trk.28.18.0.9.0.0_trk.26.18.0.9.0.0_coach.24.18.2.1.0.0_coach.22.18.2.1.0.0_loco.20.18.2.0.0.0_trk.18.18.0.9.0.0_trk.16.18.0.9.0.0_trk.14.18.0.9.0.0_trk.12.18.0.9.0.0_trk.10.18.0.9.0.0_trk.8.18.0.9.0.0_crv.6.18.2.9.0.0_trk.6.16.1.9.0.0_trk.6.14.1.9.0.0_trk.6.12.1.9.0.0_trk.6.10.1.9.0.0_crv.12.6.3.9.0.0_trk.14.6.0.9.0.0_stn.16.6.0.2.0.0_trk.18.6.0.9.0.0_trk.20.6.0.9.0.0_crv.22.6.0.9.0.0_tree.2.2.0.3.0.0_house.30.2.0.5.0.0_house.34.4.0.1.0.0_pond.14.12.0.4.0.0_sheep.20.13.0.7.0.0_sheep.22.14.0.7.0.0_blooms.10.12.0.6.0.0_pine.36.20.0.3.0.0"}, {"n": "Cargo run", "b": "MP1~trn~crv.6.8.3.9.0.0_trk.8.8.0.9.0.0_trk.10.8.0.9.0.0_sw.12.8.2.9.1.3_trk.14.8.0.9.0.0_hill.16.8.0.3.0.0_trk.18.8.0.9.0.0_trk.20.8.0.9.0.0_sw.22.8.2.9.0.0_trk.24.8.0.9.0.0_trk.26.8.0.9.0.0_trk.28.8.0.9.0.0_trk.30.8.0.9.0.0_crv.32.8.0.9.0.0_trk.32.10.1.9.0.0_trk.32.12.1.9.0.0_yard.32.14.1.4.0.1_trk.32.16.1.9.0.0_crv.32.18.1.9.0.0_trk.30.18.0.9.0.0_trk.28.18.0.9.0.0_wagon.26.18.2.9.0.0_wagon.24.18.2.9.0.0_loco.22.18.2.0.0.0_trk.20.18.0.9.0.0_trk.18.18.0.9.0.0_trk.16.18.0.9.0.0_trk.14.18.0.9.0.0_trk.12.18.0.9.0.0_tun.10.18.0.8.0.0_trk.8.18.0.9.0.0_crv.6.18.2.9.0.0_trk.6.16.1.9.0.0_yard.6.14.1.1.0.0_trk.6.12.1.9.0.0_trk.6.10.1.9.0.0_crv.12.6.3.9.0.0_trk.14.6.0.9.0.0_trk.16.6.0.9.0.0_trk.18.6.0.9.0.0_trk.20.6.0.9.0.0_crv.22.6.0.9.0.0_tree.36.2.0.3.0.0_pine.34.12.0.3.0.0_pine.36.14.0.3.0.0_pond.14.12.0.4.0.0_house.22.12.0.9.0.0_sheep.28.13.0.7.0.0_blooms.18.0.0.6.0.0"}, {"n": "Mountain line", "b": "MP1~trn~coach.4.16.0.1.0.0_tiny.6.16.0.3.0.0_trk.8.16.0.9.0.0_stn.10.16.0.0.0.0_trk.12.16.0.9.0.0_trk.14.16.0.9.0.0_tun.16.16.0.8.0.0_trk.18.16.0.9.0.0_trk.20.16.0.9.0.0_hill.22.16.0.3.0.0_trk.24.16.0.9.0.0_trk.26.16.0.9.0.0_stn.28.16.0.4.0.0_trk.30.16.0.9.0.0_trk.32.16.0.9.0.0_buf.34.16.0.0.0.0_tree.4.12.0.3.0.0_pine.14.13.0.3.0.0_pine.16.12.0.3.0.0_pine.18.13.0.3.0.0_pine.20.12.0.3.0.0_house.6.12.0.4.0.0_house.24.12.0.2.0.0_pond.28.10.0.4.0.0_sheep.10.20.0.7.0.0_blooms.30.20.0.6.0.0"}, {"n": "Big city loop", "b": "MP1~trn~crv.2.2.3.9.0.0_trk.4.2.0.9.0.0_coach.6.2.0.0.0.0_coach.8.2.0.1.0.0_coach.10.2.0.4.0.0_coach.12.2.0.5.0.0_elec.14.2.0.4.0.0_trk.16.2.0.9.0.0_trk.18.2.0.9.0.0_trk.20.2.0.9.0.0_trk.22.2.0.9.0.0_trk.24.2.0.9.0.0_trk.26.2.0.9.0.0_trk.28.2.0.9.0.0_stn.30.2.0.0.0.0_trk.32.2.0.9.0.0_trk.34.2.0.9.0.0_crv.36.2.0.9.0.0_trk.36.4.1.9.0.0_trk.36.6.1.9.0.0_trk.36.8.1.9.0.0_trk.36.10.1.9.0.0_stn.36.12.1.5.0.0_trk.36.14.1.9.0.0_trk.36.16.1.9.0.0_trk.36.18.1.9.0.0_crv.36.20.1.9.0.0_trk.34.20.0.9.0.0_trk.32.20.0.9.0.0_trk.30.20.0.9.0.0_trk.28.20.0.9.0.0_trk.26.20.0.9.0.0_trk.24.20.0.9.0.0_trk.22.20.0.9.0.0_trk.20.20.0.9.0.0_trk.18.20.0.9.0.0_trk.16.20.0.9.0.0_trk.14.20.0.9.0.0_trk.12.20.0.9.0.0_trk.10.20.0.9.0.0_stn.8.20.2.2.0.0_trk.6.20.0.9.0.0_trk.4.20.0.9.0.0_crv.2.20.2.9.0.0_trk.2.18.1.9.0.0_trk.2.16.1.9.0.0_trk.2.14.1.9.0.0_trk.2.12.1.9.0.0_trk.2.10.1.9.0.0_trk.2.8.1.9.0.0_trk.2.6.1.9.0.0_trk.2.4.1.9.0.0_house.6.6.0.0.0.0_house.9.6.0.4.0.0_house.12.6.0.2.0.0_house.6.10.0.5.0.0_pond.16.12.0.4.0.0_tree.22.8.0.3.0.0_tree.28.12.0.3.0.0_house.30.6.0.1.0.0_blooms.12.10.0.6.0.0_blooms.13.11.0.6.0.0_sheep.24.16.0.7.0.0_pine.9.15.0.3.0.0"}],rkt:[{"n":"First rocket","b":"MP1~rkt~eng.19.23.0.8.0.0_tnk.19.21.0.7.0.0_chute.19.20.0.0.0.0_nose.19.18.0.0.0.0_fin.21.21.0.0.0.0_fin.18.21.0.0.1.0"},{"n":"Tall rocket","b":"MP1~rkt~engb.19.22.0.0.0.0_tnkb.19.19.0.7.0.0_tnkb.19.16.0.7.0.0_stk.19.15.0.7.0.0_stk.20.15.0.7.0.0_chute.19.14.0.0.0.0_nose.19.12.0.4.0.0_fin.21.20.0.4.0.0_fin.18.20.0.4.1.0"},{"n":"Booster rocket","b":"MP1~rkt~engb.19.22.0.0.0.0_tnkb.19.19.0.7.0.0_bst.18.19.0.2.0.0_bst.21.19.0.2.0.0_chute.19.18.0.0.0.0_nose.19.16.0.0.0.0_fin.22.20.0.0.0.0_fin.17.20.0.0.1.0"},{"n":"Twin engines","b":"MP1~rkt~eng.18.23.0.8.0.0_eng.20.23.0.8.0.0_tnkw.18.21.0.4.0.0_tnkw.18.19.0.7.0.0_chute.19.18.0.0.0.0_nosew.18.16.0.1.0.0_fin.22.21.0.1.0.0_fin.17.21.0.1.1.0"},{"n":"Crew capsule","b":"MP1~rkt~engb.19.22.0.0.0.0_tnkb.19.19.0.7.0.0_cap.19.17.0.7.0.0_chute.19.16.0.0.0.0_nose.19.14.0.0.0.0_fin.21.20.0.0.0.0_fin.18.20.0.0.1.0"},{"n":"Winged rocket","b":"MP1~rkt~eng.19.23.0.8.0.0_tnk.19.21.0.7.0.0_wing.21.21.0.4.0.0_wing.17.21.0.4.1.0_chute.19.20.0.0.0.0_nose.19.18.0.4.0.0_fin.21.22.0.0.0.0_fin.18.22.0.0.1.0"}],gar:[{"n":"Starter car","b":"MP1~gar~chm.17.21.0.0.0.0_whl.17.22.0.8.0.0_whl.21.22.0.8.0.0_mot.17.20.0.3.0.0_bat.19.20.0.2.0.0_b2.21.20.0.0.0.0_drv.20.18.0.4.0.0_b1.22.19.0.0.0.0_lamp.23.19.0.2.0.0_b1.18.19.0.0.0.0_b1.19.19.0.7.0.0"},{"n":"Dune buggy","b":"MP1~gar~chm.17.21.0.2.0.0_whc.17.22.0.9.0.0_whc.21.22.0.9.0.0_mot.17.20.0.3.0.0_bat.19.20.0.2.0.0_b2.21.20.0.2.0.0_drv.19.18.0.4.0.1_col.17.17.0.8.0.0_b2.17.16.0.8.0.0_flag.18.14.0.0.1.1_lamp.23.20.0.2.0.0"},{"n":"Race car","b":"MP1~gar~chm.17.21.0.0.0.0_whl.17.22.0.8.0.0_whl.21.22.0.8.0.0_bmot.17.19.0.0.0.0_bbat.19.20.0.1.0.0_wdg.22.20.0.0.1.0_drv.20.18.0.4.0.2_wdg.16.21.0.0.0.0_lamp.23.21.0.2.0.0_stk.18.18.0.7.0.0"},{"n":"Monster truck","b":"MP1~gar~chl.16.20.0.8.0.0_whx.16.21.0.8.0.0_whx.21.21.0.8.0.0_bmot.16.18.0.0.0.0_bbat.18.19.0.1.0.0_b3.21.19.0.4.0.0_win.21.17.0.7.0.0_b1.23.18.0.4.0.0_stk.23.17.0.7.0.0_drv.19.17.0.4.0.1_b4.20.16.0.4.0.0_lamp.24.19.0.2.0.0"},{"n":"Solar rover","b":"MP1~gar~chm.17.21.0.8.0.0_whl.17.22.0.8.0.0_whl.21.22.0.8.0.0_mot.17.20.0.3.0.0_b1.19.20.0.8.0.0_b3.20.20.0.7.0.0_sol.18.19.0.4.0.0_b2.21.19.0.7.0.0_ant.22.17.0.0.0.0_stk.21.18.0.7.0.0"},{"n":"Delivery truck","b":"MP1~gar~chl.15.21.0.8.0.0_whl.15.22.0.8.0.0_whl.18.22.0.8.0.0_whl.21.22.0.8.0.0_mot.15.20.0.3.0.0_bat.17.20.0.2.0.0_b4.19.20.0.7.0.0_b42.15.18.0.7.0.0_b42.19.18.0.7.0.0_b2.15.17.0.0.0.0_b2.17.17.0.0.0.0_b2.19.17.0.0.0.0_b2.21.17.0.0.0.0_lamp.23.20.0.2.0.0"}],bb:[{n:"Cosy house",b:"MP1~bb~b2.15.23.0.0.0.0_b2.17.23.0.0.0.0_door.19.21.0.9.0.0_b4.21.23.0.0.0.0_b4.15.22.0.0.0.0_b4.21.22.0.0.0.0_b1.15.21.0.0.0.0_win.16.20.0.7.0.0_b1.18.21.0.0.0.0_b1.21.21.0.0.0.0_win.22.20.0.7.0.0_b1.24.21.0.0.0.0_b1.15.20.0.0.0.0_b1.18.20.0.0.0.0_b2.19.20.0.0.0.0_b1.21.20.0.0.0.0_b1.24.20.0.0.0.0_b4.15.19.0.0.0.0_b2.19.19.0.0.0.0_b4.21.19.0.0.0.0_slp.14.17.0.4.0.0_b42.16.17.0.4.0.0_b42.20.17.0.4.0.0_slp.24.17.0.4.1.0_slp.16.15.0.4.0.0_b42.18.15.0.4.0.0_slp.22.15.0.4.1.0_slp.18.13.0.4.0.0_slp.20.13.0.4.1.0_flag.19.11.0.2.0.2_bush.10.22.0.3.0.0_flw.12.23.0.6.0.0_flw.13.23.0.2.0.0_flw.26.23.0.5.0.0_sun.31.2.0.2.0.0_cld.4.4.0.7.0.0"},{n:"Robot friend",b:"MP1~bb~b2.16.23.0.8.0.0_b2.22.23.0.8.0.0_col.17.20.0.4.0.0_col.22.20.0.4.0.0_b42.16.18.0.4.0.0_b42.20.18.0.4.0.0_b42.16.16.0.4.0.0_b42.20.16.0.4.0.0_b2.14.17.0.8.0.0_b2.24.17.0.8.0.0_rnd.13.17.0.2.0.0_rnd.26.17.0.2.0.0_b2.19.15.0.8.0.0_b4.17.14.0.8.0.0_b2.21.14.0.8.0.0_b1.17.13.0.8.0.0_stk.18.13.0.7.0.3_b2.19.13.0.0.0.0_stk.21.13.0.7.0.3_b1.22.13.0.8.0.0_b6.17.12.0.8.0.0_ant.19.10.0.0.0.0_ant.20.10.0.0.0.0"},{n:"Space rocket",b:"MP1~bb~b2.19.23.0.8.0.0_slp.17.22.0.0.0.0_slp.21.22.0.0.1.0_b22.19.21.0.7.0.0_b22.19.19.0.7.0.0_win.19.17.0.8.0.0_b22.19.15.0.0.0.0_dome.19.14.0.0.0.0_star.6.4.0.2.0.0_star.31.7.0.2.0.0_star.12.10.0.7.0.0_star.27.2.0.6.0.0_sun.33.12.0.2.0.0"},{n:"Sailboat",b:"MP1~bb~b6.15.23.0.9.0.0_b6.14.22.0.9.0.0_b2.20.22.0.9.0.0_wdg.13.22.0.9.0.0_wdg.22.22.0.9.1.0_col.17.19.0.9.0.0_col.17.16.0.9.0.0_slp.18.19.0.7.1.0_slp.18.17.0.7.1.0_flag.17.14.0.0.0.1_drv.20.20.0.4.0.0_sun.31.3.0.2.0.0_cld.6.5.0.7.0.0"},{n:"Castle",b:"MP1~bb~b42.10.22.0.8.0.0_b42.10.20.0.8.0.0_b42.10.18.0.8.0.0_b1.10.17.0.8.0.0_b1.12.17.0.8.0.0_b42.26.22.0.8.0.0_b42.26.20.0.8.0.0_b42.26.18.0.8.0.0_b1.29.17.0.8.0.0_b1.27.17.0.8.0.0_arch.18.22.0.8.0.0_b42.14.22.0.8.0.0_b42.22.22.0.8.0.0_b42.14.20.0.8.0.0_b42.18.20.0.8.0.0_b42.22.20.0.8.0.0_b1.14.19.0.8.0.0_b1.16.19.0.8.0.0_b1.18.19.0.8.0.0_b1.21.19.0.8.0.0_b1.23.19.0.8.0.0_b1.25.19.0.8.0.0_flag.10.15.0.0.0.0_flag.29.15.0.0.1.0_bush.6.22.0.3.0.0_bush.32.22.0.3.0.0"},{n:"Balloon house",b:"MP1~bb~b4.18.17.0.1.0.0_b1.18.16.0.1.0.0_win.19.15.0.7.0.0_b1.21.16.0.1.0.0_b1.18.15.0.1.0.0_b1.21.15.0.1.0.0_b4.18.14.0.1.0.0_slp.17.12.0.0.0.0_b22.19.12.0.0.0.0_slp.21.12.0.0.1.0_bln.18.10.0.0.0.0_bln.19.10.0.4.0.0_bln.20.10.0.2.0.0_bln.21.10.0.5.0.0_cld.3.6.0.7.0.0_cld.30.3.0.7.0.0_sun.34.10.0.2.0.0"}]};
+const IDEAS={mrb:[{"n":"Zigzag","b":"MP1~mrb~drop.4.0.0.4.0.1_lramp.3.4.0.4.0.0_lramp.7.6.0.4.1.0_b1.11.5.0.0.0.0_lramp.3.8.0.4.0.0_b1.2.7.0.0.0.0_lramp.7.10.0.4.1.0_b1.11.9.0.0.0.0_lramp.3.12.0.4.0.0_b1.2.11.0.0.0.0_lramp.7.14.0.4.1.0_b1.11.13.0.0.0.0_lramp.3.16.0.4.0.0_b1.2.15.0.0.0.0_lramp.7.18.0.4.1.0_b1.11.17.0.0.0.0_bell.6.19.0.2.0.0_cup.3.23.0.2.0.0_flw.13.23.0.6.0.0_bush.15.22.0.3.0.0"},{"n":"Bell stairs","b":"MP1~mrb~drop.2.0.0.4.0.2_lramp.2.3.0.4.0.0_bell.11.9.0.2.0.0_bell.8.7.0.2.0.0_bell.20.19.0.2.0.0_bell.18.14.0.2.0.0_bell.15.14.0.2.0.0_funnel.21.20.0.5.0.0_cup.22.23.0.2.0.0"},{"n":"Domino chain","b":"MP1~mrb~drop.2.0.0.4.0.0_lramp.2.4.0.4.0.0_rail.6.6.0.8.0.0_rail.10.6.0.8.0.0_b4.15.6.0.3.0.0_domino.9.4.0.7.0.0_domino.11.4.0.7.0.0_domino.13.4.0.7.0.0_domino.15.4.0.7.0.0_domino.17.4.0.7.0.0_bell.18.5.0.2.0.0_funnel.13.10.0.5.0.0_bell.17.18.0.2.0.0_lramp.14.19.0.4.0.0_cup.19.23.0.2.0.0"},{"n":"Flipper split","b":"MP1~mrb~drop.12.0.0.4.0.2_flipper.12.5.0.0.0.0_lramp.8.8.0.4.1.0_lramp.14.8.0.4.0.0_bell.4.11.0.2.0.0_bell.19.10.0.2.0.0_cup.7.23.0.2.0.0_cup.26.23.0.2.0.0"},{"n":"Bucket surprise","b":"MP1~mrb~drop.2.0.0.4.0.1_lramp.2.4.0.4.0.0_bucket.6.6.0.6.0.0_lramp.7.8.0.4.0.0_lramp.12.12.0.4.0.0_bell.21.16.0.2.0.0_lramp.16.15.0.4.0.0_cup.29.23.0.2.0.0"},{"n":"Spring jump","b":"MP1~mrb~drop.2.0.0.4.0.1_lramp.2.4.0.4.0.0_spring.7.6.0.3.0.0_spring.11.5.0.3.0.0_funnel.16.5.0.5.0.0_lramp.16.9.0.4.0.0_bell.20.10.0.2.0.0_cup.25.23.0.2.0.0"}],trn:[{"n": "First loop", "b": "MP1~trn~crv.8.4.3.9.0.0_trk.10.4.0.9.0.0_coach.12.4.0.1.0.0_coach.14.4.0.1.0.0_loco.16.4.0.0.0.0_trk.18.4.0.9.0.0_trk.20.4.0.9.0.0_crv.22.4.0.9.0.0_stn.22.6.1.0.0.0_trk.22.8.1.9.0.0_crv.22.10.1.9.0.0_trk.20.10.0.9.0.0_trk.18.10.0.9.0.0_trk.16.10.0.9.0.0_stn.14.10.2.4.0.0_trk.12.10.0.9.0.0_trk.10.10.0.9.0.0_crv.8.10.2.9.0.0_trk.8.8.1.9.0.0_trk.8.6.1.9.0.0_tree.12.14.0.3.0.0_tree.28.2.0.3.0.0_pond.14.6.0.4.0.0_house.18.6.0.4.0.0_sheep.3.14.0.7.0.0_sheep.5.15.0.7.0.0_blooms.30.14.0.6.0.0_blooms.31.15.0.6.0.0_pine.2.2.0.3.0.0_pine.34.8.0.3.0.0"}, {"n": "Figure eight", "b": "MP1~trn~xing.20.12.0.9.0.0_coach.22.12.0.1.0.0_coach.24.12.0.1.0.0_loco.26.12.0.5.0.0_crv.28.12.1.9.0.0_trk.28.10.1.9.0.0_trk.28.8.1.9.0.0_stn.28.6.1.0.0.0_crv.28.4.0.9.0.0_trk.26.4.0.9.0.0_trk.24.4.0.9.0.0_trk.22.4.0.9.0.0_crv.20.4.3.9.0.0_trk.20.6.1.9.0.0_trk.20.8.1.9.0.0_trk.20.10.1.9.0.0_trk.20.14.1.9.0.0_trk.20.16.1.9.0.0_trk.20.18.1.9.0.0_crv.20.20.1.9.0.0_trk.18.20.0.9.0.0_stn.16.20.0.2.0.0_trk.14.20.0.9.0.0_crv.12.20.2.9.0.0_trk.12.18.1.9.0.0_trk.12.16.1.9.0.0_trk.12.14.1.9.0.0_crv.12.12.3.9.0.0_trk.14.12.0.9.0.0_trk.16.12.0.9.0.0_trk.18.12.0.9.0.0_pond.24.10.0.4.0.0_tree.4.4.0.3.0.0_tree.30.16.0.3.0.0_house.32.4.0.2.0.0_sheep.26.14.0.7.0.0_pine.6.14.0.3.0.0_pine.8.20.0.3.0.0"}, {"n": "Passing loop", "b": "MP1~trn~crv.6.8.3.9.0.0_trk.8.8.0.9.0.0_trk.10.8.0.9.0.0_sw.12.8.2.9.1.2_trk.14.8.0.9.0.0_stn.16.8.2.4.0.0_trk.18.8.0.9.0.0_trk.20.8.0.9.0.0_sw.22.8.2.9.0.0_trk.24.8.0.9.0.0_trk.26.8.0.9.0.0_trk.28.8.0.9.0.0_trk.30.8.0.9.0.0_crv.32.8.0.9.0.0_trk.32.10.1.9.0.0_trk.32.12.1.9.0.0_stn.32.14.1.0.0.0_trk.32.16.1.9.0.0_crv.32.18.1.9.0.0_trk.30.18.0.9.0.0_trk.28.18.0.9.0.0_trk.26.18.0.9.0.0_coach.24.18.2.1.0.0_coach.22.18.2.1.0.0_loco.20.18.2.0.0.0_trk.18.18.0.9.0.0_trk.16.18.0.9.0.0_trk.14.18.0.9.0.0_trk.12.18.0.9.0.0_trk.10.18.0.9.0.0_trk.8.18.0.9.0.0_crv.6.18.2.9.0.0_trk.6.16.1.9.0.0_trk.6.14.1.9.0.0_trk.6.12.1.9.0.0_trk.6.10.1.9.0.0_crv.12.6.3.9.0.0_trk.14.6.0.9.0.0_stn.16.6.0.2.0.0_trk.18.6.0.9.0.0_trk.20.6.0.9.0.0_crv.22.6.0.9.0.0_tree.2.2.0.3.0.0_house.30.2.0.5.0.0_house.34.4.0.1.0.0_pond.14.12.0.4.0.0_sheep.20.13.0.7.0.0_sheep.22.14.0.7.0.0_blooms.10.12.0.6.0.0_pine.36.20.0.3.0.0"}, {"n": "Cargo run", "b": "MP1~trn~crv.6.8.3.9.0.0_trk.8.8.0.9.0.0_trk.10.8.0.9.0.0_sw.12.8.2.9.1.3_trk.14.8.0.9.0.0_hill.16.8.0.3.0.0_trk.18.8.0.9.0.0_trk.20.8.0.9.0.0_sw.22.8.2.9.0.0_trk.24.8.0.9.0.0_trk.26.8.0.9.0.0_trk.28.8.0.9.0.0_trk.30.8.0.9.0.0_crv.32.8.0.9.0.0_trk.32.10.1.9.0.0_trk.32.12.1.9.0.0_yard.32.14.1.4.0.1_trk.32.16.1.9.0.0_crv.32.18.1.9.0.0_trk.30.18.0.9.0.0_trk.28.18.0.9.0.0_wagon.26.18.2.9.0.0_wagon.24.18.2.9.0.0_loco.22.18.2.0.0.0_trk.20.18.0.9.0.0_trk.18.18.0.9.0.0_trk.16.18.0.9.0.0_trk.14.18.0.9.0.0_trk.12.18.0.9.0.0_tun.10.18.0.8.0.0_trk.8.18.0.9.0.0_crv.6.18.2.9.0.0_trk.6.16.1.9.0.0_yard.6.14.1.1.0.0_trk.6.12.1.9.0.0_trk.6.10.1.9.0.0_crv.12.6.3.9.0.0_trk.14.6.0.9.0.0_trk.16.6.0.9.0.0_trk.18.6.0.9.0.0_trk.20.6.0.9.0.0_crv.22.6.0.9.0.0_tree.36.2.0.3.0.0_pine.34.12.0.3.0.0_pine.36.14.0.3.0.0_pond.14.12.0.4.0.0_house.22.12.0.9.0.0_sheep.28.13.0.7.0.0_blooms.18.0.0.6.0.0"}, {"n": "Mountain line", "b": "MP1~trn~coach.4.16.0.1.0.0_tiny.6.16.0.3.0.0_trk.8.16.0.9.0.0_stn.10.16.0.0.0.0_trk.12.16.0.9.0.0_trk.14.16.0.9.0.0_tun.16.16.0.8.0.0_trk.18.16.0.9.0.0_trk.20.16.0.9.0.0_hill.22.16.0.3.0.0_trk.24.16.0.9.0.0_trk.26.16.0.9.0.0_stn.28.16.0.4.0.0_trk.30.16.0.9.0.0_trk.32.16.0.9.0.0_buf.34.16.0.0.0.0_tree.4.12.0.3.0.0_pine.14.13.0.3.0.0_pine.16.12.0.3.0.0_pine.18.13.0.3.0.0_pine.20.12.0.3.0.0_house.6.12.0.4.0.0_house.24.12.0.2.0.0_pond.28.10.0.4.0.0_sheep.10.20.0.7.0.0_blooms.30.20.0.6.0.0"}, {"n": "Big city loop", "b": "MP1~trn~crv.2.2.3.9.0.0_trk.4.2.0.9.0.0_coach.6.2.0.0.0.0_coach.8.2.0.1.0.0_coach.10.2.0.4.0.0_coach.12.2.0.5.0.0_elec.14.2.0.4.0.0_trk.16.2.0.9.0.0_trk.18.2.0.9.0.0_trk.20.2.0.9.0.0_trk.22.2.0.9.0.0_trk.24.2.0.9.0.0_trk.26.2.0.9.0.0_trk.28.2.0.9.0.0_stn.30.2.0.0.0.0_trk.32.2.0.9.0.0_trk.34.2.0.9.0.0_crv.36.2.0.9.0.0_trk.36.4.1.9.0.0_trk.36.6.1.9.0.0_trk.36.8.1.9.0.0_trk.36.10.1.9.0.0_stn.36.12.1.5.0.0_trk.36.14.1.9.0.0_trk.36.16.1.9.0.0_trk.36.18.1.9.0.0_crv.36.20.1.9.0.0_trk.34.20.0.9.0.0_trk.32.20.0.9.0.0_trk.30.20.0.9.0.0_trk.28.20.0.9.0.0_trk.26.20.0.9.0.0_trk.24.20.0.9.0.0_trk.22.20.0.9.0.0_trk.20.20.0.9.0.0_trk.18.20.0.9.0.0_trk.16.20.0.9.0.0_trk.14.20.0.9.0.0_trk.12.20.0.9.0.0_trk.10.20.0.9.0.0_stn.8.20.2.2.0.0_trk.6.20.0.9.0.0_trk.4.20.0.9.0.0_crv.2.20.2.9.0.0_trk.2.18.1.9.0.0_trk.2.16.1.9.0.0_trk.2.14.1.9.0.0_trk.2.12.1.9.0.0_trk.2.10.1.9.0.0_trk.2.8.1.9.0.0_trk.2.6.1.9.0.0_trk.2.4.1.9.0.0_house.6.6.0.0.0.0_house.9.6.0.4.0.0_house.12.6.0.2.0.0_house.6.10.0.5.0.0_pond.16.12.0.4.0.0_tree.22.8.0.3.0.0_tree.28.12.0.3.0.0_house.30.6.0.1.0.0_blooms.12.10.0.6.0.0_blooms.13.11.0.6.0.0_sheep.24.16.0.7.0.0_pine.9.15.0.3.0.0"}],rkt:[{"n":"First rocket","b":"MP1~rkt~eng.19.23.0.8.0.0_tnk.19.21.0.7.0.0_chute.19.20.0.0.0.0_nose.19.18.0.0.0.0_fin.21.21.0.0.0.0_fin.18.21.0.0.1.0"},{"n":"Tall rocket","b":"MP1~rkt~engb.19.22.0.0.0.0_tnkb.19.19.0.7.0.0_tnkb.19.16.0.7.0.0_stk.19.15.0.7.0.0_stk.20.15.0.7.0.0_chute.19.14.0.0.0.0_nose.19.12.0.4.0.0_fin.21.20.0.4.0.0_fin.18.20.0.4.1.0"},{"n":"Booster rocket","b":"MP1~rkt~engb.19.22.0.0.0.0_tnkb.19.19.0.7.0.0_bst.18.19.0.2.0.0_bst.21.19.0.2.0.0_chute.19.18.0.0.0.0_nose.19.16.0.0.0.0_fin.22.20.0.0.0.0_fin.17.20.0.0.1.0"},{"n":"Twin engines","b":"MP1~rkt~eng.18.23.0.8.0.0_eng.20.23.0.8.0.0_tnkw.18.21.0.4.0.0_tnkw.18.19.0.7.0.0_chute.19.18.0.0.0.0_nosew.18.16.0.1.0.0_fin.22.21.0.1.0.0_fin.17.21.0.1.1.0"},{"n":"Crew capsule","b":"MP1~rkt~engb.19.22.0.0.0.0_tnkb.19.19.0.7.0.0_cap.19.17.0.7.0.0_chute.19.16.0.0.0.0_nose.19.14.0.0.0.0_fin.21.20.0.0.0.0_fin.18.20.0.0.1.0"},{"n":"Winged rocket","b":"MP1~rkt~eng.19.23.0.8.0.0_tnk.19.21.0.7.0.0_wing.21.21.0.4.0.0_wing.17.21.0.4.1.0_chute.19.20.0.0.0.0_nose.19.18.0.4.0.0_fin.21.22.0.0.0.0_fin.18.22.0.0.1.0"}],gar:[{"n":"Starter car","b":"MP1~gar~chm.17.21.0.0.0.0_whl.17.22.0.8.0.0_whl.21.22.0.8.0.0_mot.17.20.0.3.0.0_bat.19.20.0.2.0.0_b2.21.20.0.0.0.0_drv.20.18.0.4.0.0_b1.22.19.0.0.0.0_lamp.23.19.0.2.0.0_b1.18.19.0.0.0.0_b1.19.19.0.7.0.0"},{"n":"Dune buggy","b":"MP1~gar~chm.17.21.0.2.0.0_whc.17.22.0.9.0.0_whc.21.22.0.9.0.0_mot.17.20.0.3.0.0_bat.19.20.0.2.0.0_b2.21.20.0.2.0.0_drv.19.18.0.4.0.1_col.17.17.0.8.0.0_b2.17.16.0.8.0.0_flag.18.14.0.0.1.1_lamp.23.20.0.2.0.0"},{"n":"Race car","b":"MP1~gar~chm.17.21.0.0.0.0_whl.17.22.0.8.0.0_whl.21.22.0.8.0.0_bmot.17.19.0.0.0.0_bbat.19.20.0.1.0.0_wdg.22.20.0.0.1.0_drv.20.18.0.4.0.2_wdg.16.21.0.0.0.0_lamp.23.21.0.2.0.0_stk.18.18.0.7.0.0"},{"n":"Monster truck","b":"MP1~gar~chl.16.20.0.8.0.0_whx.16.21.0.8.0.0_whx.21.21.0.8.0.0_bmot.16.18.0.0.0.0_bbat.18.19.0.1.0.0_b3.21.19.0.4.0.0_win.21.17.0.7.0.0_b1.23.18.0.4.0.0_stk.23.17.0.7.0.0_drv.19.17.0.4.0.1_b4.20.16.0.4.0.0_lamp.24.19.0.2.0.0"},{"n":"Solar rover","b":"MP1~gar~chm.17.21.0.8.0.0_whl.17.22.0.8.0.0_whl.21.22.0.8.0.0_mot.17.20.0.3.0.0_b1.19.20.0.8.0.0_b3.20.20.0.7.0.0_sol.18.19.0.4.0.0_b2.21.19.0.7.0.0_ant.22.17.0.0.0.0_stk.21.18.0.7.0.0"},{"n":"Delivery truck","b":"MP1~gar~chl.15.21.0.8.0.0_whl.15.22.0.8.0.0_whl.18.22.0.8.0.0_whl.21.22.0.8.0.0_mot.15.20.0.3.0.0_bat.17.20.0.2.0.0_b4.19.20.0.7.0.0_b42.15.18.0.7.0.0_b42.19.18.0.7.0.0_b2.15.17.0.0.0.0_b2.17.17.0.0.0.0_b2.19.17.0.0.0.0_b2.21.17.0.0.0.0_lamp.23.20.0.2.0.0"}],bb:[{n:"Cosy house",b:"MP1~bb~b2.15.23.0.0.0.0_b2.17.23.0.0.0.0_door.19.21.0.9.0.0_b4.21.23.0.0.0.0_b4.15.22.0.0.0.0_b4.21.22.0.0.0.0_b1.15.21.0.0.0.0_win.16.20.0.7.0.0_b1.18.21.0.0.0.0_b1.21.21.0.0.0.0_win.22.20.0.7.0.0_b1.24.21.0.0.0.0_b1.15.20.0.0.0.0_b1.18.20.0.0.0.0_b2.19.20.0.0.0.0_b1.21.20.0.0.0.0_b1.24.20.0.0.0.0_b4.15.19.0.0.0.0_b2.19.19.0.0.0.0_b4.21.19.0.0.0.0_slp.14.17.0.4.0.0_b42.16.17.0.4.0.0_b42.20.17.0.4.0.0_slp.24.17.0.4.1.0_slp.16.15.0.4.0.0_b42.18.15.0.4.0.0_slp.22.15.0.4.1.0_slp.18.13.0.4.0.0_slp.20.13.0.4.1.0_flag.19.11.0.2.0.2_bush.10.22.0.3.0.0_flw.12.23.0.6.0.0_flw.13.23.0.2.0.0_flw.26.23.0.5.0.0_sun.31.2.0.2.0.0_cld.4.4.0.7.0.0"},{n:"Robot friend",b:"MP1~bb~b2.16.23.0.8.0.0_b2.22.23.0.8.0.0_col.17.20.0.4.0.0_col.22.20.0.4.0.0_b42.16.18.0.4.0.0_b42.20.18.0.4.0.0_b42.16.16.0.4.0.0_b42.20.16.0.4.0.0_b2.14.17.0.8.0.0_b2.24.17.0.8.0.0_rnd.13.17.0.2.0.0_rnd.26.17.0.2.0.0_b2.19.15.0.8.0.0_b4.17.14.0.8.0.0_b2.21.14.0.8.0.0_b1.17.13.0.8.0.0_stk.18.13.0.7.0.3_b2.19.13.0.0.0.0_stk.21.13.0.7.0.3_b1.22.13.0.8.0.0_b6.17.12.0.8.0.0_ant.19.10.0.0.0.0_ant.20.10.0.0.0.0"},{n:"Space rocket",b:"MP1~bb~b2.19.23.0.8.0.0_slp.17.22.0.0.0.0_slp.21.22.0.0.1.0_b22.19.21.0.7.0.0_b22.19.19.0.7.0.0_win.19.17.0.8.0.0_b22.19.15.0.0.0.0_dome.19.14.0.0.0.0_star.6.4.0.2.0.0_star.31.7.0.2.0.0_star.12.10.0.7.0.0_star.27.2.0.6.0.0_sun.33.12.0.2.0.0"},{n:"Sailboat",b:"MP1~bb~b6.15.23.0.9.0.0_b6.14.22.0.9.0.0_b2.20.22.0.9.0.0_wdg.13.22.0.9.0.0_wdg.22.22.0.9.1.0_col.17.19.0.9.0.0_col.17.16.0.9.0.0_slp.18.19.0.7.1.0_slp.18.17.0.7.1.0_flag.17.14.0.0.0.1_drv.20.20.0.4.0.0_sun.31.3.0.2.0.0_cld.6.5.0.7.0.0"},{n:"Castle",b:"MP1~bb~b42.10.22.0.8.0.0_b42.10.20.0.8.0.0_b42.10.18.0.8.0.0_b1.10.17.0.8.0.0_b1.12.17.0.8.0.0_b42.26.22.0.8.0.0_b42.26.20.0.8.0.0_b42.26.18.0.8.0.0_b1.29.17.0.8.0.0_b1.27.17.0.8.0.0_arch.18.22.0.8.0.0_b42.14.22.0.8.0.0_b42.22.22.0.8.0.0_b42.14.20.0.8.0.0_b42.18.20.0.8.0.0_b42.22.20.0.8.0.0_b1.14.19.0.8.0.0_b1.16.19.0.8.0.0_b1.18.19.0.8.0.0_b1.21.19.0.8.0.0_b1.23.19.0.8.0.0_b1.25.19.0.8.0.0_flag.10.15.0.0.0.0_flag.29.15.0.0.1.0_bush.6.22.0.3.0.0_bush.32.22.0.3.0.0"},{n:"Balloon house",b:"MP1~bb~b4.18.17.0.1.0.0_b1.18.16.0.1.0.0_win.19.15.0.7.0.0_b1.21.16.0.1.0.0_b1.18.15.0.1.0.0_b1.21.15.0.1.0.0_b4.18.14.0.1.0.0_slp.17.12.0.0.0.0_b22.19.12.0.0.0.0_slp.21.12.0.0.1.0_bln.18.10.0.0.0.0_bln.19.10.0.4.0.0_bln.20.10.0.2.0.0_bln.21.10.0.5.0.0_cld.3.6.0.7.0.0_cld.30.3.0.7.0.0_sun.34.10.0.2.0.0"}]};
 const SPARKS={mrb:["Build a run where one marble rings three bells on its way down.", "Make a domino chain that rings a bell at the end.", "Use a flipper to share marbles between two cups. Do they share fairly?", "Drop 10 marbles into a bucket. How many times does it tip?", "Make a spring jump a marble into a funnel.", "Run the same build on the Moon. What changes, and why?", "Build the longest run you can. How long does one marble take?", "Can a seesaw send marbles left and right?"],trn:["Build a loop with two stations. How many riders can one train deliver?", "Make a figure eight with a bridge crossing in the middle.", "Set a switch to Take turns. Which way does the train go each time round?", "How many coaches can the Little engine pull up a hill?", "Run your train on a snowy day. Can it still climb the hill?", "Load the wagons at one cargo yard and unload them at another.", "Build a line that ends at a buffer stop, with a station just before it.", "Set a switch to Turn when loaded, so heavy trains go around the hill."],rkt:["Take the fins off a rocket. What happens to the flight?", "Swap the nose cone for a flat brick. How high does it go now?", "Build the smallest rocket that can still lift off.", "How high can you go with just one small engine?", "Fly the same rocket on a calm day and on the Moon. Why is it so different?", "Build a rocket that lands softly on a windy day, close to the pad.", "Add boosters to a big rocket. Do they help it go higher?", "Build a rocket that flies right off into space from the Moon."],gar:["Build the lightest car that can still finish the Flat road.", "Can a car with small wheels cross the Sand pit? What changes when you swap them?", "Build a car that climbs Pebble Hill. Then add a heavy brick. Does it still make it?", "How far can one Battery take a car with two motors?", "Make a solar car that never runs out of power.", "Build the tallest car that can drive over the Bumpy track.", "Can you clear the Ramp jump with a small motor?", "Build a truck that carries a big load of bricks."],bb:["Build something that looks the same on both sides, like a butterfly.","How tall a tower can you make with only 12 parts?","Build the first letter of your name.","Make an animal. Sticker bricks make great eyes.","Build a wall where two colours take turns.","Can balloons lift a little house? Try it on the Moon too.","Build a boat, then show it off at the Seaside.","Make a robot with a face, arms and an antenna."]};
-return {checkMarbles,marbleRun,marbleTip,mcell,mgrid,MSC,MSC_IDS,MAXTK,TICK,DROPN,dropSpot,checkTrain,trainSet,trainRun,trainTip,trainInfo,openEnds,TSC,TSC_IDS,sideOf,exitOf,beyond,tileMap,aligned,snapXY,hillPull,DX,DY,MAXM,checkRocket,rocketInfo,SKY,SKY_IDS,fly,rocketTip,SPACE,isWheel,carSet,groundWheels,checkCar,carInfo,SURF,TRACKS,TRACK_IDS,groundAt,drive,carTip,W,H,MAXP,UNDO,SHELF_MAX,NAME_MAX,VER,COLS,CN,WS,DRAWERS,CAT,BY,joins,dims,edges,validSettings,inside,occ,fits,links,attached,floats,grounded,check,apply,Editor,encode,decode,cleanName,readStore,writeForm,LIMIT,SCENES,showOff,stats,pattern,tipFor,IDEAS,SPARKS,clone};
+return {sideMount,facing,checkMarbles,marbleRun,marbleTip,mpoly,MR,MSC,MSC_IDS,MAXTK,TICK,DROPN,checkTrain,trainSet,trainRun,trainTip,trainInfo,openEnds,TSC,TSC_IDS,sideOf,exitOf,beyond,tileMap,aligned,snapXY,hillPull,DX,DY,MAXM,checkRocket,rocketInfo,SKY,SKY_IDS,fly,rocketTip,SPACE,isWheel,carSet,groundWheels,checkCar,carInfo,SURF,TRACKS,TRACK_IDS,groundAt,drive,carTip,W,H,MAXP,UNDO,SHELF_MAX,NAME_MAX,VER,COLS,CN,WS,DRAWERS,CAT,BY,joins,dims,edges,validSettings,inside,occ,fits,links,attached,floats,grounded,check,apply,Editor,encode,decode,cleanName,readStore,writeForm,LIMIT,SCENES,showOff,stats,pattern,tipFor,IDEAS,SPARKS,clone};
 })();
 /*CORE END*/
 
@@ -906,12 +961,8 @@ let ST=readS();
 /* ---------------- sound + read aloud ---------------- */
 let AC=null;
 function snd(type){if(ST.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
-  const N={click:[[620,.04]],place:[[520,.05],[780,.06]],del:[[420,.05],[260,.08]],bad:[[190,.16]],save:[[660,.07],[880,.07],[1100,.12]],whoosh:[[300,.1],[460,.1],[700,.14]],cheer:[[523,.1],[659,.1],[784,.1],[1047,.28]],thud:[[120,.09]],ding:[[1568,.16],[2093,.22]],tick:[[900,.025]],plink:[[1047,.05],[1568,.09]],boing:[[260,.05],[520,.08]]}[type];if(!N)return;let t=AC.currentTime;
+  const N={click:[[620,.04]],place:[[520,.05],[780,.06]],del:[[420,.05],[260,.08]],bad:[[190,.16]],save:[[660,.07],[880,.07],[1100,.12]],whoosh:[[300,.1],[460,.1],[700,.14]],cheer:[[523,.1],[659,.1],[784,.1],[1047,.28]],thud:[[120,.09]],ding:[[1568,.16],[2093,.22]],tick:[[900,.025]],clack:[[2350,.018]],land:[[210,.05]],plink:[[1047,.05],[1568,.09]],boing:[[260,.05],[520,.08]]}[type];if(!N)return;let t=AC.currentTime;
   N.forEach(([f,d])=>{const o=AC.createOscillator(),gn=AC.createGain();o.type=type==="bad"||type==="thud"?"sawtooth":"triangle";o.frequency.value=f;gn.gain.setValueAtTime(type==="thud"?.08:.13,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(gn).connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d*.9})}catch(e){}}
-const CAN_SPEAK="speechSynthesis" in window&&typeof SpeechSynthesisUtterance!=="undefined";
-let speaking=null;
-function speak(text,btn){if(!CAN_SPEAK){if(btn)btn.disabled=true;return}try{if(speaking===btn){speechSynthesis.cancel();speaking=null;btn.textContent="Read to me";return}hush();const u=new SpeechSynthesisUtterance(text);u.rate=.95;u.pitch=1.05;u.onend=u.onerror=()=>{if(speaking===btn){speaking=null;if(btn)btn.textContent="Read to me"}};speaking=btn;if(btn)btn.textContent="Stop reading";speechSynthesis.speak(u)}catch(e){}}
-function hush(){if(CAN_SPEAK){try{speechSynthesis.cancel()}catch(e){}}if(speaking&&speaking.textContent)speaking.textContent="Read to me";speaking=null;document.querySelectorAll("[data-read]").forEach(b=>{if(b.textContent==="Stop reading")b.textContent="Read to me"})}
 
 /* ---------------- art helpers ---------------- */
 const hexA=h=>{const n=parseInt(h.slice(1),16);return [n>>16&255,n>>8&255,n&255]};
@@ -1084,9 +1135,10 @@ Object.assign(ART,{
    c.beginPath();c.ellipse(w/2,h/2,cs*.32,cs*.25,0,0,7);c.stroke();c.beginPath();c.ellipse(w/2+cs*.34,h/2,cs*.13,cs*.1,0,0,7);c.fillStyle="#2b2f45";c.fill()}
 });
 /* ---------------- Marble Run art: side view; mrbLook lets the run view show flippers, bells, dominoes and buckets moving ---------------- */
-let mrbLook=null;const MCOL=["#ff5a5f","#3a9be8","#ffd23f","#2ebf6e","#7b5cff","#ff9f1c","#f472b6","#22c3a6"];
-function marble(c,x,y,r,col){c.save();const g=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,lit(col,.7));g.addColorStop(.45,col);g.addColorStop(1,drk(col,.3));
-  c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=g;c.fill();c.lineWidth=Math.max(1,r*.16);c.strokeStyle=INK;c.stroke();c.fillStyle="rgba(255,255,255,.85)";c.beginPath();c.ellipse(x-r*.34,y-r*.38,r*.24,r*.16,-.6,0,7);c.fill();c.restore()}
+let mrbLook=null,mrbTrail=null;/* mrbTrail: where the marbles went in the last run, shown on the bench until another build is opened */const MCOL=["#ff5a5f","#3a9be8","#ffd23f","#2ebf6e","#7b5cff","#ff9f1c","#f472b6","#22c3a6"];
+function marble(c,x,y,r,col,a=.6){c.save();const g=c.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,lit(col,.7));g.addColorStop(.45,col);g.addColorStop(1,drk(col,.3));
+  c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=g;c.fill();/* the swirl inside the glass turns as the marble rolls */c.save();c.translate(x,y);c.rotate(a);c.beginPath();c.moveTo(-r*.8,0);c.quadraticCurveTo(-r*.2,-r*.75,r*.8,0);c.quadraticCurveTo(r*.2,r*.2,-r*.8,0);c.closePath();c.fillStyle="rgba(255,255,255,.62)";c.fill();c.beginPath();c.moveTo(-r*.62,r*.24);c.quadraticCurveTo(r*.15,r*.8,r*.68,r*.2);c.quadraticCurveTo(r*.1,r*.48,-r*.62,r*.24);c.closePath();c.fillStyle="rgba(31,42,68,.38)";c.fill();c.restore();
+  c.beginPath();c.arc(x,y,r,0,7);c.lineWidth=Math.max(1,r*.16);c.strokeStyle=INK;c.stroke();c.fillStyle="rgba(255,255,255,.85)";c.beginPath();c.ellipse(x-r*.34,y-r*.38,r*.24,r*.16,-.6,0,7);c.fill();c.restore()}
 function peg(c,x,y,cs){c.beginPath();c.arc(x,y,cs*.13,0,7);c.fillStyle="#c9ccd6";c.fill();c.stroke()}
 function plank(c,x0,y0,x1,y1,t,col,cs){/* a channel piece from (x0,y0) to (x1,y1), t thick, with a light lip */const a=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0);c.save();c.translate(x0,y0);c.rotate(a);
   rr(c,0,-t/2,L,t,t*.4);c.fillStyle=grad(c,-t/2,t/2,col);c.fill();c.stroke();c.strokeStyle="rgba(255,255,255,.7)";c.lineWidth=Math.max(1,cs*.06);c.beginPath();c.moveTo(t*.5,-t*.16);c.lineTo(L-t*.5,-t*.16);c.stroke();c.restore()}
@@ -1097,14 +1149,14 @@ Object.assign(ART,{
    /* spout */c.beginPath();c.moveTo(w/2-cs*.55,bot-cs*.04);c.lineTo(w/2+cs*.55,bot-cs*.04);c.lineTo(w/2+cs*.4,h-cs*.04);c.lineTo(w/2-cs*.4,h-cs*.04);c.closePath();c.fillStyle=grad(c,bot,h,"#8f98ab");c.fill();c.stroke();
    rr(c,bx,top,bw,bot-top,cs*.24);c.fillStyle=grad(c,top,bot,col);c.fill();c.stroke();
    /* glass window with the marbles still waiting */const gx=bx+cs*.22,gy=top+cs*.2,gw=bw-cs*.44,gh=bot-top-cs*.4;rr(c,gx,gy,gw,gh,cs*.16);c.fillStyle="rgba(220,245,255,.92)";c.fill();c.stroke();
-   const r=Math.min(cs*.2,gh/4.4),per=Math.max(1,Math.floor(gw/(r*2.1)));for(let i=0;i<n;i++){const cx=gx+r*1.15+(i%per)*r*2.1,cy=gy+gh-r*1.1-Math.floor(i/per)*r*1.9;if(cy<gy)break;marble(c,cx,cy,r,MCOL[i%MCOL.length])}
+   const r=Math.min(cs*.2,gh/4.4),per=Math.max(1,Math.floor(gw/(r*2.1)));for(let i=0;i<n;i++){const cx=gx+r*1.15+(i%per)*r*2.1,cy=gy+gh-r*1.1-Math.floor(i/per)*r*1.9;if(cy<gy)break;marble(c,cx,cy,r,MCOL[((L?L.first:0)+i)%MCOL.length],i*1.3)}
    c.fillStyle="rgba(255,255,255,.6)";rr(c,gx+cs*.08,gy+cs*.08,cs*.1,gh-cs*.16,cs*.05);c.fill();
-   /* lid */rr(c,bx-cs*.06,cs*.06,bw+cs*.12,cs*.32,cs*.12);c.fillStyle=grad(c,0,cs*.4,drk(col,.12));c.fill();c.stroke();c.beginPath();c.arc(w/2,cs*.08,cs*.14,Math.PI,0);c.fillStyle="#ffc93c";c.fill();c.stroke()},
- ramp(c,w,h,cs,col){peg(c,cs*.3,h-cs*.22,cs);peg(c,w-cs*.3,h-cs*.22,cs);c.strokeStyle="#8f98ab";c.lineWidth=Math.max(1,cs*.12);c.beginPath();c.moveTo(cs*.3,h-cs*.22);c.lineTo(cs*.3,cs*.3);c.moveTo(w-cs*.3,h-cs*.22);c.lineTo(w-cs*.3,cs*.66);c.stroke();c.lineWidth=Math.max(1,cs*.08);c.strokeStyle=INK;
-   plank(c,cs*.06,cs*.22,w-cs*.06,cs*.66,cs*.38,col,cs);chevrons(c,cs*.3,cs*.28,w-cs*.3,cs*.62,cs)},
+   /* lid */rr(c,bx-cs*.06,cs*.06,bw+cs*.12,cs*.32,cs*.12);c.fillStyle=grad(c,0,cs*.4,drk(col,.12));c.fill();c.stroke();c.beginPath();c.arc(w/2,cs*.08,cs*.14,Math.PI,0);c.fillStyle="#ffc93c";c.fill();c.stroke()}, ramp(c,w,h,cs,col){/* the top runs from this row's top edge to the next row's top edge */const T=cs*.1;c.strokeStyle="#8f98ab";c.lineWidth=Math.max(1,cs*.12);c.beginPath();c.moveTo(cs*.3,h-cs*.16);c.lineTo(cs*.3,cs*.4);if(w>cs*3){c.moveTo(w*.5,h-cs*.16);c.lineTo(w*.5,h*.72)}c.stroke();c.lineWidth=Math.max(1,cs*.08);c.strokeStyle=INK;peg(c,cs*.3,h-cs*.16,cs);
+   c.beginPath();c.moveTo(cs*.04,T+cs*.04);c.lineTo(w-cs*.02,h+T-cs*.01);c.lineTo(w-cs*.6,h+T-cs*.01);c.lineTo(cs*.04,T+cs*.46);c.closePath();c.fillStyle=grad(c,0,h+T,col);c.fill();c.stroke();
+   c.strokeStyle="rgba(255,255,255,.7)";c.lineWidth=Math.max(1,cs*.06);const m=h/w;c.beginPath();c.moveTo(cs*.16,T+cs*.12+cs*.16*m);c.lineTo(w-cs*.5,T+cs*.12+(w-cs*.5)*m);c.stroke();c.strokeStyle=INK;chevrons(c,cs*.25,T+cs*.27+cs*.25*m,w-cs*.7,T+cs*.25+(w-cs*.7)*m,cs)},
  rail2(c,w,h,cs,col){for(const x of[cs*.5,w-cs*.5]){c.strokeStyle="#8f98ab";c.lineWidth=Math.max(1,cs*.12);c.beginPath();c.moveTo(x,cs*.4);c.lineTo(x,h-cs*.22);c.stroke();c.lineWidth=Math.max(1,cs*.08);c.strokeStyle=INK;peg(c,x,h-cs*.22,cs)}
-   plank(c,cs*.06,cs*.36,w-cs*.06,cs*.36,cs*.38,col,cs);c.fillStyle=drk(col,.2);rr(c,cs*.02,cs*.08,cs*.16,cs*.4,cs*.06);c.fill();c.stroke();rr(c,w-cs*.18,cs*.08,cs*.16,cs*.4,cs*.06);c.fill();c.stroke()},
- funnel(c,w,h,cs,col){/* the stand under the sides */for(const x of[cs*.5,w-cs*.5]){rr(c,x-cs*.16,cs*1.1,cs*.32,h-cs*1.16,cs*.08);c.fillStyle=grad(c,cs,h,"#8f98ab");c.fill();c.stroke()}
+   plank(c,cs*.04,cs*.33,w-cs*.04,cs*.33,cs*.42,col,cs)},
+  funnel(c,w,h,cs,col){/* the stand under the sides */for(const x of[cs*.5,w-cs*.5]){rr(c,x-cs*.16,cs*1.1,cs*.32,h-cs*1.16,cs*.08);c.fillStyle=grad(c,cs,h,"#8f98ab");c.fill();c.stroke()}
    const t=cs*.24;c.beginPath();c.moveTo(cs*.02,cs*.1);c.lineTo(cs*.98,cs*1.2);c.lineTo(cs*.98,h-cs*.04);c.lineTo(cs*.98+t,h-cs*.04);c.lineTo(cs*.98+t,cs*1.1);c.lineTo(cs*.02+t*1.4,cs*.1);c.closePath();c.fillStyle=grad(c,0,h,col);c.fill();c.stroke();
    c.beginPath();c.moveTo(w-cs*.02,cs*.1);c.lineTo(w-cs*.98,cs*1.2);c.lineTo(w-cs*.98,h-cs*.04);c.lineTo(w-cs*.98-t,h-cs*.04);c.lineTo(w-cs*.98-t,cs*1.1);c.lineTo(w-cs*.02-t*1.4,cs*.1);c.closePath();c.fillStyle=grad(c,0,h,col);c.fill();c.stroke();
    c.strokeStyle="rgba(255,255,255,.7)";c.lineWidth=Math.max(1,cs*.06);c.beginPath();c.moveTo(cs*.3,cs*.2);c.lineTo(cs*.9,cs*.86);c.moveTo(w-cs*.3,cs*.2);c.lineTo(w-cs*.9,cs*.86);c.stroke();c.strokeStyle=INK;
@@ -1113,11 +1165,10 @@ Object.assign(ART,{
    c.save();c.translate(w/2,cs*.44);c.rotate(a);rr(c,-w/2+cs*.08,-cs*.13,w-cs*.16,cs*.26,cs*.13);c.fillStyle=grad(c,-cs*.13,cs*.13,col);c.fill();c.stroke();c.fillStyle="rgba(255,255,255,.7)";c.fillRect(-w/2+cs*.3,-cs*.07,w-cs*.6,cs*.05);c.restore();
    c.beginPath();c.arc(w/2,cs*.44,cs*.14,0,7);c.fillStyle="#ffc93c";c.fill();c.stroke()},
  seesaw(c,w,h,cs,col,q){const L=mrbLook?mrbLook(q):null,a=L?L.tilt*.16:0;c.beginPath();c.moveTo(w/2-cs*.5,h-cs*.04);c.lineTo(w/2+cs*.5,h-cs*.04);c.lineTo(w/2,cs*.42);c.closePath();c.fillStyle=grad(c,cs*.4,h,"#8f98ab");c.fill();c.stroke();
-   c.save();c.translate(w/2,cs*.36);c.rotate(a);rr(c,-w/2+cs*.04,-cs*.14,w-cs*.08,cs*.28,cs*.12);c.fillStyle=grad(c,-cs*.14,cs*.14,col);c.fill();c.stroke();c.fillStyle="rgba(255,255,255,.7)";c.fillRect(-w/2+cs*.3,-cs*.08,w-cs*.6,cs*.05);
-   for(const x of[-w/2+cs*.2,w/2-cs*.36]){rr(c,x,-cs*.34,cs*.16,cs*.22,cs*.05);c.fillStyle=drk(col,.2);c.fill();c.stroke()}c.restore();c.beginPath();c.arc(w/2,cs*.36,cs*.1,0,7);c.fillStyle="#ffc93c";c.fill();c.stroke()},
+   c.save();c.translate(w/2,cs*.36);c.rotate(a);rr(c,-w/2+cs*.04,-cs*.14,w-cs*.08,cs*.28,cs*.12);c.fillStyle=grad(c,-cs*.14,cs*.14,col);c.fill();c.stroke();c.fillStyle="rgba(255,255,255,.7)";c.fillRect(-w/2+cs*.3,-cs*.08,w-cs*.6,cs*.05);c.restore();c.beginPath();c.arc(w/2,cs*.36,cs*.1,0,7);c.fillStyle="#ffc93c";c.fill();c.stroke()},
  spring(c,w,h,cs,col,q){const L=mrbLook?mrbLook(q):null,sq=L?L.squash:0,top=cs*.16+sq*cs*.3,base=h-cs*.2;rr(c,cs*.08,base,w-cs*.16,cs*.16,cs*.05);c.fillStyle="#8f98ab";c.fill();c.stroke();
    c.strokeStyle="#5a6278";c.lineWidth=Math.max(1,cs*.09);c.beginPath();const n=4;for(let i=0;i<=n*2;i++){const y=base-(base-top-cs*.16)*i/(n*2);c.lineTo(i%2?w*.78:w*.22,y)}c.stroke();c.lineWidth=Math.max(1,cs*.08);c.strokeStyle=INK;
-   rr(c,cs*.04,top,w-cs*.08,cs*.2,cs*.08);c.fillStyle=grad(c,top,top+cs*.2,col);c.fill();c.stroke()},
+   c.save();c.translate(w/2,top+cs*.1);c.rotate(.23);rr(c,-w/2+cs*.04,-cs*.1,w-cs*.08,cs*.2,cs*.08);c.fillStyle=grad(c,-cs*.1,cs*.1,col);c.fill();c.stroke();c.restore()},
  bell(c,w,h,cs,col,q){const L=mrbLook?mrbLook(q):null,a=L?L.swing:0;c.strokeStyle="#8f98ab";c.lineWidth=Math.max(1,cs*.1);c.beginPath();c.moveTo(cs*.1,cs*.08);c.lineTo(w-cs*.1,cs*.08);c.stroke();c.lineWidth=Math.max(1,cs*.08);c.strokeStyle=INK;
    c.save();c.translate(w/2,cs*.1);c.rotate(a);c.beginPath();c.arc(0,cs*.06,cs*.08,0,7);c.stroke();c.beginPath();c.moveTo(-cs*.1,cs*.14);c.bezierCurveTo(-cs*.2,cs*.18,-cs*.24,cs*.4,-cs*.28,cs*.62);c.quadraticCurveTo(-cs*.42,cs*.7,-cs*.4,cs*.76);c.lineTo(cs*.4,cs*.76);c.quadraticCurveTo(cs*.42,cs*.7,cs*.28,cs*.62);c.bezierCurveTo(cs*.24,cs*.4,cs*.2,cs*.18,cs*.1,cs*.14);c.closePath();
    c.fillStyle=grad(c,cs*.1,cs*.8,"#ffc93c");c.fill();c.stroke();c.fillStyle="rgba(255,255,255,.7)";c.beginPath();c.ellipse(-cs*.12,cs*.4,cs*.04,cs*.14,.2,0,7);c.fill();c.beginPath();c.arc(0,cs*.8,cs*.09,0,7);c.fillStyle="#c98a4b";c.fill();c.stroke();c.restore();
@@ -1127,12 +1178,12 @@ Object.assign(ART,{
    c.fillStyle=q.c===7||q.c===2?INK:"#fff";for(const [x,y] of[[.35,.4],[.65,.75],[.5,1.3],[.32,1.55],[.68,1.55]]){c.beginPath();c.arc(x*w,y*cs,cs*.08,0,7);c.fill()}c.restore()},
  bucket(c,w,h,cs,col,q){const L=mrbLook?mrbLook(q):null,n=L?L.n:0,tip=L?L.tip:0;rr(c,w/2-cs*.14,cs*.9,cs*.28,h-cs*.96,cs*.06);c.fillStyle=grad(c,cs,h,"#8f98ab");c.fill();c.stroke();rr(c,w/2-cs*.5,h-cs*.2,cs,cs*.16,cs*.06);c.fill();c.stroke();
    c.save();c.translate(w-cs*.2,cs*.95);c.rotate(tip*1.2);c.translate(-(w-cs*.2),-cs*.95);
-   for(let i=0;i<Math.min(3,n);i++)marble(c,cs*(.55+i*.45),cs*(.7-(i===1?.05:0)),cs*.22,MCOL[i%MCOL.length]);
+   for(let i=0;i<Math.min(3,n);i++)marble(c,cs*(.55+i*.45),cs*(.7-(i===1?.05:0)),cs*.22,MCOL[(L.ids[i]||0)%MCOL.length],i*1.7);
    c.beginPath();c.moveTo(cs*.08,cs*.12);c.lineTo(w-cs*.08,cs*.12);c.lineTo(w-cs*.24,cs*.96);c.lineTo(cs*.24,cs*.96);c.closePath();c.save();c.globalAlpha=.88;c.fillStyle=grad(c,0,cs,col);c.fill();c.restore();c.stroke();
-   for(let i=0;i<Math.min(3,n);i++){c.save();c.globalAlpha=.5;marble(c,cs*(.55+i*.45),cs*(.7-(i===1?.05:0)),cs*.22,MCOL[i%MCOL.length]);c.restore()}
+   for(let i=0;i<Math.min(3,n);i++){c.save();c.globalAlpha=.5;marble(c,cs*(.55+i*.45),cs*(.7-(i===1?.05:0)),cs*.22,MCOL[(L.ids[i]||0)%MCOL.length],i*1.7);c.restore()}
    c.strokeStyle="rgba(255,255,255,.7)";c.beginPath();c.moveTo(cs*.3,cs*.3);c.lineTo(cs*.4,cs*.8);c.stroke();c.strokeStyle=INK;rr(c,cs*.02,cs*.04,w-cs*.04,cs*.16,cs*.06);c.fillStyle=drk(col,.2);c.fill();c.stroke();c.restore();
    c.beginPath();c.arc(w/2,cs*.95,cs*.1,0,7);c.fillStyle="#ffc93c";c.fill();c.stroke()},
- cup(c,w,h,cs,col,q){const L=mrbLook?mrbLook(q):null,n=L?L.n:0;for(let i=0;i<Math.min(6,n);i++)marble(c,cs*(.5+(i%3)*.5),cs*(.62-Math.floor(i/3)*.3),cs*.2,MCOL[i%MCOL.length]);
+ cup(c,w,h,cs,col,q){const L=mrbLook?mrbLook(q):null,n=L?L.n:0;for(let i=0;i<Math.min(6,n);i++)marble(c,cs*(.5+(i%3)*.5),cs*(.62-Math.floor(i/3)*.3),cs*.2,MCOL[(L.ids[L.ids.length-1-i]||0)%MCOL.length],i*1.7);
    c.beginPath();c.moveTo(cs*.06,cs*.08);c.lineTo(w-cs*.06,cs*.08);c.quadraticCurveTo(w-cs*.1,h-cs*.04,w/2,h-cs*.04);c.quadraticCurveTo(cs*.1,h-cs*.04,cs*.06,cs*.08);c.closePath();c.save();c.globalAlpha=.9;c.fillStyle=grad(c,0,h,col);c.fill();c.restore();c.stroke();
    star5(c,w/2,h*.56,cs*.2,cs*.09);c.fillStyle="#fff";c.fill();rr(c,0,cs*.02,w,cs*.14,cs*.06);c.fillStyle=lit(col,.2);c.fill();c.stroke();
    }
@@ -1172,10 +1223,10 @@ const WSD={bb:"Free building with bricks, shapes, decor and sky parts. Make a ho
 const ed=new C.Editor("bb");
 let meta={n:"",s:null};          /* name and the saved slot this build came from */
 let metaPast=[],metaFuture=[];    /* names follow undo and redo */
-let screen="door",sel=null,armed=null,moving=false,paint=ST.paint,drawer="bricks",sceneBy={bb:"stage",gar:"road",rkt:"calm",trn:"sunny",mrb:"work"},msg="",msgT=0,sparkI=-1;
+let screen="door",tool="select",hand={r:0,f:0},sel=null,armed=null,moving=false,paint=ST.paint,drawer="bricks",sceneBy={bb:"stage",gar:"road",rkt:"calm",trn:"sunny",mrb:"work"},msg="",msgT=0,sparkI=-1;
 function restoreDraft(){const d=ST.draft[ws];if(d){ed.reset(d.b);meta={n:d.n||"",s:d.s}}else{ed.reset(null);meta={n:"",s:null}}metaPast=[];metaFuture=[];sel=null}
 restoreDraft();
-function setWs(id){if(!C.WS[id]||!C.WS[id].open)return;if(id===ws){restoreFromStore();return}ws=id;ed.ws=id;ST=readS();restoreDraft();drawer=C.WS[id].drawers[0];sparkI=-1;$("spark").hidden=true;armed=null;moving=false;ghost=null;renderBin()}
+function setWs(id){if(!C.WS[id]||!C.WS[id].open)return;if(id===ws){restoreFromStore();return}ws=id;ed.ws=id;mrbTrail=null;ST=readS();restoreDraft();drawer=C.WS[id].drawers[0];sparkI=-1;$("spark").hidden=true;armed=null;tool="select";moving=false;ghost=null;renderBin()}
 const RUNW={mrb:{btn:"Roll marbles ●",top:"Marble run",again:"Roll again",label:"Your marble run",start:"Marbles away..."},trn:{btn:"Run train ▶",top:"Train run",again:"Run again",label:"Your train on the track",start:"All aboard..."},rkt:{btn:"Launch ▲",top:"Launch",again:"Launch again",label:"Your rocket in flight",start:"3, 2, 1..."},bb:{btn:"Show off ★",top:"Show off",again:"Show again",label:"Your build on show",start:"Lights up..."},gar:{btn:"Test drive ▶",top:"Test drive",again:"Drive again",label:"Your car on the track",start:"Ready, steady..."}};
 function saveDraft(){const r=mutate(S=>{S.draft[ws]={b:C.encode(ed.b.parts,ws),n:meta.n,s:meta.s};S.paint=paint});if(r.ok)ST=r.S;else if(r.why!=="rule")flash("Your bench couldn't be saved on this device right now.")}
 function act(a,quiet){
@@ -1192,14 +1243,14 @@ function act(a,quiet){
 function flash(m){msg=m;clearTimeout(msgT);msgT=setTimeout(()=>{msg="";drawSign()},3500);drawSign();$("live").textContent=m}
 
 /* ---------------- screens ---------------- */
-function show(s){screen=s;hush();stopRun();["sDoor","sBench","sRun","sShelf"].forEach(id=>{$(id).hidden=id!=="s"+s[0].toUpperCase()+s.slice(1)});
+function show(s){screen=s;stopRun();["sDoor","sBench","sRun","sShelf"].forEach(id=>{$(id).hidden=id!=="s"+s[0].toUpperCase()+s.slice(1)});
   $("topSub").textContent={door:"Gizmo's workshop on the pier",bench:C.WS[ws].n+" workbench",run:RUNW[ws].top,shelf:"Your shelf"}[s];
   if(s==="door")renderDoors();if(s==="bench"){$("bShow").textContent=RUNW[ws].btn;layout();refreshBench()}if(s==="shelf")renderShelf();
   try{scrollTo(0,0)}catch(e){}}
 
 /* door */
 function renderDoors(){ST=readS();const info=id=>{const d=ST.draft[id],dd=d&&C.decode(d.b);return {n:(ST.shelf[id]||[]).length,has:!!(dd&&dd.parts.length)}};
-  $("hiTxt").textContent=ST.seen?"Welcome back to Maker's Place! Your builds are right where you left them. Pick a workshop and keep making.":"Hi, I'm Gizmo, and this is my new workshop! Every part in the bin is yours. Build anything you like in the Brick Box, build a car in the Garage, launch a rocket on the Rocket Pad, lay a railway in the Train Yard, or send marbles down a run in the Marble Run.";
+  $("hiTxt").textContent=ST.seen?"Welcome back to Maker's Place! Your builds are right where you left them. Pick a workshop and keep making.":"Hi, I'm Gizmo, and this is my new workshop! Every part in the bin is yours. Build anything you like in the Brick Box, build a car in the Carport, launch a rocket on the Rocket Pad, lay a railway in the Train Yard, or send marbles down a run in the Marble Run.";
   $("doors").innerHTML=Object.entries(C.WS).map(([id,w])=>w.open?(({n,has})=>`<div class="door"><span class="pic"><svg viewBox="0 0 320 220" aria-hidden="true">${PICS[id]}</svg></span><h3>${w.n}</h3><p>${WSD[id]}</p><span class="tag">${n?plural(n,"saved build","saved builds"):"No saved builds yet"}</span><button class="btn go" type="button" data-ws="${id}">${has?"Keep building":"Start building"}</button></div>`)(info(id))
    :`<div class="door shut"><span class="pic"><svg viewBox="0 0 320 220" aria-hidden="true">${PICS[id]}</svg></span><h3>${w.n}</h3><p>${WSD[id]}</p><span class="tag">Opening soon</span></div>`).join("");
   $("doors").querySelectorAll("[data-ws]").forEach(b=>b.onclick=()=>{snd("click");if(!ST.seen){const r=mutate(S=>{S.seen=true});if(r.ok)ST=r.S}setWs(b.dataset.ws);show("bench")})}
@@ -1216,7 +1267,7 @@ function cs(){return view.base*view.z}
 function clampView(){const c=cs(),gw=W*c,gh=(H+FLOOR)*c;view.ox=Math.min(0,Math.max(view.cw-gw,view.ox));view.oy=Math.min(0,Math.max(view.ch-gh,view.oy))}
 function zoomAt(z,px,py){z=Math.max(1,Math.min(3.2,z));const c0=cs();const gx=(px-view.ox)/c0,gy=(py-view.oy)/c0;view.z=z;const c1=cs();view.ox=px-gx*c1;view.oy=py-gy*c1;clampView();drawBench()}
 function drawBench(){const c=hiDPI(cv,view.cw,view.ch),s=cs(),X=view.ox,Y=view.oy;
-  if(ws==="trn"){c.fillStyle="#7fc46a";c.fillRect(0,0,view.cw,view.ch);c.save();c.translate(X,Y);trnBench(c,s)}else if(ws==="mrb"){c.fillStyle="#e7cfa6";c.fillRect(0,0,view.cw,view.ch);c.save();c.translate(X,Y);mrbBench(c,s)}else{
+  if(ws==="trn"){c.fillStyle="#7fc46a";c.fillRect(0,0,view.cw,view.ch);c.save();c.translate(X,Y);trnBench(c,s)}else if(ws==="mrb"){c.fillStyle="#e7cfa6";c.fillRect(0,0,view.cw,view.ch);c.save();c.translate(X,Y);mrbBench(c,s);if(mrbTrail&&ed.b.parts.length)mrbTrails(c,mrbTrail.slice(0,10),x=>x*s,y=>y*s,s,.5,INK)}else{
   const g=c.createLinearGradient(0,0,0,view.ch);g.addColorStop(0,"#e4f1fb");g.addColorStop(1,"#cfe3f2");c.fillStyle=g;c.fillRect(0,0,view.cw,view.ch);
   c.save();c.translate(X,Y);
   /* grid */
@@ -1257,10 +1308,24 @@ function judge(q,skip){if(ws==="trn"||ws==="mrb")return C.inside(q)&&C.fits(ed.b
   if(ws==="gar"||ws==="rkt"){const set=C.carSet(parts);return set.has(skip!=null?skip:1e9)?"g":"o"}if(C.floats(q,true))return "g";return C.attached(parts,true).has(skip!=null?skip:1e9)?"g":"o"}
 function anchorAt(p,gx,gy,base){const q=Object.assign({u:-1,x:0,y:0,r:0,c:0,f:0,o:0},base,{p});const [w,h]=dims(q);if(BY[p].snap){const sp=C.snapXY(p,gx,gy);q.x=sp.x;q.y=sp.y;return q}q.x=gx-Math.floor((w-1)/2);q.y=gy-(h-1);return q}
 const snapRound=q=>{const k=BY[q.p].snap;if(k){q.x=Math.round(q.x/k)*k;q.y=Math.round(q.y/k)*k}return q};
-function newPartQ(pid,gx,gy){const p=BY[pid];return anchorAt(pid,gx,gy,{c:p.col?paint:p.def})}
+const faceIt=(q,skip)=>{q.f=C.facing(ed.b.parts,q,skip);return q};
+function newPartQ(pid,gx,gy){const p=BY[pid],h=armed===pid?hand:{r:0,f:0};return faceIt(anchorAt(pid,gx,gy,{c:p.col?paint:p.def,r:p.rot?h.r:0,f:p.flip?h.f:0}))}
+
+/* ---------------- Select, Rotate and Flip tools ---------------- */
+/* a part that can't turn but can face the other way flips when you use Rotate on it, and the other way round there is a hint */
+function whyNot(p,k){const n=p.n.toLowerCase();return k==="rot"?"The "+n+" only goes one way round.":p.rot?"The "+n+" doesn't flip. Try Rotate.":"The "+n+" looks the same flipped."}
+function useTool(k,u){const q=ed.part(u);if(!q)return;const p=BY[q.p],t=k==="rot"?(p.rot?"rotate":p.flip?"flip":""):p.flip?"flip":"";if(!t){flash(whyNot(p,k));snd("bad");return}act({t,u})}
+function turnHand(k){const p=BY[armed];if(k==="rot"&&p.rot)hand.r=(hand.r+1)%4;else if(p.flip)hand.f=1-hand.f;else{flash(whyNot(p,k));snd("bad");return}
+  snd("click");msg="";if(ghost){const c=hoverAt||kcur;if(c){const q=newPartQ(armed,c.x,c.y);ghost={q,ok:judge(q)}}}refreshBench(true)}
+let hoverAt=null;
+function pickTool(k){if(k==="select"){armed=null;moving=false;ghost=null;tool="select";msg="";snd("click");renderBin();refreshBench();return}
+  if(armed){turnHand(k);return}
+  if(sel!=null&&tool==="select"){moving=false;useTool(k,sel);return}
+  tool=tool===k?"select":k;sel=null;moving=false;ghost=null;msg="";snd("click");refreshBench()}
+function drawTools(){for(const[id,k]of[["tSel","select"],["tRot","rot"],["tFlip","flip"]])$(id).setAttribute("aria-pressed",String(!armed&&tool===k));cv.style.cursor=armed?"crosshair":tool==="select"?"default":"pointer"}
 
 /* ---------------- bin, paint, card, sign, toolbar ---------------- */
-function keyNum(p){if(ws==="mrb"){const k={drop:"marbles start here",push:"rolls one way",flat:"flat",funnel:"lines them up",flip:"left, then right",see:"tips both ways",spring:"bounces up",bell:"rings",domino:"knocks over",bucket:"tips at 3",cup:"catches marbles"}[p.mk];if(k)return k;if(p.art==="slope"||p.art==="wedge")return "a little slide";return p.w+" x "+p.h}if(ws==="trn"){if(p.pull)return "pulls "+p.pull;if(p.seats)return p.seats+" seats";if(p.cargo)return "carries cargo";return {switch:"picks a way",xing:"tracks cross",station:"riders",yard:"cargo",hill:"needs pull",tunnel:"goes under",buffer:"end of line",rail:"track",curve:"track"}[p.art]||"scenery"}if(ws==="rkt"){if(p.thrust&&p.fuel)return "push "+p.thrust+" · fuel "+p.fuel;if(p.thrust)return "push "+p.thrust;if(p.fuel)return "fuel "+p.fuel;if(p.nose)return "pointy nose";if(p.fin)return "keeps it straight";if(p.chute)return "soft landing";return "weight "+p.wt}if(ws==="gar"){if(p.push)return "push "+p.push;if(p.energy)return "charge "+p.energy/100;if(p.sun)return "sun power";if(p.grip)return "grip "+p.grip+" · size "+p.rad;return "weight "+p.wt}return p.w+" x "+p.h+(p.float?(p.float==="air"?" · floats":" · sky"):"")}
+function keyNum(p){if(ws==="mrb"){const k={drop:"marbles start here",push:"rolls one way",flat:"flat",funnel:"lines them up",flip:"left, then right",see:"tips both ways",spring:"land hard, jump high",bell:"rings",domino:"knocks over",bucket:"tips at 3",cup:"catches marbles"}[p.mk];if(k)return k;if(p.art==="slope"||p.art==="wedge")return "a little slide";return p.w+" x "+p.h}if(ws==="trn"){if(p.pull)return "pulls "+p.pull;if(p.seats)return p.seats+" seats";if(p.cargo)return "carries cargo";return {switch:"picks a way",xing:"tracks cross",station:"riders",yard:"cargo",hill:"needs pull",tunnel:"goes under",buffer:"end of line",rail:"track",curve:"track"}[p.art]||"scenery"}if(ws==="rkt"){if(p.thrust&&p.fuel)return "push "+p.thrust+" · fuel "+p.fuel;if(p.thrust)return "push "+p.thrust;if(p.fuel)return "fuel "+p.fuel;if(p.nose)return "pointy nose";if(p.fin)return "keeps it straight";if(p.chute)return "soft landing";return "weight "+p.wt}if(ws==="gar"){if(p.push)return "push "+p.push;if(p.energy)return "charge "+p.energy/100;if(p.sun)return "sun power";if(p.grip)return "grip "+p.grip+" · size "+p.rad;return "weight "+p.wt}return p.w+" x "+p.h+(p.float?(p.float==="air"?" · floats":" · sky"):"")}
 function renderBin(){
   if(!C.WS[ws].drawers.includes(drawer))drawer=C.WS[ws].drawers[0];
   $("drawers").innerHTML=C.WS[ws].drawers.map(id=>C.DRAWERS.find(d=>d[0]===id)).map(([id,n])=>`<button class="tab" role="tab" type="button" data-d="${id}" aria-selected="${id===drawer}">${n}</button>`).join("");
@@ -1270,30 +1335,32 @@ function renderBin(){
   $("parts").querySelectorAll("[data-p]").forEach(b=>{const p=BY[b.dataset.p];partIcon(b.querySelector("canvas"),{u:0,p:p.id,x:0,y:0,r:0,c:p.col?paint:p.def,f:0,o:0},64,44);binPointer(b)});
   $("paint").innerHTML=COLS.map((c,i)=>`<button class="sw" type="button" role="radio" aria-checked="${i===paint}" aria-label="${CN[i]}" title="${CN[i]}" data-c="${i}" style="background:${c}"></button>`).join("");
   $("paint").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{paint=+b.dataset.c;snd("click");saveDraft();renderBin()})}
-function arm(pid){armed=armed===pid?null:pid;moving=false;if(armed){sel=null;kcur=kcur||{x:20,y:H-1}}ghost=null;snd("click");renderBin();refreshBench(true);}
+function arm(pid){armed=armed===pid?null:pid;hand={r:0,f:0};tool="select";moving=false;if(armed){sel=null;kcur=kcur||{x:20,y:H-1}}ghost=null;snd("click");renderBin();refreshBench(true);}
 const OPTL={drop:"Marbles",sw:"Which way",yard:"Job",wagon:"Cargo"};
 function renderCard(){const q=sel!=null?ed.part(sel):null,card=$("card");card.classList.toggle("none",!q);document.querySelector(".bench").classList.toggle("hasSel",!!q);
   const ck=C.check(ed.b,ws);
   const must=`<div class="must">${ck.must.map(m=>`<div>${m.ok?"✓":"○"} ${m.t}</div>`).join("")}</div>`;
-  if(!q){card.innerHTML=`<h3>Part settings</h3><p class="empty">${isPhone()?"Tap":"Click"} a part on the bench to change its colour, turn it, copy it or take it off.</p><p class="empty" style="margin-top:8px">Keys: R turn, F flip, C copy, Delete removes, arrows nudge, Ctrl+Z undo.</p>${must}`;return}
+  if(!q){card.innerHTML=`<h3>Part settings</h3><p class="empty">${isPhone()?"Tap":"Click"} a part on the bench to select it. Then you can change its colour, rotate it, flip it, copy it or take it off.</p><p class="empty" style="margin-top:8px">Keys: V select, R rotate, F flip, C copy, Delete removes, arrows nudge, Ctrl+Z undo.</p>${must}`;return}
   const p=BY[q.p];
-  card.innerHTML=`<div class="head"><canvas id="cIcon"></canvas><b>${p.n}</b><button class="spk" type="button" id="cSay" aria-label="Read the part name">🔊</button></div>
+  card.innerHTML=`<div class="head"><canvas id="cIcon"></canvas><b>${p.n}</b></div>
    ${p.col?`<div class="lbl">Colour</div><div class="paint" role="radiogroup" aria-label="Colour">${COLS.map((c,i)=>`<button class="sw" type="button" role="radio" aria-checked="${i===q.c}" aria-label="${CN[i]}" title="${CN[i]}" data-k="c" data-v="${i}" style="background:${c}"></button>`).join("")}</div>`:""}
    ${p.opts?`<div class="lbl">${OPTL[p.id]||"Style"}</div><div class="opts" role="radiogroup" aria-label="${OPTL[p.id]||"Style"}">${p.opts.map((o,i)=>`<button class="opt" type="button" role="radio" aria-checked="${i===q.o}" data-k="o" data-v="${i}">${o}</button>`).join("")}</div>`:""}
-   <div class="grid2">${p.rot?`<button class="btn small" type="button" id="cRot">Turn ↻</button>`:""}${p.flip?`<button class="btn small" type="button" id="cFlip">Flip ⇋</button>`:""}<button class="btn small" type="button" id="cCopy">Copy</button><button class="btn small" type="button" id="cMove" aria-pressed="${moving}">${moving?"Tap a spot":"Move"}</button><button class="btn small" type="button" id="cDel">Take off</button><button class="btn small closeS" type="button" id="cClose">Done</button></div>
+   <div class="grid2">${p.rot?`<button class="btn small" type="button" id="cRot">Rotate ↻</button>`:""}${p.flip?`<button class="btn small" type="button" id="cFlip">Flip ⇋</button>`:""}<button class="btn small" type="button" id="cCopy">Copy</button><button class="btn small" type="button" id="cMove" aria-pressed="${moving}">${moving?"Tap a spot":"Move"}</button><button class="btn small" type="button" id="cDel">Take off</button><button class="btn small closeS" type="button" id="cClose">Done</button></div>
    <div class="pad4" role="group" aria-label="Nudge"><button class="btn" type="button" data-n="-1,0" aria-label="Nudge left">←</button><button class="btn" type="button" data-n="0,-1" aria-label="Nudge up">↑</button><button class="btn" type="button" data-n="0,1" aria-label="Nudge down">↓</button><button class="btn" type="button" data-n="1,0" aria-label="Nudge right">→</button></div>${must}`;
   partIcon($("cIcon"),q,64,48);
   card.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>act({t:"set",u:q.u,k:b.dataset.k,v:+b.dataset.v}));
   const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};
   on("cRot",()=>act({t:"rotate",u:q.u}));on("cFlip",()=>act({t:"flip",u:q.u}));on("cCopy",()=>act({t:"copy",u:q.u}));on("cDel",()=>{act({t:"del",u:q.u})});
   on("cMove",()=>{moving=!moving;armed=null;renderBin();refreshBench(true);flash(moving?(isPhone()?"Tap":"Click")+" where the "+p.n.toLowerCase()+" should go.":"")});
-  on("cClose",()=>{sel=null;moving=false;refreshBench(true)});on("cSay",()=>speak(p.n+(p.col?", "+CN[q.c]:""),null));
+  on("cClose",()=>{sel=null;moving=false;refreshBench(true)});
   card.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{const [dx,dy]=b.dataset.n.split(",").map(Number);act({t:"nudge",u:q.u,dx,dy})})}
 function drawSign(){const ck=C.check(ed.b,ws);let h="";
   if(ck.loose.length){const q=ed.part(ck.loose[0]);h+=`<span class="warn" role="button" tabindex="0" id="looseS">Not attached yet: ${BY[q.p].n.toLowerCase()}${ck.loose.length>1?" and "+plural(ck.loose.length-1,"more part","more parts"):""}</span>`}
   if(ws==="trn"&&!msg&&!armed&&ed.b.parts.length){const n=C.openEnds(ed.b.parts).length;if(n)h+=`<span class="hint">Red marks show ${n===1?"a track end that leads":"track ends that lead"} nowhere yet.</span>`}
+  if(ws==="mrb"&&!msg&&!armed&&tool==="select"&&mrbTrail&&mrbTrail.length&&ed.b.parts.length)h+=`<span class="hint">Dotted lines show where the marbles went last time.</span>`;
   if(msg)h+=`<span class="msg">${msg.replace(/[<>&]/g,"")}</span>`;
-  else if(armed)h+=`<span class="hint">${isPhone()?"Tap":"Click"} the bench to place a ${BY[armed].n.toLowerCase()}. ${isPhone()?"Tap the part again to stop.":"Press Esc to stop."}</span>`;
+  else if(armed)h+=`<span class="hint">${isPhone()?"Tap":"Click"} the bench to place a ${BY[armed].n.toLowerCase()}. ${C.sideMount(BY[armed])?"It turns to face what you put it next to. ":BY[armed].rot?"Rotate turns it first. ":BY[armed].flip?"Flip turns it round first. ":""}${isPhone()?"Tap the part again to stop.":"Press Esc to stop."}</span>`;
+  else if(tool!=="select")h+=`<span class="hint">${isPhone()?"Tap":"Click"} a part to ${tool==="rot"?"rotate":"flip"} it. Choose Select when you're done.</span>`;
   else if(!ed.b.parts.length)h+=`<span class="hint">Pick a part from the bin, then ${isPhone()?"tap":"click"} the bench. ${isPhone()?"":"You can drag it too."}</span>`;
   $("sign").innerHTML=h;const ls=$("looseS");if(ls){const go=()=>{sel=ck.loose[0];armed=null;renderBin();refreshBench(true)};ls.onclick=go;ls.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}}}
 function savedState(){if(!meta.s)return ed.b.parts.length?"Not saved yet":"";const e=(ST.shelf[ws]||[]).find(x=>x.id===meta.s);if(!e)return ed.b.parts.length?"Not saved yet":"";return e.b===C.encode(ed.b.parts,ws)&&e.n===meta.n?"Saved":"Changed since saving"}
@@ -1303,7 +1370,7 @@ function refreshBench(noCard){if(screen!=="bench")return;const ck=C.check(ed.b,w
   $("bCount").textContent=ck.count+" / "+C.MAXP;$("bCount").classList.toggle("full",ck.count>=C.MAXP);
   $("bShow").disabled=!ck.runnable;$("bWhy").textContent=ck.runnable?"":ck.reason;
   if(sel!=null&&!ed.part(sel))sel=null;
-  renderCard();drawSign();drawBench()}
+  renderCard();drawSign();drawTools();drawBench()}
 
 /* ---------------- pointer input ---------------- */
 let drag=null;           /* {kind:"new"|"move", p|u, ox,oy, sx,sy, live} */
@@ -1315,13 +1382,13 @@ function binPointer(b){b.onpointerdown=e=>{if(e.button)return;if(e.pointerType!=
   b.onclick=e=>{if(b._dragged){b._dragged=false;return}arm(b.dataset.p)}}
 document.addEventListener("pointermove",e=>{if(!drag)return;if(!drag.live&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>6){drag.live=true;if(drag.kind==="move"){moving=true}document.body.style.cursor="grabbing"}
   if(!drag.live)return;const at=cellAt(e);
-  if(at.inside){const q=drag.kind==="new"?newPartQ(drag.p,at.gx,at.gy):snapRound(Object.assign({},ed.part(drag.u),{x:at.gx-drag.ox,y:at.gy-drag.oy}));ghost={q,ok:judge(q,drag.kind==="move"?drag.u:undefined)}}else ghost=null;
+  if(at.inside){const q=drag.kind==="new"?newPartQ(drag.p,at.gx,at.gy):faceIt(snapRound(Object.assign({},ed.part(drag.u),{x:at.gx-drag.ox,y:at.gy-drag.oy})),drag.u);ghost={q,ok:judge(q,drag.kind==="move"?drag.u:undefined)}}else ghost=null;
   $("bin").style.outline=drag.kind==="move"&&overBin(e)?"4px dashed #ff6b6b":"";drawBench()});
 document.addEventListener("pointerup",e=>{if(!drag)return;const d=drag;drag=null;document.body.style.cursor="";$("bin").style.outline="";
   if(!d.live){if(d.kind==="move"){moving=false;drawBench()}return}
   if(d.btn)d.btn._dragged=true;const g=ghost;ghost=null;moving=false;
   if(d.kind==="move"&&overBin(e)){act({t:"del",u:d.u});return}
-  if(g&&g.ok!=="r"){if(d.kind==="new")act({t:"place",p:g.q.p,x:g.q.x,y:g.q.y,r:0,c:g.q.c,f:0,o:0});else act({t:"move",u:d.u,x:g.q.x,y:g.q.y})}
+  if(g&&g.ok!=="r"){if(d.kind==="new")act({t:"place",p:g.q.p,x:g.q.x,y:g.q.y,r:g.q.r,c:g.q.c,f:g.q.f,o:0});else act({t:"move",u:d.u,x:g.q.x,y:g.q.y,f:g.q.f})}
   else{if(g)flash(C.inside(g.q)?"That spot is taken":"That's off the edge of the bench");drawBench()}});
 cv.addEventListener("pointerdown",e=>{if(screen!=="bench")return;try{cv.setPointerCapture(e.pointerId)}catch(x){}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(ptrs.size===2){tap=null;drag=null;ghost=null;const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:view.z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};return}
@@ -1329,7 +1396,7 @@ cv.addEventListener("pointerdown",e=>{if(screen!=="bench")return;try{cv.setPoint
   if(e.pointerType==="mouse"&&!armed&&!moving){const u=partAt(at.gx,at.gy);if(u!==null){sel=u;const q=ed.part(u);drag={kind:"move",u,ox:at.gx-q.x,oy:at.gy-q.y,sx:e.clientX,sy:e.clientY,live:false};refreshBench()}}});
 cv.addEventListener("pointermove",e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;view.ox+=mx-pinch.mx;view.oy+=my-pinch.my;pinch.mx=mx;pinch.my=my;const r=cv.getBoundingClientRect();zoomAt(pinch.z*d/Math.max(20,pinch.d),mx-r.left-4,my-r.top-4);return}
-  if(drag)return;if(e.pointerType==="mouse"&&(armed||moving)){const at=cellAt(e);if(at.inside){const q=armed?newPartQ(armed,at.gx,at.gy):Object.assign({},ed.part(sel),anchorXY(ed.part(sel),at));ghost={q,ok:judge(q,armed?undefined:sel)}}else ghost=null;drawBench()}});
+  if(drag)return;if(e.pointerType==="mouse"&&(armed||moving)){const at=cellAt(e);if(at.inside){hoverAt={x:at.gx,y:at.gy};const q=armed?newPartQ(armed,at.gx,at.gy):faceIt(Object.assign({},ed.part(sel),anchorXY(ed.part(sel),at)),sel);ghost={q,ok:judge(q,armed?undefined:sel)}}else ghost=null;drawBench()}});
 function anchorXY(q,at){const [w,h]=dims(q);if(BY[q.p].snap)return C.snapXY(q.p,at.gx,at.gy);return {x:at.gx-Math.floor((w-1)/2),y:at.gy-(h-1)}}
 function endPtr(e){const had=ptrs.has(e.pointerId);ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
   if(!had||!tap)return;const t=tap;tap=null;if(e.type==="pointercancel")return;if(Math.hypot(e.clientX-t.x,e.clientY-t.y)>(t.touch?12:6))return;if(drag&&drag.live)return;
@@ -1339,9 +1406,10 @@ cv.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"&&!drag&&ghost)
 cv.addEventListener("wheel",e=>{if(!isPhone()||!e.ctrlKey)return;e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(view.z*(e.deltaY<0?1.15:1/1.15),e.clientX-r.left-4,e.clientY-r.top-4)},{passive:false});
 function handleTap(at){if(!at.inside)return;ghost=null;
   if(armed){const u=partAt(at.gx,at.gy);if(u!==null&&!C.fits(ed.b.parts,newPartQ(armed,at.gx,at.gy))){armed=null;sel=u;renderBin();refreshBench();return}
-    const q=newPartQ(armed,at.gx,at.gy);kcur={x:at.gx,y:at.gy};act({t:"place",p:q.p,x:q.x,y:q.y,r:0,c:q.c,f:0,o:0});sel=null;refreshBench(true);return}
-  if(moving&&sel!=null){const q=ed.part(sel);if(q){const xy=anchorXY(q,at);moving=false;if(!act({t:"move",u:sel,x:xy.x,y:xy.y}))refreshBench();}return}
-  const u=partAt(at.gx,at.gy);sel=u===sel&&isPhone()?u:u;if(u!==null)snd("click");refreshBench()}
+    const q=newPartQ(armed,at.gx,at.gy);kcur={x:at.gx,y:at.gy};act({t:"place",p:q.p,x:q.x,y:q.y,r:q.r,c:q.c,f:q.f,o:0});sel=null;refreshBench(true);return}
+  if(moving&&sel!=null){const q=ed.part(sel);if(q){const xy=anchorXY(q,at),to=faceIt(Object.assign({},q,xy),q.u);moving=false;if(!act({t:"move",u:sel,x:xy.x,y:xy.y,f:to.f}))refreshBench();}return}
+  const u=partAt(at.gx,at.gy);if(tool!=="select"&&u!==null){sel=u;useTool(tool,u);refreshBench();return}
+  sel=u;if(u!==null)snd("click");refreshBench()}
 $("zIn").onclick=()=>zoomAt(view.z*1.4,view.cw/2,view.ch/2);$("zOut").onclick=()=>zoomAt(view.z/1.4,view.cw/2,view.ch/2);$("zFit").onclick=()=>{view.z=1;view.ox=0;view.oy=0;drawBench()};
 
 /* keyboard */
@@ -1350,17 +1418,20 @@ document.addEventListener("keydown",e=>{if(screen!=="bench"||!$("dlg").hidden)re
   if(ctl&&(k==="z"||k==="Z")){e.preventDefault();act({t:e.shiftKey?"redo":"undo"});return}
   if(ctl&&(k==="y"||k==="Y")){e.preventDefault();act({t:"redo"});return}
   if(ctl||e.altKey)return;
-  if(k==="Escape"){if(armed||moving||sel!=null){armed=null;moving=false;sel=null;ghost=null;renderBin();refreshBench()}return}
+  if(k==="Escape"){if(armed||moving||sel!=null||tool!=="select"){armed=null;tool="select";moving=false;sel=null;ghost=null;renderBin();refreshBench()}return}
   const onCv=document.activeElement===cv;
   if(k.startsWith("Arrow")){const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[k];
     if(armed&&onCv){e.preventDefault();kcur=kcur||{x:20,y:H-1};kcur={x:Math.max(0,Math.min(W-1,kcur.x+d[0])),y:Math.max(0,Math.min(H-1,kcur.y+d[1]))};const q=newPartQ(armed,kcur.x,kcur.y);ghost={q,ok:judge(q)};drawBench();return}
     if(sel!=null&&(onCv||t===document.body)){e.preventDefault();act({t:"nudge",u:sel,dx:d[0],dy:d[1]},true)}return}
   if((k==="Enter"||k===" ")&&onCv&&armed){e.preventDefault();kcur=kcur||{x:20,y:H-1};handleTap({inside:true,gx:kcur.x,gy:kcur.y});return}
+  if(k==="v"||k==="V"){pickTool("select");return}
+  if(k==="r"||k==="R"||k==="f"||k==="F"){const w=k==="r"||k==="R"?"rot":"flip";if(armed)turnHand(w);else if(sel!=null)useTool(w,sel);else pickTool(w);return}
   if(sel==null)return;
-  if(k==="r"||k==="R")act({t:"rotate",u:sel});else if(k==="f"||k==="F")act({t:"flip",u:sel});else if(k==="c"||k==="C")act({t:"copy",u:sel});else if(k==="Delete"||k==="Backspace"){e.preventDefault();act({t:"del",u:sel})}});
+  if(k==="c"||k==="C")act({t:"copy",u:sel});else if(k==="Delete"||k==="Backspace"){e.preventDefault();act({t:"del",u:sel})}});
 cv.addEventListener("focus",()=>{if(!kcur)kcur={x:20,y:H-1}});cv.addEventListener("blur",()=>{if(ghost&&!drag){ghost=null;drawBench()}});
 
 /* toolbar */
+$("tSel").onclick=()=>pickTool("select");$("tRot").onclick=()=>pickTool("rot");$("tFlip").onclick=()=>pickTool("flip");
 $("bDoor").onclick=()=>{armed=null;moving=false;show("door")};
 $("bUndo").onclick=()=>act({t:"undo"});$("bRedo").onclick=()=>act({t:"redo"});
 $("bClear").onclick=()=>confirmDlg("Clear the bench?","Every part comes off the bench. You can undo this for 10 seconds.","Yes, clear it",()=>{if(act({t:"clear",meta:{n:"",s:null}}))toast("Bench cleared.",()=>act({t:"undo"}),"clear")});
@@ -1368,11 +1439,7 @@ $("bRename").onclick=()=>nameDlg("Name this build",meta.n||nextName(),"Save name
 $("bSave").onclick=saveDlg;$("bShelf").onclick=()=>{armed=null;moving=false;shelfTab="mine";show("shelf")};
 $("bShow").onclick=()=>{if(!C.check(ed.b,ws).runnable)return;armed=null;moving=false;startRun()};
 $("bSpark").onclick=()=>{const L=C.SPARKS[ws];sparkI=(sparkI+1)%L.length;$("sparkTxt").textContent=L[sparkI];$("spark").hidden=false;snd("click")};
-$("sparkNext").onclick=()=>$("bSpark").onclick();$("sparkX").onclick=()=>{$("spark").hidden=true;hush()};
-$("sparkRead").dataset.read="1";$("sparkRead").onclick=()=>speak($("sparkTxt").textContent,$("sparkRead"));
-$("hiRead").dataset.read="1";$("hiRead").onclick=()=>speak($("hiTxt").textContent,$("hiRead"));
-$("tipRead").dataset.read="1";$("tipRead").onclick=()=>speak($("tip").textContent,$("tipRead"));
-if(!CAN_SPEAK)["sparkRead","hiRead","tipRead"].forEach(id=>$(id).hidden=true);
+$("sparkNext").onclick=()=>$("bSpark").onclick();$("sparkX").onclick=()=>{$("spark").hidden=true};
 function setSound(){$("bSound").textContent="Sound: "+(ST.mute?"off":"on");$("bSound").setAttribute("aria-pressed",String(!!ST.mute))}
 $("bSound").onclick=()=>{const r=mutate(S=>{S.mute=!S.mute});if(r.ok)ST=r.S;else ST.mute=!ST.mute;setSound();snd("click")};
 
@@ -1464,7 +1531,7 @@ function crowd(c,t,cheer){const cols=["#1b1035","#24154a","#1e1340"];for(let i=0
     if(cheer&&i%2){c.strokeStyle=cols[i%3];c.lineWidth=6;c.lineCap="round";c.beginPath();c.moveTo(x-11,y-8);c.lineTo(x-17,y-30-bob);c.moveTo(x+11,y-8);c.lineTo(x+17,y-30-bob);c.stroke()}}}
 function confetti(c,t){const k=Math.min(1,t/2600);for(let i=0;i<70;i++){const x=(i*173)%RW+Math.sin(t/300+i)*14,y=((i*97)%300)-300+t*.32*(.6+(i%5)/10);if(y<-10||y>RH)continue;c.save();c.translate(x,y);c.rotate(t/200+i);c.globalAlpha=Math.max(0,1-k*.6);c.fillStyle=COLS[i%7];c.fillRect(-5,-3,10,6);c.restore()}}
 function drawBuildAt(c,parts,offs,dy){for(const q of parts){const o=offs?offs.get(q.u)||0:0;drawPart(c,q,RX+q.x*RS,RY+(q.y+o)*RS+(dy||0),RS)}}
-/* ---------------- Garage: test drive ---------------- */
+/* ---------------- The Carport: test drive ---------------- */
 let PM=38,GCS=16;const GY=440;
 function driveZoom(z){PM=38*z;GCS=16*z} /* small screens see the car closer up */  /* pixels per metre, pixels per car cell, screen y of road height 0 */
 const SURFC={road:["#6b7287","#565c70"],grass:["#5fbb4c","#3f8f36"],sand:["#f2d27a","#d9ae52"],bumps:["#b57a45","#8a5a2b"]};
@@ -1600,34 +1667,31 @@ function flightCard(c){/* the postcard shows the rocket at its highest point */c
 function drawFlightTo(c,t){const orig=hiDPI;hiDPI=()=>c;try{drawFlight(t,true)}finally{hiDPI=orig}}
 /* ---------------- Marble Run: the run (side view, follows every marble) ---------------- */
 const MR_TXT={all:"All in cups!",done:"Run finished","time up":"Still rolling"};
-function mrbTop(R,x,y){/* where the top of the surface under cell (x,y) is, in cells; null when nothing is under it */const c=R.G.get(x+","+(y+1));if(!c||!c.s)return null;const q=R.byU.get(c.u),p=BY[q.p];
-  switch(p.mk){case "push":{const [w]=dims(q);let f=(x-q.x+.5)/w;if(q.f)f=1-f;return y+1+.05+.42*f}case "flat":return y+1.17;case "funnel":return y+1.3;case "flip":return y+1.28;case "see":return y+1.22;case "spring":return y+1.2;case "bell":return y+1.12;case "drop":return y+1.06}
-  if((p.art==="slope"||p.art==="wedge")&&!q.r)return y+1.35;return y+1.08}
-function mrbPos(R,m,ft){/* where marble m is at tick ft (fractional): it rolls smoothly from one cell to the next */const i=Math.floor(ft)-m.born,f=ft-Math.floor(ft);if(i<0)return null;
-  const P=m.path,last=P.length-1;const a=P[Math.min(i,last)],b=P[Math.min(i+1,last)];if(!a)return null;if(m.end!=null&&Math.floor(ft)>m.end&&(m.how==="cup"||m.how==="bucket"||m.how==="lost"))return null;
-  const cy=(p)=>{const t=mrbTop(R,p[0],p[1]);return t==null?p[1]+.5:t-.4};const k=m.end!=null&&i>=m.end-m.born?0:f;
-  return {x:a[0]+.5+(b[0]-a[0])*k,y:cy(a)+(cy(b)-cy(a))*k,fade:m.how==="lost"&&i>=last?1-f:1}}
-function mrbLookAt(R,ft){/* how every part looks at tick ft, from the run's events */const L=new Map();
-  for(const q of R.parts){const p=BY[q.p];if(p.mk==="flip")L.set(q.u,{d:q.f?-1:1});else if(p.mk==="drop")L.set(q.u,{left:C.DROPN[q.o]||1});else if(p.mk)L.set(q.u,{tilt:0,squash:0,swing:0,ring:0,fall:0,n:0,tip:0})}
-  for(const m of R.res.marbles)if(m.born<=ft&&R.byU.has(m.from)){const l=L.get(m.from);if(l&&l.left!=null)l.left--}
-  for(const e of R.res.ev){if(e.t>ft)break;const l=L.get(e.u);if(!l)continue;const dt=ft-e.t;
-    if(e.k==="flip")l.d=-e.d;if(e.k==="tilt")l.tilt=e.d*Math.min(1,dt/2+.3);if(e.k==="spring")l.squash=Math.max(0,1-dt/2);
-    if(e.k==="ring"){l.swing=Math.sin(dt*2.2)*.5*Math.exp(-dt/7);l.ring=Math.max(0,1-dt/5)}if(e.k==="domino")l.fall=e.d*Math.min(1,dt/2.2);
-    if(e.k==="cup")l.n++;if(e.k==="fill")l.n=e.n;if(e.k==="tip"){l.tip=dt<3?dt/3:Math.max(0,1-(dt-3)/5);if(dt>=2)l.n=0}}
-  for(const l of L.values())if(l.left!=null)l.left=Math.max(0,l.left);return L}
+function mrbPos(R,m,ft){/* where marble m is at tick ft (fractional), and how far it has turned; null when it can't be seen */const i=Math.floor(ft)-m.born,f=ft-Math.floor(ft);if(i<0)return null;
+  if(m.end!=null&&ft>=m.end)return null;const P=m.path,a=P[Math.min(i,P.length-1)],b=P[Math.min(i+1,P.length-1)];if(!a)return null;if(!b)return {x:a[0],y:a[1],a:a[2]};
+  const k=Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1])>2?0:f;return {x:a[0]+(b[0]-a[0])*k,y:a[1]+(b[1]-a[1])*k,a:a[2]+(b[2]-a[2])*k}}
+function mrbLookAt(R,ft){/* how every part looks at tick ft, from the run's events and the swinging parts' angles */const L=new Map(),slow=R.res.slow;
+  for(const q of R.parts){const p=BY[q.p];if(p.mk==="flip")L.set(q.u,{d:q.f?-1:1});else if(p.mk==="drop"){const n=C.DROPN[q.o]||1;L.set(q.u,{left:n,all:n,first:0})}else if(p.mk&&p.mk!=="push"&&p.mk!=="flat"&&p.mk!=="funnel")L.set(q.u,{tilt:0,squash:0,swing:0,ring:0,fall:0,n:0,tip:0,ids:[]})}
+  for(const w of R.res.swing){const l=L.get(w.u),v=w.a[Math.min(w.a.length-1,Math.floor(ft))]||0;if(l.d!=null){if(w.a.length)l.d=v/.34}else l.tilt=v/.16}
+  for(const m of R.res.marbles)if(m.born<=ft&&R.byU.has(m.from)){const l=L.get(m.from);if(l&&l.left!=null){l.left--;l.first=l.all-l.left}}
+  for(const e of R.res.ev){if(e.t>ft)break;const l=L.get(e.u);if(!l||l.d!=null)continue;const dt=(ft-e.t)*C.TICK;
+    if(e.k==="spring")l.squash=Math.max(0,1-dt/.18)*Math.min(1,e.v/22);
+    if(e.k==="ring"){l.swing=Math.sin(dt*22)*.5*Math.exp(-dt/.7);l.ring=Math.max(0,1-dt/.5)}if(e.k==="domino"){const k=dt/(.4*slow);l.fall=e.d*Math.min(1,k*k)}
+    if(e.k==="cup"){l.n++;l.ids.push(e.id)}if(e.k==="fill"){l.n=e.n;if(e.n===1)l.ids=[];l.ids.push(e.id)}if(e.k==="tip"){l.tip=dt<.3?dt/.3:Math.max(0,1-(dt-.3)/.5);if(dt>=.25)l.n=0}}
+  return L}
 function mrbFrame(parts,res){/* frame the build and every marble path, with a little room around */let x0=W,y0=H,x1=0,y1=0;const add=(a,b,c2,d)=>{x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,c2);y1=Math.max(y1,d)};
-  parts.forEach(q=>{const [w,h]=dims(q);add(q.x,q.y,q.x+w,q.y+h)});res.marbles.forEach(m=>m.path.forEach(p=>{if(p)add(p[0],p[1],p[0]+1,p[1]+1)}));
+  parts.forEach(q=>{const [w,h]=dims(q);add(q.x,q.y,q.x+w,q.y+h)});for(const m of res.marbles)for(const p of m.path)if(p)add(p[0]-.5,p[1]-.5,p[0]+.5,p[1]+.5);
   x0=Math.max(0,x0-2);x1=Math.min(W,x1+2);y0=Math.max(0,y0-2);y1=H;const k=Math.min(44,RW*.94/(x1-x0),(RH-80)/(y1-y0+.8));
   return {k,ox:RW/2-(x0+x1)/2*k,oy:RH-14-(H+.8)*k+Math.min(0,0)}}
-function startMarbles(){const sc=sceneBy.mrb,parts=C.clone(ed.b.parts),res=C.marbleRun(parts,sc),byU=new Map(parts.map(q=>[q.u,q]));
-  run={kind:"mrb",res,parts,byU,G:C.mgrid(parts),sc,view:mrbFrame(parts,res),tk:Math.max(28,Math.min(85,16000/Math.max(1,res.ticks))),t0:performance.now(),raf:0,intro:reduced()?0:700,cheered:false,evI:0,lastSnd:0};
-  $("tip").textContent=RUNW.mrb.start;$("reads").innerHTML="";$("rCard").disabled=true;snd("whoosh");if(reduced())run.t0-=1e8;
+function startMarbles(){const sc=sceneBy.mrb,parts=C.clone(ed.b.parts),res=C.marbleRun(parts,sc),fast=Math.max(1,Math.min(4,res.ticks*C.TICK/25)),byU=new Map(parts.map(q=>[q.u,q]));
+  run={kind:"mrb",res,parts,byU,sc,view:mrbFrame(parts,res),fast,tk:1000*C.TICK/fast,/* real time; only a very long run is sped up, and says so */t0:performance.now(),raf:0,intro:reduced()?0:700,cheered:false,evI:0,lastSnd:0};
+  mrbTrail=res.marbles.map(m=>({id:m.id,path:m.path.filter((p,i)=>i%2===0||!p)}));$("tip").textContent=RUNW.mrb.start;$("reads").innerHTML="";$("rCard").disabled=true;snd("whoosh");if(reduced())run.t0-=1e8;
   const loop=now=>{if(!run)return;const t=now-run.t0;drawMarbles(t);if(!run.cheered||t<run.endT+2600)run.raf=requestAnimationFrame(loop)};run.raf=requestAnimationFrame(loop)}
 function marbleState(R,t){const ft=Math.min(R.res.ticks,Math.max(0,t-R.intro)/R.tk);return {ft,done:ft>=R.res.ticks,look:mrbLookAt(R,ft)}}
 function mrbBg(c,sc,t,V){const k=V.k,fy=V.oy+H*k;
   if(sc==="moon"){const g=c.createLinearGradient(0,0,0,RH);g.addColorStop(0,"#0b0f2e");g.addColorStop(1,"#262d63");c.fillStyle=g;c.fillRect(0,0,RW,RH);
     for(let i=0;i<70;i++){const x=(i*137)%RW,y=(i*71)%Math.max(60,fy-20),r=(i%3)+1;c.fillStyle=`rgba(255,255,255,${.4+((i*13+Math.floor(t/300))%5)/10})`;c.beginPath();c.arc(x,y,r*.8,0,7);c.fill()}
-    c.save();c.translate(RW-90,80);c.beginPath();c.arc(0,0,34,0,7);c.fillStyle="#3a9be8";c.fill();c.strokeStyle=INK;c.lineWidth=3;c.stroke();c.fillStyle="#2ebf6e";c.beginPath();c.ellipse(-8,-6,13,9,.5,0,7);c.ellipse(12,12,9,6,-.4,0,7);c.fill();c.restore();
+    c.save();c.translate(RW-90,138);c.beginPath();c.arc(0,0,34,0,7);c.fillStyle="#3a9be8";c.fill();c.strokeStyle=INK;c.lineWidth=3;c.stroke();c.fillStyle="#2ebf6e";c.beginPath();c.ellipse(-8,-6,13,9,.5,0,7);c.ellipse(12,12,9,6,-.4,0,7);c.fill();c.restore();
     const gg=c.createLinearGradient(0,fy,0,RH);gg.addColorStop(0,"#c9ccd6");gg.addColorStop(1,"#8f98ab");c.fillStyle=gg;c.fillRect(0,fy,RW,RH-fy);c.fillStyle="rgba(90,98,120,.35)";[[120,.3],[420,.6],[760,.45]].forEach(([x,yy])=>{c.beginPath();c.ellipse(x,fy+(RH-fy)*yy,40,8,0,0,7);c.fill()})}
   else{const night=sc==="night",g=c.createLinearGradient(0,0,0,RH);g.addColorStop(0,night?"#2a2550":"#f6e3c2");g.addColorStop(1,night?"#1a1738":"#e9cd9d");c.fillStyle=g;c.fillRect(0,0,RW,RH);
     c.fillStyle=night?"rgba(0,0,0,.28)":"rgba(120,80,30,.2)";const hs=Math.max(10,k);for(let x=(V.ox%hs)-hs/2;x<RW;x+=hs)for(let y=(V.oy%hs)-hs/2;y<fy;y+=hs){c.beginPath();c.arc(x,y,Math.max(1.2,hs*.11),0,7);c.fill()}
@@ -1636,32 +1700,36 @@ function mrbBg(c,sc,t,V){const k=V.k,fy=V.oy+H*k;
     else{/* tools hanging on the pegboard */c.save();c.globalAlpha=.55;c.strokeStyle=INK;c.lineWidth=3;c.fillStyle="#8f98ab";c.translate(30,70);rr(c,0,30,12,60,4);c.fillStyle="#c98a4b";c.fill();c.stroke();rr(c,-10,14,32,20,5);c.fillStyle="#8f98ab";c.fill();c.stroke();c.restore()}
     const wd=c.createLinearGradient(0,fy,0,RH);wd.addColorStop(0,night?"#7a5230":"#d99a5b");wd.addColorStop(1,night?"#4d3320":"#a8692f");c.fillStyle=wd;c.fillRect(0,fy,RW,RH-fy);c.strokeStyle="rgba(60,30,10,.35)";c.lineWidth=2;for(let x=0;x<RW;x+=90){c.beginPath();c.moveTo(x,fy+3);c.lineTo(x-20,RH);c.stroke()}}
   c.strokeStyle=INK;c.lineWidth=3;c.beginPath();c.moveTo(0,fy);c.lineTo(RW,fy);c.stroke()}
-function mrbSounds(R,ft){/* sounds for what just happened, never more than one every 70 ms */const E=R.res.ev;while(R.evI<E.length&&E[R.evI].t<=ft){const e=E[R.evI++],now=performance.now();if(now-R.lastSnd<70)continue;
-    const s={ring:"ding",domino:"tick",cup:"plink",tip:"tick",spring:"boing"}[e.k];if(s){snd(s);R.lastSnd=now}}}
+function mrbSounds(R,ft){/* sounds for what just happened, never more than one every 70 ms; bumps and landings give way to the rest */const E=R.res.ev;while(R.evI<E.length&&E[R.evI].t<=ft){const e=E[R.evI++],now=performance.now(),soft=e.k==="clack"||e.k==="land";if(now-(soft?Math.max(R.lastSnd,R.lastSoft||0):R.lastSnd)<70)continue;
+    const s={ring:"ding",domino:"tick",cup:"plink",tip:"tick",spring:"boing",clack:"clack",land:"land"}[e.k];if(s){snd(s);if(soft)R.lastSoft=now;else R.lastSnd=now}}}
 function mrbCam(R,st,still){/* small screens follow the marbles, closer up */if(still||$("rv").getBoundingClientRect().width>=620)return R.view;const k=Math.max(R.view.k,34);
-  let sx=0,sy=0,n=0;for(const m of R.res.marbles){const P=mrbPos(R,m,st.ft);if(P){sx+=P.x;sy+=P.y;n++}}
-  if(!n&&st.ft>0)for(const m of R.res.marbles){const P=m.path[m.path.length-1];if(P&&m.born<=st.ft){sx+=P[0]+.5;sy+=P[1]+.5;n++}}
+  let sx=0,sy=0,n=0;for(const all of [0,1]){if(n)break;for(const m of R.res.marbles){const P=mrbPos(R,m,st.ft);if(!P)continue;const Q=all?null:mrbPos(R,m,Math.max(m.born,st.ft-6));if(all||!Q||Math.abs(P.x-Q.x)+Math.abs(P.y-Q.y)>.05){sx+=P.x;sy+=P.y;n++}}}
+  if(!n&&st.ft>0)for(const m of R.res.marbles){const P=m.path[m.path.length-1];if(P&&m.born<=st.ft){sx+=P[0];sy+=P[1];n++}}
   if(!n){const d=R.parts.find(q=>BY[q.p].mk==="drop");if(d){sx=d.x+1.5;sy=d.y+3;n=1}else{sx=W/2;sy=H/2;n=1}}
-  const tx=sx/n,ty=sy/n;if(!R.cam)R.cam={x:tx,y:ty};else{R.cam.x+=(tx-R.cam.x)*.12;R.cam.y+=(ty-R.cam.y)*.12}
+  const tx=sx/n,ty=sy/n;if(!R.cam)R.cam={x:tx,y:ty};else{R.cam.x+=(tx-R.cam.x)*.14;R.cam.y+=(ty-R.cam.y)*.14}
   let ox=RW/2-R.cam.x*k,oy=RH*.55-R.cam.y*k;ox=Math.min(0,Math.max(RW-W*k,ox));oy=Math.min(90,Math.max(RH-(H+.8)*k,oy));return {k,ox,oy}}
 function drawMarbles(t,still,trails){const c=hiDPI($("rv"),RW,RH),R=run,res=R.res.res,st=marbleState(R,t),V=mrbCam(R,st,still),k=V.k,X=x=>V.ox+x*k,Y=y=>V.oy+y*k;
   mrbBg(c,R.sc,t,V);if(!still)mrbSounds(R,st.ft);
-  if(trails){/* the postcard shows where every marble went */c.save();c.lineWidth=Math.max(2,k*.12);c.setLineDash([k*.18,k*.22]);c.lineCap="round";R.res.marbles.forEach((m,i)=>{c.strokeStyle=MCOL[m.id%MCOL.length];c.globalAlpha=.6;c.beginPath();
-    m.path.forEach((p,j)=>{if(!p)return;const P=mrbPos(R,Object.assign({},m,{end:null}),m.born+j);if(P)c.lineTo(X(P.x),Y(P.y))});c.stroke()});c.restore()}
-  mrbLook=q=>st.look.get(q.u)||null;try{for(const q of R.parts){if(st.look.has(q.u))drawPart(c,q,X(q.x),Y(q.y),k);else drawPartS(c,q,X(q.x),Y(q.y),k)}}finally{mrbLook=null}
+  if(trails)mrbTrails(c,mrbTrail||[],X,Y,k,.6);
+  const front=q=>/^(drop|cup|bucket)$/.test(BY[q.p].mk||""),part=q=>{if(st.look.has(q.u))drawPart(c,q,X(q.x),Y(q.y),k);else drawPartS(c,q,X(q.x),Y(q.y),k)};
+  mrbLook=q=>st.look.get(q.u)||null;try{for(const q of R.parts)if(!front(q))part(q)}finally{mrbLook=null}
+  if(V.oy>-k*.3&&V.k===R.view.k){/* the beam along the top of the board */c.fillStyle=R.sc==="moon"?"#8f98ab":"#b97b3f";c.fillRect(0,Y(0)-Math.max(5,k*.3),RW,Math.max(5,k*.3));c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.moveTo(0,Y(0));c.lineTo(RW,Y(0));c.stroke()}
   const glow=R.sc==="night";
-  for(const m of R.res.marbles){const P=mrbPos(R,m,st.ft);if(!P)continue;c.save();c.globalAlpha=P.fade;
-    if(!still&&!reduced()){/* a short streak behind a moving marble */const Q=mrbPos(R,m,Math.max(m.born,st.ft-1.2));if(Q&&(Math.abs(Q.x-P.x)+Math.abs(Q.y-P.y))>.3){c.strokeStyle=MCOL[m.id%MCOL.length];c.globalAlpha=.25*P.fade;c.lineWidth=k*.5;c.lineCap="round";c.beginPath();c.moveTo(X(Q.x),Y(Q.y));c.lineTo(X(P.x),Y(P.y));c.stroke();c.globalAlpha=P.fade}}
-    if(glow){c.shadowColor=MCOL[m.id%MCOL.length];c.shadowBlur=k*.9}marble(c,X(P.x),Y(P.y),k*.4,MCOL[m.id%MCOL.length]);c.restore()}
+  for(const m of R.res.marbles){const P=mrbPos(R,m,st.ft);if(!P)continue;const col=MCOL[m.id%MCOL.length];c.save();
+    if(!still&&!reduced()){/* a streak behind a moving marble: the faster it goes, the longer the streak */const Q=mrbPos(R,m,Math.max(m.born,st.ft-5));if(Q&&Math.abs(Q.x-P.x)+Math.abs(Q.y-P.y)>.3){const S=mrbPos(R,m,Math.max(m.born,st.ft-2.5))||Q;c.strokeStyle=col;c.globalAlpha=.25;c.lineWidth=k*.5;c.lineCap=c.lineJoin="round";c.beginPath();c.moveTo(X(Q.x),Y(Q.y));c.lineTo(X(S.x),Y(S.y));c.lineTo(X(P.x),Y(P.y));c.stroke();c.globalAlpha=1}}
+    if(glow){c.shadowColor=col;c.shadowBlur=k*.9}marble(c,X(P.x),Y(P.y),k*C.MR,col,P.a);c.restore()}
+  /* marbles come out of the drop and go into cups and buckets, so those are drawn in front */
+  mrbLook=q=>st.look.get(q.u)||null;try{for(const q of R.parts)if(front(q))part(q)}finally{mrbLook=null}
   if(st.done&&!R.cheered&&!still){R.cheered=true;R.endT=t;finishMarbles()}
   const k2=!still&&$("rv").getBoundingClientRect().width<620?1.8:1,RWk=RW/k2;c.save();c.scale(k2,k2);c.font="700 18px Fredoka,sans-serif";c.textAlign="left";c.strokeStyle=INK;c.lineWidth=3;
   const plate=(x,txt,w)=>{rr(c,x,14,w,34,10);c.fillStyle="rgba(255,255,255,.92)";c.fill();c.stroke();c.fillStyle=INK;c.fillText(txt,x+12,37)};
   const born=R.res.marbles.filter(m=>m.born<=st.ft&&R.byU.has(m.from)&&BY[R.byU.get(m.from).p].mk==="drop").length,rings=R.res.ev.filter(e=>e.k==="ring"&&e.t<=st.ft).length,cups=R.res.ev.filter(e=>e.k==="cup"&&e.t<=st.ft).length;
-  plate(14,"Marbles "+born+" · "+(Math.min(st.ft,res.ticks)*C.TICK).toFixed(1)+" s",200);plate(RWk-248,"Rings "+rings,110);plate(RWk-130,"Cups "+cups,116);c.restore();
+  plate(14,"Marbles "+born+" · "+(Math.min(st.ft,res.ticks)*C.TICK).toFixed(1)+" s"+(R.fast>1.05?" · "+R.fast.toFixed(1)+"x speed":""),R.fast>1.05?300:200);plate(RWk-248,"Rings "+rings,110);plate(RWk-130,"Cups "+cups,116);c.restore();
   if(st.done&&!still&&res.marbles&&res.cups===res.marbles&&t-R.endT<3000)confetti(c,t-R.endT)}
 function finishMarbles(){const r=run.res.res,all=r.marbles>0&&r.cups===r.marbles&&r.result!=="time up";snd(all||r.rings||r.cups?"cheer":"thud");const txt=all?MR_TXT.all:MR_TXT[r.result]||r.result;
-  $("reads").innerHTML=[["Result",txt],["Marbles",r.marbles],["In cups",r.cups+" of "+r.marbles],["Bell rings",r.rings],["Dominoes down",r.dominoes],["Longest trip",r.longest.toFixed(1)+" s"]].map(([a,b])=>`<div class="read">${a}<b>${b}</b></div>`).join("");
+  $("reads").innerHTML=[["Result",txt],["In cups",r.cups+" of "+r.marbles],["Bell rings",r.rings],["Dominoes down",r.dominoes],["Longest trip",r.longest.toFixed(1)+" s"],["Top speed",r.top+" sq/s"]].map(([a,b])=>`<div class="read">${a}<b>${b}</b></div>`).join("");
   $("tip").textContent=run.res.tip;$("rCard").disabled=false;$("live").textContent=txt+". "+run.res.tip}
+function mrbTrails(c,T,X,Y,k,al,one){/* dotted lines where the marbles went */c.save();c.lineWidth=Math.max(1.5,k*.12);c.setLineDash([k*.18,k*.26]);c.lineCap="round";c.lineJoin="round";for(const m of T){c.strokeStyle=one||MCOL[m.id%MCOL.length];c.globalAlpha=al;c.beginPath();let on=false;for(const p of m.path){if(!p){on=false;continue}if(on)c.lineTo(X(p[0]),Y(p[1]));else c.moveTo(X(p[0]),Y(p[1]));on=true}c.stroke()}c.restore()}
 function marbleCard(c){const orig=hiDPI;hiDPI=()=>c;try{drawMarbles(1e12,true,true)}finally{hiDPI=orig}}
 /* ---------------- Train Yard: train run (seen from above) ---------------- */
 const MID=[[0,-1],[1,0],[0,1],[-1,0]];
@@ -1778,7 +1846,7 @@ addEventListener("storage",e=>{if(e.key!==KEY&&e.key!==null)return;ST=readS();se
 setSound();renderBin();show("door");
 if(ST.skipped||ST.dropped){toast((ST.skipped?plural(ST.skipped,"build","builds")+" could not be opened. ":"")+(ST.dropped?plural(ST.dropped,"unknown part was","unknown parts were")+" left out.":""))}
 /* test hook, like __T in the buildings */
-function resetTo(code,m){ed.reset(code||null);meta=m||{n:"",s:null};metaPast=[];metaFuture=[];sel=null;saveDraft();refreshBench()}
+function resetTo(code,m){mrbTrail=null;ed.reset(code||null);meta=m||{n:"",s:null};metaPast=[];metaFuture=[];sel=null;saveDraft();refreshBench()}
 window.__MP={get ws(){return ws},setWs,marbleState,drawMarbles,get sceneBy(){return sceneBy},trainState,drawTrain,driveState,drawDrive,flightState,drawFlight,C,ed,act,resetTo,show,get screen(){return screen},get sel(){return sel},set sel(v){sel=v;refreshBench()},get meta(){return meta},get armed(){return armed},arm,handleTap,readS,mutate,get view(){return view},layout,get run(){return run},startRun,stopRun,saveDlg,shelfAct,openBuild,renderShelf,closeDlg,get dlgOpen(){return !$("dlg").hidden},drawBench,partAt,judge,newPartQ,toast,hideToast};
 })();
 
