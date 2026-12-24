@@ -25,7 +25,7 @@ const trunk=D("tk",g=>{g.innerHTML=box(560,330,440,210,"#a8652f",16,8)+`<path d=
 School.lesson({id:"crew-mars",who:"fizz",pip:"Pip was guarding the greenhouse.",pipActs:true,
  goals:["Why you can only leave for Mars every two years or so","What we can already do, and what we can't","Why living there is harder than getting there"],
  words:[["Launch window","The short time when Earth and Mars are lined up well enough to make the trip."],["Millisievert","A measure of how much harm a dose of radiation might do."],["Perchlorate","A kind of salt in the soil of Mars that's bad for people."],["Closed loop","A system where nothing is thrown away. Air, water and waste all get used again."],["In-situ resources","Making what you need out of what's already there, instead of carrying it."]],
- boss:["You're packing for Mars. Help is twenty minutes away by radio, and two years away by rocket. What's the most important thing to take?","There isn't one right answer, but here's a strong one: the ability to make and mend things. Whatever you pack will break or run out. So take tools, spare parts, seeds, and people who know a lot of different things and get on well together. That's a crew. Fizz, Pixel, Gizmo, Numi and Bolt couldn't do it alone, and neither could anybody else."],
+ boss:["You're packing for Mars. Help is twenty minutes away by radio, and two years away by rocket. What's the most important thing to take?","There isn't one right answer, but here's a strong one: the ability to make and mend things. Whatever you pack will break or run out. So take tools, spare parts, seeds, and people who know a lot of different things and get on well together. That's a crew. Fizz, Pixel, Gizmo, Numi, Bolt and Quill couldn't do it alone, and neither could anybody else."],
  next:{place:"launch-pad",text:"Fly the Mission to Mars from the Launch Pad."},
  scenes:[
  {title:"A red dot over the bay",bg:"space",host:"fizz",items:[night,T("ck",700,250,"One winter, one place: weather",56,"#fff"),T("c2",700,340,"Everywhere, for years: climate",56,C.yellow),P("ti",650,100,"Could we really live on Mars?",66,"#fff")],beats:[
@@ -58,10 +58,11 @@ School.lesson({id:"crew-mars",who:"fizz",pip:"Pip was guarding the greenhouse.",
   {by:"bolt",say:"This is where I come in. Send robots first! We don't breathe, we don't eat, and we don't mind waiting. We can put up the houses before anybody arrives.",mark:["h@=houses"],sfx:["pop@=houses"]},
   {say:"Then we bury them. A few metres of soil on top would stop most of that radiation. So the first Martians will probably live like moles. Very clever moles.",mark:["so@=bury"],sfx:["whoosh@=bury"],act:["hop@=moles"]},
   {say:"There's frozen water under the ground, too, in a lot of places. We can dig it up. You can drink it, and you can make fuel out of it."}]},
- {title:"Hello? Hello?",bg:"space",host:"pixel",items:[delay],beats:[
-  {by:"pixel",say:"Who's going to drive those robots, though? Radio goes at the speed of light, and it still takes between three and twenty-two minutes to get there."},
+ {title:"Hello? Hello?",bg:"space",host:"pixel",items:[delay,cast("qu","quill",1130,660,1.1)],beats:[
+  {by:"pixel",say:"Who's going to drive those robots, though? Radio goes at the speed of light, and it still takes between three and twenty-two minutes to get there.",hide:["qu@0"]},
   {say:"Say it's twenty minutes today, and something goes wrong. You call for help. Watch how long it takes until you hear back.",mark:["go@=call"],sfx:["pop@=call"],dur:12},
-  {say:"Forty minutes! You can't steer a robot like that, and you can't ask a doctor in a hurry. So the robots have to think for themselves, and so do the people.",act:["shake@=Forty"]}]},
+  {say:"Forty minutes! You can't steer a robot like that, and you can't ask a doctor in a hurry. So the robots have to think for themselves, and so do the people.",act:["shake@=Forty"]},
+  {by:"quill",say:"They could pack an AI that works without phoning home. It could answer in seconds. But it can be wrong and sound very sure, so they'd still have to check.",show:["qu@0.01"],act:["hop:quill@=wrong"]}]},
  {title:"Shut the door for two years",bg:"paper",host:"fizz",items:[loop,School.K.pip(925,556,.6)],beats:[
   {by:"fizz",say:"And here's what I think is the hardest part. Once you shut the door, everything has to go round and round. Air, water, food, and yes, wee."},
   {say:"The space station already gets back nearly all of its water. But it gets food, and spare parts, from Earth. And plants don't always do what you'd like."},
@@ -72,10 +73,10 @@ School.lesson({id:"crew-mars",who:"fizz",pip:"Pip was guarding the greenhouse.",
   {say:"Landing heavy things, making oxygen, and keeping out radiation? We've made a start on all of them. They need a lot more work.",mark:["v1@=Landing","v2@=making","v3@=keeping"],sfx:["tick@=Landing","tick@=making","tick@=keeping"]},
   {say:"But living there for good, sealed in, with nobody coming? Not yet. Nobody has ever done it, even here on Earth, where it's easy.",mark:["v4@=But"],sfx:["wrong@=Not yet"]},
   {say:"Visiting Mars could happen in your lifetime. Living there is much harder. And it makes you look at this planet, with its free air, and feel very lucky."}]},
- {title:"The last boss question",bg:"boss",host:"fizz",items:[School.K.boss(),trunk,cast("c1","gizmo",460,590,1.5),cast("c2","numi",660,590,1.5),cast("c3","bolt",860,590,1.5),cast("c4","pixel",1060,590,1.5)],beats:[
-  {by:"fizz",say:"This is the last boss question in the whole Schoolhouse. So we've saved a good one.",hide:["tk@0","c1@0","c2@0","c3@0","c4@0"],show:["boss@0.02"],sfx:["ding@0.02"]},
+ {title:"The crew's last question",bg:"boss",host:"fizz",items:[School.K.boss(),trunk,cast("c1","gizmo",420,590,1.3),cast("c2","numi",590,590,1.3),cast("c3","bolt",760,590,1.3),cast("c4","pixel",930,590,1.3),cast("c5","quill",1100,590,1.3)],beats:[
+  {by:"fizz",say:"This is the crew's last boss question. So we've saved a good one.",hide:["tk@0","c1@0","c2@0","c3@0","c4@0","c5@0"],show:["boss@0.02"],sfx:["ding@0.02"]},
   {say:"You're packing for Mars. Help is twenty minutes away by radio, and two years away by rocket. What's the most important thing to take?",show:["tk@=packing"],sfx:["pop@=packing"]},
   {call:true,x:1130,y:260},
   {say:"Think about what happens when something breaks, and nobody can send you a new one."},
-  {say:"Whatever you decide, thank you for learning with us. Every one of us needed the others today. That's the real trick. See you in the bay!",hide:["tk@0"],show:["c1@0.05","c2@0.12","c3@0.19","c4@0.26"],sfx:["pop@0.05","pop@0.12","pop@0.19","pop@0.26","ding@=See you"],act:["spin@=See you"]}]}]});
+  {say:"Whatever you decide, thank you for learning with us. Every one of us needed the others today. That's the real trick. See you in the bay!",hide:["tk@0"],show:["c1@0.05","c2@0.12","c3@0.19","c4@0.26","c5@0.33"],sfx:["pop@0.05","pop@0.12","pop@0.19","pop@0.26","ding@=See you"],act:["spin@=See you"]}]}]});
 }

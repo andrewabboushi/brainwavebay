@@ -31,6 +31,7 @@ function captionParts(s){const out=[];
     let cur="";for(const w of p.trim().split(/\s+/)){if(cur&&((cur+" "+w).length>90||(cur.length>45&&/[,;:]$/.test(cur)))){out.push(cur);cur=w}else cur=cur?cur+" "+w:w}
     out.push(cur)}
   return out.map(t=>t.trim()).filter(Boolean)}
+const GUESS={};
 function compile(L,V=VOICES[L.id]){
   if(L.video||V&&V.sig!==voiceSig(L))V=null;
   const C={L,V,dur:0,beats:[],scenes:[],chapters:[],caps:[]};
@@ -45,14 +46,14 @@ function compile(L,V=VOICES[L.id]){
       if(d.type==="list")d.items.forEach((tx,k)=>add({anchor:"start",size:50,...d,type:"text",items:undefined,id:id+"."+k,text:(d.bullet??"• ")+tx,y:d.y+k*(d.gap||78)},id));
       else add({...d,id},id)});
     /* call:true is a "your call" moment: a silent 3-2-1 in which viewers shout their guess */
-    s.beats.forEach((b,i)=>{if(b.call)add({type:"count",id:"_call"+i,x:b.x??1130,y:b.y??170,in:"pop"},"_call"+i)});
+    s.beats.forEach((b,i)=>{if(b.call)add({type:"count",id:"_call"+i,x:b.x??1130,y:b.y??170,in:"pop",ask:!!GUESS[L.id]},"_call"+i)});
     const find=id=>{const a=S.items.filter(i=>i.id===id||i.base===id);if(!a.length)throw Error(`${L.id}: scene "${s.title||""}" has no item "${id}"`);return a};
     const named=new Set;
     for(const[bi,b]of s.beats.entries()){const v=V&&V.b[C.beats.length],len=b.call?3.8:beatLen(b,v),text=shown(b.say),
         /* when a part (0 to 1) of the line's text has been said */
         said=q=>{if(!(v&&v[0]))return q*(len-.6);let a=0,ta=0;for(let i=1;i<v.length;i+=2){if(q<v[i])return LEAD+lerp(ta,v[i+1],(q-a)/(v[i]-a));a=v[i];ta=v[i+1]}return LEAD+lerp(ta,v[0],(q-a)/(1-a||1))},
-        at=f=>{if(typeof f==="number")return t+f*len;const i=text.toLowerCase().indexOf(f.toLowerCase());if(i<0)throw Error(`${L.id}: "${f}" is not in the line "${text}"`);return t+said(i/text.length)},by=b.by||s.host||L.who,B={i:C.beats.length,t0:t,t1:t+len,say:text,audio:b.audio,by,b,S,sfx:(b.sfx||[]).map(q=>{const[n,f]=cue(q);return[at(f),n]})};C.beats.push(B);
-      if(b.call){const it=find("_call"+bi)[0];named.add(it);it.on.push([t+.1,t+3.6]);[.1,1.1,2.1].forEach(k=>B.sfx.push([t+k,"tick"]));B.sfx.push([t+3.1,"go"]);C.caps.push({t0:t,t1:t+len,text:"Your call! 3... 2... 1..."})}
+        at=f=>{if(typeof f==="number")return t+f*len;const i=text.toLowerCase().indexOf(f.toLowerCase());if(i<0)throw Error(`${L.id}: "${f}" is not in the line "${text}"`);return t+said(i/text.length)},by=b.by||s.host||L.who,B={i:C.beats.length,t0:t,t1:t+len,say:text,audio:b.audio,by,b,S,sfx:(b.sfx||[]).map(q=>{const[n,f]=cue(q);return[at(f),n]}),at};C.beats.push(B);
+      if(b.call){const it=find("_call"+bi)[0];named.add(it);it.on.push([t+.1,t+3.6]);[.1,1.1,2.1].forEach(k=>B.sfx.push([t+k,"tick"]));B.sfx.push([t+3.1,"go"]);C.caps.push({t0:t,t1:t+len,text:GUESS[L.id]?"Your call!":"Your call! 3... 2... 1..."})}
       for(const q of b.mark||[]){const[n,f]=cue(q);S.marks[n]=at(f)}
       for(const q of b.act||[]){const[n,f]=cue(q),[a,who]=n.split(":");S.acts.push([at(f),a,who||s.host])}
       for(const q of b.show||[]){const[id,f]=cue(q);find(id).forEach((it,k)=>{named.add(it);it.on.push([at(f)+k*.3,Infinity])})}
@@ -65,6 +66,11 @@ function compile(L,V=VOICES[L.id]){
       t+=len}
     S.items.forEach(it=>{if(!named.has(it))it.on.push([-1,Infinity])});
     S.t1=t;const pip=S.items.find(i=>i.d.type==="pip");if(pip)C.pip=Math.max(S.t0,pip.on[0][0])+.6;C.scenes.push(S);if(s.title)C.chapters.push({t:S.t0,title:s.title})}
+  /* what users can answer (guesses.js): the pick of each call beat, and when the lesson gives it away */
+  (GUESS[L.id]||[]).forEach((row,k)=>{const b=C.beats.filter(b=>b.b.call)[k];if(!b)return;row=[...row];const x=row[row.length-1]&&typeof row[row.length-1]==="object"?row.pop():{},tell=typeof row[row.length-1]==="string"?row.pop():null,right=row.pop();
+    let q=x.ask;for(let j=b.i-1;!q&&j>=b.i-3&&j>=0;j--)q=(C.beats[j].say.match(/[^.!?]+[.!?]+/g)||[]).map(s=>s.trim()).filter(s=>s.endsWith("?")).pop();q=(q||"What do you think?").replace(/^(So|But|And),? (\w)/,(_,a,c)=>c.toUpperCase());
+    b.pick={k,q,o:row,right,boss:tell==null,tell:null};
+    if(tell!=null){const h=C.beats.slice(b.i+1).find(h=>h.say.toLowerCase().includes(tell.toLowerCase()));if(!h)throw Error(`${L.id}: "${tell}" is never said after the question`);b.pick.tell=Math.min(h.t1-.1,h.at(tell)+.5)}});
   C.dur=t;return C}
 /* where an item is at time T: null when it is not on stage */
 function stateOf(it,T){let v=null;
@@ -121,8 +127,8 @@ const TYPES={
    return t=>R.forEach(([r,v,k],i)=>{const q=ease(clamp((t-.3-i*.25)/.8)),y=k*q;r.setAttribute("height",Math.max(y,.01));r.setAttribute("y",h/2-y);v.setAttribute("y",h/2-y-14);v.setAttribute("opacity",q)})},
  pip(g){g.innerHTML=PIP},
  cast(g,d){g.innerHTML=`<g class="who" transform="translate(-60 -140)">${CAST[d.who].svg()}</g>`},
- count(g){g.innerHTML=`<circle r="86" fill="#ffc93c" stroke="${INK}" stroke-width="7"/><circle class="ring" r="86" fill="none" stroke="#ff6b6b" stroke-width="15" pathLength="1" transform="rotate(-90)"/><circle r="70" fill="#fff" stroke="${INK}" stroke-width="5"/><text class="n" y="34" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="100" fill="${INK}"></text><g transform="translate(0 128)"><rect x="-118" y="-32" width="236" height="64" rx="20" fill="${INK}"/><text y="16" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="46" fill="#ffc93c">Your call!</text></g>`;
-   const n=g.querySelector(".n"),r=g.querySelector(".ring");return t=>{const k=Math.min(3,Math.floor(t));n.textContent=k<3?3-k:"!";r.setAttribute("stroke-dasharray",`${clamp(1-t/3)} 2`)}},
+ count(g,d){g.innerHTML=`<circle r="86" fill="#ffc93c" stroke="${INK}" stroke-width="7"/><circle class="ring" r="86" fill="none" stroke="#ff6b6b" stroke-width="15" pathLength="1" transform="rotate(-90)"/><circle r="70" fill="#fff" stroke="${INK}" stroke-width="5"/><text class="n" y="34" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="100" fill="${INK}"></text><g transform="translate(0 128)"><rect x="-118" y="-32" width="236" height="64" rx="20" fill="${INK}"/><text y="16" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="46" fill="#ffc93c">Your call!</text></g>`;
+   const n=g.querySelector(".n"),r=g.querySelector(".ring");return t=>{const k=Math.min(3,Math.floor(t));n.textContent=d.ask?"?":k<3?3-k:"!";r.setAttribute("stroke-dasharray",`${clamp(1-t/(d.ask?3.6:3))} 2`)}},
  /* demo: your own drawing. make(g,kit) builds it once and returns fn(seconds since it appeared, lesson time, m).
     m("name") is the seconds since the beat with mark:["name"]; negative before it. */
  demo(g,d){return d.make(g,{el,INK,ease,clamp,lerp,CAST,PIP,tx:(x,y,t,size=46,fill=INK,anchor="middle",cls="")=>`<text class="${cls}" x="${x}" y="${y}" text-anchor="${anchor}" font-family="Fredoka, Nunito, sans-serif" font-weight="600" font-size="${size}" fill="${fill}">${esc(t)}</text>`})}};
@@ -161,15 +167,16 @@ class Stage{
       p.g.setAttribute("opacity",op.toFixed(3));p.g.style.filter=v.hi>.05?`drop-shadow(0 0 ${(14*v.hi).toFixed(1)}px #ffc93c)`:"";
       if(p.fn)p.fn(v.since,T,m)}
     const h=this.host;let pt=null;for(const[a,b,it]of S.points)if(T>=a&&T<b)pt=[Math.min(clamp((T-a)/.35),clamp((b-T)/.25)),it];
-    if(h){const bob=Math.sin(T*2.2)*4,a=actOf(S,h.who,T);
-      h.g.setAttribute("transform",`translate(${(this.hx-60*this.hk+a.x).toFixed(2)} ${(this.hy+bob+a.y).toFixed(2)}) rotate(${a.r.toFixed(1)} ${60*this.hk} ${75*this.hk}) scale(${this.hk})`);face(h,T,by===h.who?lv:0)}
+    if(h){const bob=Math.sin(T*2.2)*4,a=actOf(S,h.who,T),R=this.react,hp=R&&R.hop!=null?(performance.now()/1000-R.hop)/.8:1;if(hp<1)a.y-=Math.abs(Math.sin(hp*Math.PI*2))*46*(1-hp*.5);
+      h.g.setAttribute("transform",`translate(${(this.hx-60*this.hk+a.x).toFixed(2)} ${(this.hy+bob+a.y).toFixed(2)}) rotate(${a.r.toFixed(1)} ${60*this.hk} ${75*this.hk}) scale(${this.hk})`);face(h,T,R&&R.lv?R.lv:by===h.who?lv:0)}
     const st=pt&&h&&stateOf(pt[1],T);
     if(st){const d=pt[1].d,e=ease(pt[0]),x0=this.hx+(h.right?-1:1)*48*this.hk,y0=this.hy+92*this.hk,tx=st.s.x+(d.px||0),ty=st.s.y+(d.py??40),x=lerp(x0,tx,e),y=lerp(y0,ty,e);
       this.ptr.style.display="";this.pl.setAttribute("d",`M${x0} ${y0}L${x} ${y}`);this.pe.setAttribute("cx",x);this.pe.setAttribute("cy",y)}else this.ptr.style.display="none"}}
 
 /* ---------- playing ---------- */
+const HOLD=9;/* seconds to answer */
 class Player{
-  constructor({svg,video,on}){this.stage=new Stage(svg);this.v=video;this.on=on||(()=>{});this.T=0;this.playing=false;this.rate=1;this.voice=true;this.C=null;this.tok=0;this.busy=false;this.dead=false;this.audio=null;
+  constructor({svg,video,on}){this.stage=new Stage(svg);this.v=video;this.on=on||(()=>{});this.T=0;this.playing=false;this.rate=1;this.voice=true;this.C=null;this.tok=0;this.busy=false;this.dead=false;this.audio=null;this.picks=false;this.held=null;this.got={};this.re=null;
     const up=()=>{if(this.C&&this.C.video)this.on("time")};
     video.addEventListener("timeupdate",()=>{if(this.C&&this.C.video){this.T=video.currentTime;up()}});
     video.addEventListener("ended",()=>{if(this.C&&this.C.video){this.T=this.C.dur;this.playing=false;this.on("time");this.on("state");this.on("end")}});
@@ -180,7 +187,7 @@ class Player{
   /* some web hosts only send a video from the start, so it cannot be moved through: fetch it whole instead */
   whole(go=this.playing,force){const v=this.v,C=this.C,s=v.seekable;if(v.src.startsWith("blob:")||!force&&s.length&&s.end(s.length-1)>v.duration*.9)return;
     fetch(C.video.src).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{if(this.C!==C)return;go=go||this.playing;this.playing=false;const t=this.T;v.src=this.blob=URL.createObjectURL(b);v.addEventListener("loadedmetadata",()=>{if(this.C===C){this.T=t;if(go)this.play()}},{once:true})}).catch(()=>{if(force&&this.C===C)this.on("error")})}
-  load(L,t=0){this.drop();if(this.blob){URL.revokeObjectURL(this.blob);this.blob=null}this.stop();this.C=compile(L);this.T=t<this.C.dur-3?t:0;const v=this.C.video;
+  load(L,t=0){this.drop();if(this.blob){URL.revokeObjectURL(this.blob);this.blob=null}this.stop();this.C=compile(L);this.got={};this.ready();this.T=t<this.C.dur-3?t:0;const v=this.C.video;
     this.v.hidden=!v;this.stage.svg.style.display=v?"none":"";
     if(v){this.v.src=v.src;if(v.poster)this.v.poster=v.poster;else this.v.removeAttribute("poster");this.v.muted=!this.voice}
     else{this.v.removeAttribute("src");this.v.load();this.stage.load(this.C);this.stage.frame(this.T,false);if(this.C.V)this.track(this.C)}
@@ -191,21 +198,34 @@ class Player{
     a.onerror=()=>{if(!mine())return;if(tr.url&&!tr.plain){tr.plain=true;tr.ok=false;a.src=src}else this.lost()};
     /* fetched whole, so that jumping about works on any web host */
     fetch(src).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{if(mine())a.src=tr.url=URL.createObjectURL(b)}).catch(()=>{if(mine()){tr.plain=true;tr.url="-";a.src=src}})}
-  roll(){const tr=this.tr;if(!tr||!tr.ok)return;tr.at=performance.now();tr.ct=-1;const a=tr.a;if(Math.abs(a.currentTime-this.T)>.06)a.currentTime=this.T;const p=a.play();if(p)p.catch(e=>{if(this.tr===tr&&this.playing&&e.name==="NotAllowedError")this.pause()})}
+  /* ----- "Your call!": the lesson waits up to HOLD seconds for an answer, the teacher says a few words about it, and on it goes ----- */
+  ready(){if(this.re||!this.picks||!School.REACT)return;const re=this.re={a:new Audio,end:0,ok:false};fetch("voice/react.mp3").then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{re.a.src=URL.createObjectURL(b);re.ok=true}).catch(()=>{this.re=null})}
+  hold(b,now,dt){const h=this.held&&this.held.b===b?this.held:null,tr=this.tr;
+    if(!h){this.held={b,i:null};delete this.got[b.i];if(tr)tr.a.pause();this.on("ask")}
+    const H=this.held,t0=this.T;
+    if(H.i==null){this.T=Math.min(b.t1,t0+dt/this.rate*(b.t1-b.t0)/HOLD);if(this.voice)for(const[at,n]of b.sfx)if(at>=t0&&at<this.T)sound(n);if(this.T>=b.t1-.01)return this.release(b)}
+    else{const s=(now-H.at)/1000,c=H.c;if(this.re&&s>c.d)this.re.a.pause();this.T=Math.min(b.t1-.3,t0+dt*.2);
+      this.stage.react={hop:H.at/1000,lv:this.voice&&this.re&&!this.re.a.paused?+c.env[Math.floor(this.re.a.currentTime*FPS-c.t*FPS)]||0:0};if(s>Math.max(1.3,c.d)+.55)return this.release(b)}
+    this.stage.frame(this.T,0);this.on("time");return true}
+  release(b){this.held=null;this.T=b.t1;this.stage.react=null;this.on("asked");if(b.t1>=this.C.dur)return false;this.roll();return false}
+  choose(i){const H=this.held;if(!H||H.i!=null)return;const by=H.b.S.def.host||H.b.by,A=((School.REACT||{})[by]||{})[H.b.pick.boss?"boss":"go"]||[{t:0,d:1,say:"Let's find out!",env:""}],n=this.turn=(this.turn??(Math.random()*9|0))+1;
+    H.i=i;H.c=A[n%A.length];this.got[H.b.i]=i;if(!this.playing)this.play();H.at=performance.now();
+    if(this.voice){sound("pop");if(this.re&&this.re.ok){const a=this.re.a;a.currentTime=H.c.t;const p=a.play();if(p)p.catch(()=>{})}}this.on("picked")}
+  roll(){const tr=this.tr;if(!tr||!tr.ok||this.held)return;tr.at=performance.now();tr.ct=-1;const a=tr.a;if(Math.abs(a.currentTime-this.T)>.06)a.currentTime=this.T;const p=a.play();if(p)p.catch(e=>{if(this.tr===tr&&this.playing&&e.name==="NotAllowedError")this.pause()})}
   drop(){const tr=this.tr;this.tr=null;if(!tr)return;tr.a.pause();tr.a.onerror=tr.a.oncanplay=null;tr.a.removeAttribute("src");if(tr.url&&tr.url!=="-")URL.revokeObjectURL(tr.url)}
   /* no recording after all: carry on with the browser's own voice */
   lost(){this.drop();if(this.playing){this.said=null;this.enter()}}
-  stop(){this.playing=false;this.hush();try{this.v.pause()}catch(e){}}
+  stop(){this.playing=false;this.hush();if(this.held){this.held=null;this.on("asked")}this.stage.react=null;if(this.tr)this.tr.a.pause();try{this.v.pause()}catch(e){}}
   beat(){const B=this.C.beats;return B.find(b=>this.T<b.t1)||B[B.length-1]}
   play(){const C=this.C;if(!C||this.playing)return;if(this.T>=C.dur-.05)this.T=0;this.playing=true;
     if(C.video){this.v.currentTime=this.T;this.v.playbackRate=this.rate;this.v.muted=!this.voice;const p=this.v.play();if(p)p.catch(e=>{if(e.name!=="AbortError"){this.playing=false;this.on("state")}});this.on("state");this.loop();return}
     this.said=null;this.enter();this.last=performance.now();if(this.tr){this.tr.since=this.last;this.roll()}if(this.voice)sound();this.on("state");this.loop()}
-  pause(){if(!this.playing)return;this.playing=false;if(this.C.video)this.v.pause();else{this.hush();if(this.tr)this.tr.a.pause();this.stage.frame(this.T,false)}this.on("state")}
+  pause(){if(!this.playing)return;this.playing=false;if(this.C.video)this.v.pause();else{this.hush();if(this.tr)this.tr.a.pause();this.stage.react=null;this.stage.frame(this.T,false)}this.on("state")}
   toggle(){this.playing?this.pause():this.play()}
-  seek(t){const C=this.C;this.T=clamp(t,0,C.dur);if(C.video){try{this.v.currentTime=this.T}catch(e){}}else{this.hush();this.said=null;if(this.tr&&this.tr.ok){this.tr.a.currentTime=this.T;if(this.playing)this.roll()}if(this.playing)this.enter();this.stage.frame(this.T,this.mouth())}this.on("time")}
+  seek(t){const C=this.C;if(this.held){this.held=null;this.on("asked")}this.stage.react=null;this.on("seek");this.T=clamp(t,0,C.dur);if(C.video){try{this.v.currentTime=this.T}catch(e){}}else{this.hush();this.said=null;if(this.tr&&this.tr.ok){this.tr.a.currentTime=this.T;if(this.playing)this.roll()}if(this.playing)this.enter();this.stage.frame(this.T,this.mouth())}this.on("time")}
   setRate(r){this.rate=r;this.v.playbackRate=r;if(this.tr){this.tr.a.playbackRate=r;return}if(this.playing&&!this.C.video){this.hush();this.said=null;this.enter()}}
-  setVoice(on){this.voice=on;this.v.muted=!on;if(this.tr){this.tr.a.muted=!on;return}if(this.C&&!this.C.video){this.hush();if(on&&this.playing){this.said=null;this.enter()}}}
-  hush(){this.tok++;this.busy=false;try{globalThis.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(this.audio){this.audio.pause();this.audio=null}}
+  setVoice(on){this.voice=on;this.v.muted=!on;if(this.re)this.re.a.muted=!on;if(this.tr){this.tr.a.muted=!on;return}if(this.C&&!this.C.video){this.hush();if(on&&this.playing){this.said=null;this.enter()}}}
+  hush(){this.tok++;this.busy=false;try{globalThis.speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(this.re)this.re.a.pause();if(this.audio){this.audio.pause();this.audio=null}}
   /* mouths move only while a voice can be heard */
   mouth(){return!this.playing||!this.voice?0:this.tr?(this.tr.ok?true:0):this.busy&&this.heard?flap(this.T):0}
   /* speak the line for the beat we are in (or the rest of it, after a jump) */
@@ -220,14 +240,16 @@ class Player{
   loop(){cancelAnimationFrame(this.raf);if(!this.playing)return;this.raf=requestAnimationFrame(this.loop);
     if(this.C.video){this.T=this.v.currentTime;this.on("time");return}
     this.step(performance.now())}
-  step(now){const dt=clamp((now-this.last)/1000,0,.25)*this.rate;this.last=now;const b=this.beat(),tr=this.tr;let t=this.T+dt;
+  step(now){const C=this.C,dt=clamp((now-this.last)/1000,0,.25)*this.rate;this.last=now;const b=this.beat(),tr=this.tr;let t=this.T+dt;
     if(tr){if(!tr.ok){if(now-tr.since>9000)this.lost();return}
       const ct=tr.a.currentTime;if(ct!==tr.ct){tr.ct=ct;tr.at=now}
       if(tr.a.ended||ct>=tr.a.duration-.05);else if(now-tr.at>9000){this.lost();return}
       else if(Math.abs(ct-t)>.3)t=ct;else t=Math.max(this.T,Math.min(t+(ct-t)*.12,ct+.15))}
+    if(b.pick&&this.picks){if(this.hold(b,now,dt))return;t=this.T}
     /* the voice leads: wait at the end of a line until it has been said, but never for ever */
     if(this.busy){const w=(now-this.since)/1000,lim=(b.t1-b.t0)/this.rate*2+6;if(!this.heard&&w>3){this.busy=false;this.dead=true;this.hush();this.on("novoice")}else if(w>lim){this.hush()}else t=Math.min(t,b.t1-.02)}
     if(this.voice)for(const[at,n]of b.sfx)if(at>=this.T&&at<t)sound(n);
+    for(const k in this.got){const q=C.beats[k].pick;if(q.tell!=null&&q.tell>=this.T&&q.tell<t){const won=this.got[k]===q.right;if(this.voice)sound(won?"ding":"pop");this.stage.react={hop:won?now/1000:null,lv:0};this.told={q,i:this.got[k],won};this.on("told")}}
     this.T=t;
     if(t>=this.C.dur){this.T=this.C.dur;this.playing=false;this.hush();this.stage.frame(this.T,false);this.on("time");this.on("state");this.on("end");return}
     this.enter();this.stage.frame(this.T,this.mouth());this.on("time")}}
@@ -238,5 +260,5 @@ let AC;function sound(n){try{const X=globalThis.AudioContext||globalThis.webkitA
 let VO;function pickVoice(){try{const a=speechSynthesis.getVoices();if(!a.length)return null;if(VO&&a.includes(VO))return VO;
   const en=a.filter(v=>/^en([-_]|$)/i.test(v.lang)),r=[/natural|neural|premium|enhanced/i,/google us english|samantha|ava|allison|jenny|aria/i];
   for(const x of r){const v=en.find(v=>x.test(v.name));if(v)return VO=v}return VO=en.find(v=>v.default)||en[0]||null}catch(e){return null}}
-globalThis.School={SFX:["tick","go","thud","pop","whoosh","ding","wrong"],compile,stateOf,beatLen,captionParts,CAST,BG,TYPES,Stage,Player,W,H,FPS,shown,spoken,SPELL,voiceSig,LESSONS:{},VOICES,lesson(L){School.LESSONS[L.id]=L},voice(id,V){VOICES[id]=V}};
+globalThis.School={SFX:["tick","go","thud","pop","whoosh","ding","wrong"],compile,stateOf,beatLen,captionParts,CAST,BG,TYPES,Stage,Player,W,H,FPS,shown,spoken,SPELL,voiceSig,LESSONS:{},VOICES,GUESS,guesses(g){Object.assign(GUESS,g)},lesson(L){School.LESSONS[L.id]=L},voice(id,V){VOICES[id]=V}};
 })();

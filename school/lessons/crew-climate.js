@@ -42,11 +42,11 @@ School.lesson({id:"crew-climate",who:"fizz",pip:"Pip was riding on the robot flo
   {by:"bolt",say:"The air is only a small part of the story. Most of the extra heat goes somewhere else. So we sent robots to look for it.",show:["ar@0.02"]},
   {say:"There are about four thousand of them, drifting around the oceans. Every ten days, each one dives two kilometres down, measures all the way up, and phones home.",mark:["go@=dives"],dur:13,sfx:["whoosh@=dives"]},
   {say:"They found the missing heat. More than nine tenths of it has gone into the sea. The ocean is warming up, just like the air.",sfx:["ding@=nine"],act:["hop@=nine"]}]},
- {title:"What's trapping the heat?",bg:"space",host:"fizz",items:[green],beats:[
-  {by:"fizz",say:"So it's real. But what's causing it? Sunlight comes in, and it warms the ground. A warm ground gives off heat. You can't see it, but you can feel it.",show:["gr@0.02"],mark:["ht@=gives"]},
+ {title:"What's trapping the heat?",bg:"space",host:"fizz",items:[green,cast("qu","quill",1170,650,1.1)],beats:[
+  {by:"fizz",say:"So it's real. But what's causing it? Sunlight comes in, and it warms the ground. A warm ground gives off heat. You can't see it, but you can feel it.",show:["gr@0.02"],hide:["qu@0"],mark:["ht@=gives"]},
   {say:"Now add some carbon dioxide. It lets the sunlight through. But it soaks up some of the heat, and sends it off in all directions, including back down.",mark:["co@=add"],sfx:["pop@=add"],dur:11},
-  {say:"This isn't a new idea. Eunice Foote and John Tyndall tested it with jars and tubes of gas in the {1850s|eighteen fifties}. And we need some of it."},
-  {say:"Without any of these gases, the Earth would be frozen, at about eighteen degrees below zero. The question is how much we've added."}]},
+  {by:"quill",show:["qu@0.02"],act:["hop:quill@0.15"],say:"This isn't a new idea. Eunice Foote and John Tyndall tested it with jars and tubes of gas in the {1850s|eighteen fifties}. I've read their papers!"},
+  {hide:["qu@0"],say:"And we need some of it. Without any of these gases, the Earth would be frozen, at about eighteen degrees below zero. The question is how much we've added."}]},
  {title:"Bubbles in the ice",bg:"paper",host:"fizz",items:[co2],beats:[
   {by:"fizz",say:"Old ice is full of tiny bubbles of old air. So we can measure what the air was like hundreds of thousands of years ago!",show:["cc@0.05"]},
   {say:"In an ice age, about a hundred and eighty-five molecules in every million were carbon dioxide. Before there were factories, it was two hundred and eighty.",mark:["k0@=ice age","k1@=Before"],sfx:["pop@=ice age","pop@=Before"]},
@@ -61,8 +61,8 @@ School.lesson({id:"crew-climate",who:"fizz",pip:"Pip was riding on the robot flo
   {say:"That's a climate model. We can't trust it with the future until it gets the past right. So we start it a long time ago, and compare.",act:["hop@=past"]},
   {say:"With only the Sun and volcanoes, it doesn't match what was measured. Add the gases that people have put in the air, and it does.",mark:["cu@=doesn't"],sfx:["ding@0.95"]},
   {say:"Models aren't perfect. Clouds are really hard! So scientists give a range, not one number."}]},
- {title:"Many ways to check",bg:"space",host:"fizz",items:[cast("c1","gizmo",460,600,1.5),cast("c2","numi",660,600,1.5),cast("c3","bolt",860,600,1.5),cast("c4","pixel",1060,600,1.5),T("a",760,170,"Air, sea, ice and physics:",66,"#fff"),T("b",760,260,"they all agree",72,C.yellow)],beats:[
-  {by:"fizz",say:"So we've got thermometers, robots in the sea, bubbles in the ice, and the laws of physics. They were checked by different people, in different ways. And they all agree.",show:["c1@=thermometers","c3@=robots","c2@=bubbles","c4@=laws","a@=checked","b@=agree"],sfx:["pop@=thermometers","pop@=robots","pop@=bubbles","pop@=laws","ding@=agree"]},
+ {title:"Many ways to check",bg:"space",host:"fizz",items:[cast("c1","gizmo",420,600,1.3),cast("c3","bolt",590,600,1.3),cast("c2","numi",760,600,1.3),cast("c5","quill",930,600,1.3),cast("c4","pixel",1100,600,1.3),T("a",760,170,"Air, sea, ice and physics:",66,"#fff"),T("b",760,260,"they all agree",72,C.yellow)],beats:[
+  {by:"fizz",say:"So we've got thermometers, robots in the sea, bubbles in the ice, old experiments, and the laws of physics. They were checked by different people, in different ways. And they all agree.",show:["c1@=thermometers","c3@=robots","c2@=bubbles","c5@=old","c4@=laws","a@=checked","b@=agree"],sfx:["pop@=thermometers","pop@=robots","pop@=bubbles","pop@=old","pop@=laws","ding@=agree"]},
   {say:"That's how you know something in science. You don't trust one clever person, or one clever machine. You look for lots of clues that point the same way."},
   {say:"There's good news in the physics, too. Stop adding the gas, and the warming should more or less stop. So what happens next isn't fixed. People are choosing it.",act:["hop@=choosing"]}]},
  {title:"The boss question",bg:"boss",host:"fizz",items:[School.K.boss(),A("sn",760,560,`<circle cy="-60" r="100" fill="#fff" ${S(8)}/><circle cy="-206" r="66" fill="#fff" ${S(8)}/>${dot(-22,-218,8,ink,0)}${dot(22,-218,8,ink,0)}<path d="M0-204l54 12-54 8z" fill="${C.orange}" ${S(5)}/><path d="M-96-90l-80-50M96-90l80-50" ${S(9,"#8a5a2b")}/>`,{in:"up",scale:1.15})],beats:[

@@ -17,7 +17,7 @@ const train=D("tr",g=>{const u=5,x=470,y=330,G2=[[10,C.red],[50,C.blue],[10,C.ye
 const clock=(id,s)=>B(id,1130,58,s,230,C.red);
 const crew=(who)=>[["pixel",330],["numi",455],["bolt",580],["gizmo",705]].map(([w,x])=>cast("c_"+w,w,x+40,690,1));
 School.lesson({id:"crew-lighthouse",who:"fizz",pip:"Pip was on the rocks, waving at the ship.",
- goals:["How a lens turns a small lamp into a beam","How gears, angles and timing make a lighthouse flash","How one problem can need five kinds of thinking"],
+ goals:["How a lens turns a small lamp into a beam","How gears, angles and timing make a lighthouse flash","How one problem can need six kinds of thinking"],
  words:[["Lens","A shaped piece of glass that bends light."],["Focus","The spot where a lens gathers light, or where a lamp must sit to make a straight beam."],["Fresnel lens","A lens cut into rings, so it's thin and light but bends light like a thick one. The s is silent: say fruh-NEL."],["Characteristic","The pattern of flashes that tells sailors which lighthouse they're looking at."]],
  boss:["A sailor can see two lighthouses and has a compass and a chart. How can they work out exactly where the ship is?","Point the compass at the first lighthouse and read its direction, then draw a line on the chart through that lighthouse at that angle. The ship is somewhere on that line. Do the same with the second lighthouse. The ship is where the two lines cross. Sailors call it taking a fix."],
  next:{place:"engineering",text:"Then try turning gears of your own in the Build Yard."},
@@ -35,10 +35,11 @@ School.lesson({id:"crew-lighthouse",who:"fizz",pip:"Pip was on the rocks, waving
   {say:"The big lamp's broken. I've got a spare, but it's tiny. It shines in every direction, so hardly any of the light goes out to sea.",show:["ls@0.05","ck2@0.1"]},
   {say:"But I've also got glass! Light travels slower in glass than in air. So when it goes in or out at a slant, it changes direction. It bends.",mark:["lens@=changes"],sfx:["pop@=changes"]},
   {say:"If I curve the glass just right, and put the lamp in just the right spot, every one of those rays comes out going the same way. That's a beam!",sfx:["ding@=beam"],act:["hop@=beam"]}]},
- {title:"Too heavy to lift",bg:"paper",host:"fizz",items:[fres,T("y",930,130,"Augustin Fresnel, 1823",50),clock("ck2","6:10 left"),cast("gi","gizmo",1130,640,1.3)],beats:[
+ {title:"Too heavy to lift",bg:"paper",host:"fizz",items:[fres,T("y",930,130,"Augustin Fresnel, 1823",50),clock("ck2","6:10 left"),cast("gi","gizmo",1130,640,1.3),cast("qu","quill",930,640,1.15)],beats:[
   {by:"gizmo",say:"Fizz, that lens is as thick as a mattress. I can't get it up two hundred stairs!",show:["fs@0","ck2@0","gi@0"],act:["shake@=can't"]},
-  {say:"You don't have to. A French engineer called {Fresnel|/fɹeɪnˈɛl/} solved this about two hundred years ago. Only the curved surface bends the light. The middle of the glass is just weight.",show:["y@=French"],hide:["ck2@=French"]},
-  {say:"So you slice the lens into rings, throw away the dead weight, and push the slices flat.",mark:["cut@=slice"],sfx:["whoosh@=push"],dur:6.5},
+  {by:"quill",say:"You don't have to! I've been reading. A French engineer called {Fresnel|/fɹeɪnˈɛl/} solved this about two hundred years ago.",show:["y@=French"],hide:["ck2@=French"],act:["hop:quill@=reading"]},
+  {by:"quill",say:"Only the curved surface bends the light. The middle of the glass is just weight."},
+  {say:"Of course! So you slice the lens into rings, throw away the dead weight, and push the slices flat.",mark:["cut@=slice"],sfx:["whoosh@=push"],dur:6.5},
   {by:"gizmo",say:"That I can carry. Give me two minutes!",act:["hop@0.1"]}]},
  {title:"Say who you are",bg:"paper",host:"pixel",items:[chart,clock("ck3","4:30 left")],beats:[
   {say:"Wait! It can't just shine. How would the captain know which lighthouse it is? A light in the wrong place is worse than no light at all.",show:["ch@0.1","ck3@0.1"],act:["shake@=wrong"]},
@@ -57,15 +58,17 @@ School.lesson({id:"crew-lighthouse",who:"fizz",pip:"Pip was on the rocks, waving
   {by:"fizz",say:"Come on. Come on.",show:["nt@0","ck6@0"],mark:["off@0","in@0"],dur:3.4},
   {by:"fizz",say:"Yes! Look at it go! One flash, every ten seconds. The captain knows that pattern. The captain knows exactly where they are.",mark:["on@0.02"],sfx:["ding@0.02"],act:["hop@0.05","hop@0.12"],dur:9},
   {by:"fizz",say:"They're turning. They're turning away from the rocks!",mark:["away@0.02"],hide:["ck6@0"],sfx:["whoosh@0.05"],dur:6},
-  {by:"fizz",say:"The ship is safe.",show:["sf@0.2"],sfx:["ding@0.2"],gap:1.6}]},
- {title:"The boss question",bg:"boss",host:"fizz",items:[School.K.boss(760,90),cast("pi","pixel",450,600,1.5),cast("nu","numi",650,600,1.5),cast("bo","bolt",850,600,1.5),cast("gi","gizmo",1050,600,1.5),D("mp",g=>{g.innerHTML=G("a",at(520,620,tower(.62))+t(520,680,"North Rock",42,"#fff"))+G("b",at(1080,620,tower(.62))+t(1080,680,"Gull Point",42,"#fff"))+G("s",at(800,250,boat,.8)+t(800,340,"Where am I?",50,C.yellow));return()=>{}})],beats:[
-  {say:"Nobody could have done that alone.",show:["pi@0.1","nu@0.2","bo@0.3","gi@0.4"]},
+  {by:"fizz",say:"The ship is safe.",show:["sf@0.2"],sfx:["ding@0.2"],gap:1.2},
+  {by:"fizz",say:"But that's only my little spare lamp, and it won't last for ever. One day, this lighthouse is going to need a whole new light.",gap:1.2}]},
+ {title:"The boss question",bg:"boss",host:"fizz",items:[School.K.boss(760,90),cast("pi","pixel",420,600,1.3),cast("nu","numi",590,600,1.3),cast("bo","bolt",760,600,1.3),cast("gi","gizmo",930,600,1.3),cast("qu","quill",1100,600,1.3),D("mp",g=>{g.innerHTML=G("a",at(520,620,tower(.62))+t(520,680,"North Rock",42,"#fff"))+G("b",at(1080,620,tower(.62))+t(1080,680,"Gull Point",42,"#fff"))+G("s",at(800,250,boat,.8)+t(800,340,"Where am I?",50,C.yellow));return()=>{}})],beats:[
+  {say:"Nobody could have done that alone.",show:["pi@0.1","nu@0.2","bo@0.3","gi@0.4","qu@0.5"]},
   {by:"bolt",say:"I found the ship.",act:["hop@0.1"]},
   {by:"numi",say:"I found the time, and the angles.",act:["hop@0.1"]},
   {by:"pixel",say:"I found the code.",act:["hop@0.1"]},
+  {by:"quill",say:"I found the old idea that made it light enough to carry.",act:["hop:quill@0.1"]},
   {by:"gizmo",say:"And I made the whole thing turn.",act:["hop@0.1"]},
   {say:"And I bent the light. So here's a boss question for the whole crew, and that means you, too.",show:["boss@=boss"],sfx:["ding@=boss"],act:["hop@0.05"]},
-  {say:"A sailor can see two lighthouses, and knows which one is which. They've got a compass and a chart. How can they work out exactly where the ship is?",hide:["pi","nu","bo","gi"],show:["mp@=two"]},
+  {say:"A sailor can see two lighthouses, and knows which one is which. They've got a compass and a chart. How can they work out exactly where the ship is?",hide:["pi","nu","bo","gi","qu"],show:["mp@=two"]},
   {call:true,x:1160,y:180},
   {say:"You'll need a pencil and a ruler. Goodnight, crew. And well done."}]}]});
 }

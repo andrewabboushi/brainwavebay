@@ -4,11 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Brainwave Bay</title>
-<meta name="claude:search" content="A bright, game-like learning site for users of all ages, set on a moving 3D-style map of a seaside bay. The lighthouse has gone dark and fog hides the Bay. Users follow one road through five buildings, the Science Dome, Build Yard, Number Peaks, Tech Tower and Robot Lab, finishing twelve stages in each to clear the fog and build a new light. A graduation ceremony then opens the Launch Pad and The Garage. Maker's Place and the Schoolhouse are open from the start. Like a story-led science, technology, engineering and maths adventure map.">
+<meta name="claude:search" content="A bright, game-like learning site for users of all ages, set on a moving 3D-style map of a seaside bay. A filmed flight over the Bay welcomes users and shows what is here. One road leads through five buildings of hands-on puzzles, the Science Dome, Build Yard, Number Peaks, Tech Tower and Robot Lab, to relight a dark lighthouse and open the Launch Pad and The Garage. The Schoolhouse, with short lessons, and Maker's Place, with marble runs, model railways and rockets, are always open. Like a science, technology, engineering and maths adventure map.">
 <link href="fonts/fonts.css" rel="stylesheet">
-<link href="path/bay.css" rel="stylesheet">
 <link href="path/home.css" rel="stylesheet">
-<link href="path/scenes.css" rel="stylesheet">
 </head>
 <body>
 <header class="bar"><h1 class="logo">Brainwave<br> Bay</h1><div class="todo" id="next"></div><button class="ring" id="ring" type="button"></button></header>
@@ -17,7 +15,7 @@
 <p class="tip" id="tip" role="status" hidden></p>
 
 <dialog id="pack" aria-labelledby="packT"><h2 id="packT">Your backpack</h2><div id="rows"></div>
-  <div class="foot"><label>Explorer name <input id="nm" maxlength="20" autocomplete="off"></label><button class="link" id="rstOpen" type="button">Clear progress</button><button class="go" id="shut" type="button">Done</button></div></dialog>
+  <div class="foot"><label>Explorer name <input id="nm" maxlength="20" autocomplete="off"></label><button class="link" id="tour" type="button">Watch the opening</button><button class="link" id="rstOpen" type="button">Clear progress</button><button class="go" id="shut" type="button">Done</button></div></dialog>
 
 <dialog id="rst" aria-labelledby="rstT"><h2 id="rstT">Clear all progress?</h2>
   <p>This starts the story again from the beginning. The fog comes back and the lighthouse goes dark. It erases every star, badge, mission patch and garage job, every build saved in Maker's Place and every lesson you have watched, on this device. It can't be undone.</p>
@@ -31,7 +29,6 @@
 <script src="path/ring.js"></script>
 <script src="path/pics.js"></script>
 <script src="path/bay.js"></script>
-<script src="path/fog.js"></script>
 <script src="path/scenes.js"></script>
 <script src="path/home.js"></script>
 </body>

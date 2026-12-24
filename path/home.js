@@ -50,8 +50,8 @@ function route() {
   if (p && !busy) {
     L = Path.look();
     if (!Path.open(p.id, L)) { history.replaceState(null, "", location.pathname + location.search); close(); shutTip(p.id); return; }
-    const src = p.src + (m[2] ? "#" + m[2] : ""), stop = STOP_IDS.includes(p.id), name = p.n || Path.STOPS.find(s => s.id === p.id).n;
-    /* the five stops have their own bar with a way back; the frame's bar only shows if theirs never arrives */
+    const src = p.src + (m[2] ? "#" + m[2] : ""), stop = STOP_IDS.includes(p.id) || p.id === "schoolhouse", name = p.n || Path.STOPS.find(s => s.id === p.id).n;
+    /* the five stops and the Schoolhouse have their own bar with a way back; the frame's bar only shows if theirs never arrives */
     clearTimeout(headT); $("modH").hidden = stop; if (stop) headT = setTimeout(() => $("modH").hidden = false, 6000);
     $("modT").textContent = name; $("frame").title = name; document.title = name + " · Brainwave Bay";
     if (!$("frame").src.endsWith(src)) { const f = $("frame").cloneNode(); f.src = src; $("frame").replaceWith(f); }
@@ -72,7 +72,7 @@ addEventListener("message", e => { const d = e.data; if (!d || typeof d !== "obj
 async function story(what) {
   if (busy) return;
   if (!what) { L = Path.look(); show(); if (bay) bay.setState(state(L)); return; }
-  busy = true; tip(""); if (bay) bay.pause(true); const again = what === "grad" && L.grad;
+  busy = true; tip(""); if (bay) bay.pause(true); const again = what === "grad" ? L.grad : what === "intro" && !!L.seen.intro;
   let next = null; try { next = await Scenes.play(what, { name: nameNow(), look: Path.look(), still: still.matches, again }); } catch (e) { console.error(e); }
   if (!again) Path.mark(what); if (bay) bay.pause(false); busy = false; L = Path.look(); show(); if (bay) bay.setState(state(L));
   const b = $("next").querySelector(".go"); if (b) b.focus({ preventScroll: true }); scrollTo({ top: 0 });
@@ -91,6 +91,7 @@ function row(p, name, line, z, col, open) {
 }
 $("rows").onclick = e => { const b = e.target.closest("[data-b]"); if (!b) return; const s = b.closest(".row").querySelector("small"), t = b.dataset.b + (b.classList.contains("on") ? ": you won this badge" : ": not won yet"); s.textContent = s.textContent === t ? s.dataset.t : t; };
 $("ring").onclick = () => { L = Path.look(); pack(); $("pack").showModal(); };
+$("tour").onclick = () => { $("pack").close(); story("intro"); };
 $("shut").onclick = () => $("pack").close();
 for (const d of ["pack", "rst"]) $(d).addEventListener("click", e => { if (e.target === $(d)) $(d).close(); });
 $("nm").oninput = () => { const o = Path.read("robotAcademy2") || {}; o.name = $("nm").value.trim().slice(0, 20); if (!o.stars) { const old = Path.read("robotAcademy"); if (old) { o.stars = {}; for (const k in old) if (+old[k] >= 1) o.stars[k] = Math.min(2, +old[k]); } } try { localStorage.setItem("robotAcademy2", JSON.stringify(o)); } catch (e) {} };
