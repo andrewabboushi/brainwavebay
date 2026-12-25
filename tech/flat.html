@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tech Tower</title>
+<meta name="claude:search" content="A bright, playful technology game for users of all ages guided by Pixel, a friendly computer screen. Eighteen stages in six worlds: programming a robot through a maze with arrow blocks and repeats, cracking secret letter-shift codes, switching binary light bulbs to make numbers and letters, and painting pixel art from pictures and number grids, then animating it. Stages have speech-bubble lessons, goals, hints, quiz questions, stars and badges. Like a coding game or computer science app.">
+<link href="../fonts/fonts.css" rel="stylesheet">
+<link href="../path/stop.css" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e9f7ff;--ink:#1f2a44;--grape:#7b5cff;--sun:#ffc93c;--coral:#ff6b6b;--sky:#4cc9f0;--mint:#22c3a6;--orange:#ff9f1c;--card:#fff;--soft:#d3eefa}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;margin:0}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:999px;padding:6px 16px;font:600 18px Fredoka,sans-serif;white-space:nowrap}
+.pill b{color:#e5a000;font-size:22px}
+.worlds{display:grid;gap:22px;padding-bottom:48px}
+.world{border-radius:28px;padding:20px;border:4px solid var(--ink);background:var(--card)}
+.world h2{font-size:28px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0}
+.tag{font:800 14px Nunito,sans-serif;color:#fff;border-radius:999px;padding:3px 12px}
+.world p{margin:6px 0 16px}
+.st{font-size:22px;letter-spacing:2px;color:#cfc6e6;white-space:nowrap}.st .on{color:#ffb400}
+.top{display:flex;align-items:center;gap:12px;padding-block:calc(env(safe-area-inset-top,0px) + 12px) 12px;border-bottom:5px solid rgba(31,42,68,.25);flex-wrap:wrap}
+.top h2{font-size:clamp(22px,4vw,30px);flex:1;color:#fff;text-shadow:0 2px 0 rgba(31,42,68,.35)}
+.btn{font:600 17px Fredoka,sans-serif;border:3px solid var(--ink);border-radius:16px;padding:10px 16px;background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink);min-height:48px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.go{background:var(--mint);color:#fff}.btn.on{background:var(--grape);color:#fff}.btn.red{background:var(--coral);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible{outline:4px solid var(--sky);outline-offset:2px}
+.play{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-template-areas:"bub bub" "stage side";gap:18px;padding-block:18px 40px}
+.bub{grid-area:bub;display:flex;gap:14px;align-items:flex-start}
+.bub svg{width:64px;flex:none}
+.say{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:12px 16px;position:relative;font-size:18px;font-weight:700}
+.say::before{content:"";position:absolute;left:-14px;top:22px;border:10px solid transparent;border-right-color:var(--ink)}
+.stage{grid-area:stage}
+.stage canvas{width:100%;height:auto;display:block;border:4px solid var(--ink);border-radius:24px;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-weight:800;font-size:15px;white-space:nowrap}
+.side{grid-area:side;display:grid;gap:14px;align-content:start}
+.box{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:14px 16px}
+.box h3{font-size:20px;margin-bottom:6px}
+.goal ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.goal li{display:flex;gap:10px;align-items:flex-start;font-weight:700}
+.tick{width:26px;height:26px;border-radius:50%;border:3px solid var(--ink);flex:none;display:grid;place-items:center;font-size:15px;color:#fff;background:#fff}
+li.ok .tick{background:var(--mint)}li.ok{color:#178f79}
+.sl{display:block;margin-bottom:12px;font-weight:800}
+.sl span{display:flex;justify-content:space-between}
+.sl small{font-weight:600;color:#5a6278;display:block;font-size:14px}
+.sl output{font:600 18px Fredoka,sans-serif}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:16px;border-radius:99px;background:var(--soft);border:2px solid var(--ink);margin-top:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;background:#1f7fc4;border:3px solid var(--ink);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#1f7fc4;border:3px solid var(--ink);cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.hint{margin-top:8px;font-weight:700;color:#7a4b00}
+.fact{background:#fff6dc;border-color:#a06d00}
+.fact b{color:#8a5a00}
+.win{position:fixed;inset:0;background:rgba(31,42,68,.55);display:grid;place-items:center;z-index:9;padding:16px}
+.win .box{max-width:460px;width:100%;text-align:center;padding:22px;box-shadow:0 8px 0 var(--ink);max-height:92vh;overflow:auto}
+.win h2{font-size:34px}.win .st{font-size:48px;margin:4px 0}
+.qa{display:grid;gap:8px;margin:10px 0}
+.qa button{font:700 17px Nunito,sans-serif;text-align:left;border:3px solid var(--ink);border-radius:16px;padding:10px 14px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:48px}
+.qa button.right{background:var(--mint);color:#fff}.qa button.wrong{background:var(--coral);color:#fff}
+.qa button:disabled{cursor:default}
+#qwhy{font-weight:700}
+.conf{position:fixed;top:-20px;width:12px;height:18px;border-radius:3px;z-index:10;pointer-events:none;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.conf{animation:none}.conf{display:none}}
+@media(max-width:760px){.play{grid-template-columns:minmax(0,1fr);grid-template-areas:"bub" "stage" "side"}.bub svg{width:48px}.say{font-size:16px}}
+.prog{display:flex;flex-wrap:wrap;gap:6px;min-height:52px;padding:6px;border:3px dashed #9ab;border-radius:14px;margin-bottom:10px}
+.blk{font:700 18px Fredoka,sans-serif;border:3px solid var(--ink);border-radius:12px;background:var(--sun);color:var(--ink);min-height:44px;min-width:56px;cursor:pointer;padding:4px 8px}
+.blk.now{background:var(--mint);color:#fff}
+.pal{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pal button{width:48px;height:48px;border-radius:12px;border:3px solid var(--ink);cursor:pointer}
+.pal button.on{outline:4px solid var(--grape);outline-offset:2px}
+.stage canvas{touch-action:none}
+body{background-image:radial-gradient(circle at 20px 20px,rgba(31,42,68,.07) 2px,transparent 2.6px),radial-gradient(circle at 60px 52px,rgba(123,92,255,.07) 1.6px,transparent 2.2px);background-size:80px 80px}
+.top{position:relative;border-bottom:0!important;padding-bottom:30px!important}
+.top::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(0,0,0,.14));pointer-events:none}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 22 Q150 4 300 18 T600 16 Q750 2 900 18 T1200 14 V40 H0Z' fill='%23e9f7ff'/%3E%3Cpath d='M0 22 Q150 4 300 18 T600 16 Q750 2 900 18 T1200 14' fill='none' stroke='%231f2a44' stroke-width='4'/%3E%3C/svg%3E") center bottom/100% 100% no-repeat;pointer-events:none}
+.top>*{position:relative;z-index:1}
+canvas{box-shadow:0 6px 0 var(--ink),0 16px 28px rgba(31,42,68,.14)}
+/* phone layout: controls right under the picture */
+@media(max-width:760px){
+.play{display:flex;flex-direction:column}
+.play>.stage,.play>.side{display:contents}
+.play>.bub{order:1}#cv{order:2}#chips{order:3;margin-top:-8px}#ctl{order:4}.side>.goal{order:5}#fact{order:6}
+}
+@media(max-width:760px) and (max-aspect-ratio:3/4){
+#cv{position:sticky;top:8px;z-index:5;box-shadow:0 6px 0 var(--ink),0 -8px 0 4px var(--bg),0 14px 22px rgba(31,42,68,.22)}
+}
+</style>
+</head>
+<body>
+<div id="home"></div>
+
+<div id="play" hidden>
+  <div class="top pad" id="topbar"><button class="btn" id="back">← All stages</button><h2 id="ttl"></h2><span class="pill">Stage <b id="lvn"></b></span></div>
+  <div class="pad"><div class="wrap play">
+    <div class="bub"><svg id="miniPix" viewBox="0 0 120 140" aria-hidden="true"></svg><div class="say" id="say"></div></div>
+    <div class="stage"><canvas id="cv" width="640" height="400"></canvas><div class="chips" id="chips"></div></div>
+    <div class="side">
+      <div class="box goal"><h3>Your mission</h3><ul id="goal"></ul><div class="hint" id="hintTxt"></div></div>
+      <div class="box" id="ctl"></div>
+      <div class="box fact" id="fact"></div>
+    </div>
+  </div></div>
+</div>
+
+<div class="win" id="win" hidden><div class="box">
+  <h2>Stage cleared!</h2><div class="st" id="winStars"></div>
+  <p id="winTxt"></p>
+  <div id="quiz"><h3 id="qq"></h3><div class="qa" id="qa"></div><p id="qwhy"></p></div>
+  <p id="winNews" style="font-weight:800;margin:10px 0"></p>
+  <div class="row" id="winBtns" style="justify-content:center"><button class="btn" id="winMap">All stages</button><button class="btn" id="winAgain">Play again</button><button class="btn go" id="winNext">Next stage →</button></div>
+</div></div>
+
+<script src="../path/rules.js"></script><script src="../path/ring.js"></script><script src="../path/stop.js"></script><script src="../path/draw.js"></script>
+<script>
+const $=id=>document.getElementById(id),INK="#1f2a44",KEY="techTower1";
+const ST={stars:{},mute:false};
+try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object"&&!Array.isArray(o))Object.assign(ST,o)}catch(e){}if(!ST.stars||typeof ST.stars!=="object")ST.stars={};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
+const NAME=(()=>{try{return(JSON.parse(localStorage.getItem("robotAcademy2")||"{}").name||"").slice(0,20)}catch(e){return""}})();
+const total=()=>Object.values(ST.stars).reduce((a,b)=>a+b,0);
+
+let AC=null;
+function snd(type){if(ST.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  const N={click:[[660,.05]],ok:[[760,.06],[1140,.1]],win:[[523,.11],[659,.11],[784,.11],[1047,.3]],buzz:[[170,.28]],right:[[880,.1],[1320,.18]],step:[[520,.04]],blip:[[990,.04]]}[type];let t=AC.currentTime;
+  N.forEach(([f,d])=>{const o=AC.createOscillator(),gn=AC.createGain();o.type=type==="buzz"?"sawtooth":"square";o.frequency.value=f;gn.gain.setValueAtTime(.08,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(gn).connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d*.9})}catch(e){}}
+
+function pix(happy){return `<rect x="52" y="112" width="16" height="16" fill="${INK}"/><rect x="34" y="124" width="52" height="10" rx="5" fill="${INK}"/><rect x="12" y="18" width="96" height="96" rx="18" fill="#4cc9f0" stroke="${INK}" stroke-width="4"/><rect x="24" y="30" width="72" height="62" rx="8" fill="${INK}"/><rect x="38" y="46" width="12" height="12" fill="#9ff7ff"/><rect x="70" y="46" width="12" height="12" fill="#9ff7ff"/>${happy?`<path d="M44 70h6v6h20v-6h6v6h-6v6H50v-6h-6z" fill="#9ff7ff"/>`:`<rect x="48" y="74" width="24" height="6" fill="#9ff7ff"/>`}<circle cx="96" cy="103" r="4" fill="#ffc93c"/>`}
+
+const W=[{n:"Code Maze",c:"#ff9f1c",tag:"Programming",b:"Code Captain",d:"Computers follow instructions exactly. Build a program from arrow blocks and guide me to the star."},
+{n:"Secret Codes",c:"#7b5cff",tag:"Cryptography",b:"Code Cracker",d:"Spies and computers hide messages by scrambling letters. Spin the code wheel to read them."},
+{n:"Binary Bulbs",c:"#ffc93c",tag:"Binary numbers",b:"Bit Boss",d:"Computers only know on and off. Flip light bulbs to make numbers and even letters."},
+{n:"Pixel Studio",c:"#ff6b6b",tag:"Digital images",b:"Pixel Artist",d:"Every picture on a screen is made of tiny squares. Paint them, read them as numbers and make them move."},
+{n:"Logic Lab",c:"#22c3a6",tag:"Logic gates",b:"Logic Legend",d:"Inside every computer, tiny gates decide on or off. Flip switches to light the lamps and crack each circuit."},
+{n:"Cyber Safe",c:"#9b5de5",tag:"Online safety",b:"Cyber Hero",d:"Make PINs and passwords that robots can't guess, and spot the tricky messages that try to fool you."}];
+
+/* ---- maze ---- */
+const MAPS={0:["S..#....","##.#....","...*....","........","........"],
+ 1:["S.......","#######.","........",".#######",".......*"],
+ 2:["S.c#....","#..#.c..","...#..#.","c.......","#####..*"]};
+const DIRS={u:[0,-1,"↑"],d:[0,1,"↓"],l:[-1,0,"←"],r:[1,0,"→"]};
+const MZ={map:null,prog:[],x:0,y:0,coins:new Set(),steps:[],si:0,t:0,run:false,res:null,cur:-1};
+function mzLoad(k){MZ.map=MAPS[k].map(r=>r.split(""));MZ.prog=[];mzReset()}
+function mzReset(){MZ.coins=new Set();MZ.map.forEach((r,y)=>r.forEach((c,x)=>{if(c==="S"){MZ.x=x;MZ.y=y}if(c==="c")MZ.coins.add(x+","+y)}));MZ.run=false;MZ.res=null;MZ.steps=[];MZ.si=0;MZ.cur=-1;MZ.got=0}
+const cell=(x,y)=>MZ.map[y]?.[x]??"#";
+const coinTotal=()=>MZ.map.flat().filter(c=>c==="c").length;
+
+/* ---- codes ---- */
+const AB="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const shiftTxt=(t,s)=>t.replace(/[A-Z]/g,c=>AB[(AB.indexOf(c)+s+26)%26]);
+const CZ={sh:0,msg:"",ans:""};
+
+/* ---- binary ---- */
+const BN={n:3,on:[],seen:{}};
+const bval=()=>BN.on.reduce((a,o,i)=>a+(o?2**(BN.n-1-i):0),0);
+
+/* ---- pixels ---- */
+const PC=["","#ff4d4d","#ffffff","#ffc93c",INK];
+const ART={heart:["........",".11..11.","11111111","11111111",".111111.","..1111..","...11...","........"],
+ mush:["..1111..",".112211.","11122111","12111121","11111111","..3333..","..3333..","..3333.."],
+ open:["..3333..",".333333.","33433433","33333333","34333343","33444433",".333333.","..3333.."],
+ shut:["..3333..",".333333.","33333333","34433443","34333343","33444433",".333333.","..3333.."]};
+const grid=a=>a.map(r=>r.split("").map(c=>c==="."?0:+c));
+const PX={g:[],tgt:null,col:1,pal:[0,1],play:false,ph:0,seen:{}};
+const same=()=>PX.g.every((r,y)=>r.every((v,x)=>v===PX.tgt[y][x]));
+const right=()=>PX.g.flat().filter((v,i)=>v===PX.tgt.flat()[i]).length;
+
+/* ---- logic gates ---- */
+const GT={ns:2,sw:[0,0,0],gates:[],lamps:[],seen:{}};
+function gv(id){if(id.length===1)return GT.sw["ABC".indexOf(id)];const g2=GT.gates.find(q=>q.id===id),a=g2.in.map(gv);return g2.t==="AND"?a[0]&&a[1]:g2.t==="OR"?(a[0]||a[1]):a[0]?0:1}
+const lampOn=i=>gv(GT.lamps[i].in)?1:0;
+const swKey=()=>GT.sw.slice(0,GT.ns).join("");
+const waysFound=()=>Object.keys(GT.seen).filter(k=>k.startsWith("w")).length;
+function gateLog(){const k=swKey();if(GT.lamps.length===2){if(lampOn(0))GT.seen.door=1;if(lampOn(1)&&!lampOn(0))GT.seen.bell=1;if(lampOn(1))GT.seen["w"+k]=1}else if(lampOn(0))GT.seen["w"+k]=1}
+/* ---- cyber ---- */
+const CY={len:4,let:false,words:[],num:false,sym:false,mark:[],checked:false};
+const WB=["purple","taco","rocket","dragon","Pixel","banana","cloud","jelly","tiger","pickle"];
+const MSG=[{t:"You WON a free tablet! Click here and type your password.",ok:0},{t:"Mum: I'll pick you up at 3:30 after soccer.",ok:1},{t:"Your game account is LOCKED! Send us your password to unlock it.",ok:0},{t:"Library: Your book is due back on Friday.",ok:1},{t:"New online friend: What school do you go to? Let's meet up!",ok:0},{t:"Teacher: Don't forget your science fair poster tomorrow.",ok:1}];
+const pinSecs=()=>Math.pow(CY.let?36:10,CY.len)/1000;
+function human(sec){if(sec<60)return Math.round(sec)+" seconds";if(sec<3600)return Math.round(sec/60)+" minutes";if(sec<86400)return Math.round(sec/3600)+" hours";if(sec<31536000)return Math.round(sec/86400)+" days";return Math.round(sec/31536000).toLocaleString("en-US")+" years"}
+const pwPersonal=()=>CY.words.includes("Pixel");
+const pwScore=()=>pwPersonal()?1:Math.min(4,Math.floor((new Set(CY.words).size*11+(CY.num?4:0)+(CY.sym?5:0))/13));
+const XD={}; /* Expedition stages add how they are drawn here (expeditions/) */
+const LV=[
+{w:0,k:"maze",n:"First steps",say:"I'm stuck in the server room! Tap the arrow blocks to build a program, then press Run. Can you get me to the star?",hint:"Try → → ↓ ↓ →.",fact:"A list of steps that a computer follows in order is called a <b>program</b>. The order matters: swap two steps and the robot goes somewhere else!",
+ q:["What is a program?",["A list of steps a computer follows in order","A TV show","A kind of keyboard"],"Yes! Computers do exactly what the steps say, in order."],
+ init(){mzLoad(0)},max:99,checks:()=>[{t:"Reach the star",ok:!!MZ.res&&MZ.res.star}]},
+{w:0,k:"maze",n:"Loop the loop",say:"This path is looong. For the bonus, use only 5 blocks! Tap a block in your program to make it repeat: ×2, ×3, all the way to ×7.",hint:"→ ×7, ↓ ×2, ← ×7, ↓ ×2, → ×7.",fact:"Repeating a step is called a <b>loop</b>. Programmers use loops so they don't have to write the same instruction again and again.",
+ q:["Why do programmers use loops?",["To repeat steps without writing them again","To make the computer spin","To tie up cables"],"Right! One block with ×7 does the work of seven."],
+ init(){mzLoad(1)},max:5,checks:()=>[{t:"Reach the star",ok:!!MZ.res&&MZ.res.star},{b:1,t:"Bonus: use 5 blocks or fewer",ok:!!MZ.res&&MZ.res.star&&MZ.res.n<=5}]},
+{w:0,k:"maze",n:"Coin collector",say:"Grab all the coins on the way to the star! If I bump into a wall, find the bug in your program and fix it.",hint:"→×2, ↓×3, ←×2, →×5, ↑×2, ↓×2, →×2, ↓.",fact:"Finding and fixing mistakes in a program is called <b>debugging</b>. Even the best programmers spend lots of time doing it!",
+ q:["What is debugging?",["Finding and fixing mistakes in a program","Catching bugs in a jar","Cleaning the screen"],"Exactly! Every coder debugs."],
+ init(){mzLoad(2)},max:10,checks:()=>[{t:`Collect all ${coinTotal()} coins`,ok:!!MZ.res&&MZ.res.star&&MZ.res.coins===coinTotal()},{b:1,t:"Bonus: use 10 blocks or fewer",ok:!!MZ.res&&MZ.res.star&&MZ.res.n<=10}]},
+{w:1,k:"code",n:"Shift back",say:"I sent you a secret message, but I moved every letter 2 steps forward in the alphabet. Spin the wheel to move them back!",hint:"Set the wheel to shift back by 2.",fact:"This is a <b>Caesar cipher</b>, named after Julius Caesar, who used it over 2000 years ago to send secret army messages.",
+ q:["In a shift-by-2 code, what does the letter C become?",["E","B","Z"],"Yes! C, D, E: two steps forward."],
+ init(){Object.assign(CZ,{sh:0,msg:"JGNNQ",ans:"HELLO"})},checks:()=>[{t:"Read the secret message",ok:shiftTxt(CZ.msg,-CZ.sh)===CZ.ans}]},
+{w:1,k:"code",n:"Crack it!",say:"Uh oh, I forgot how far I shifted this one! Spin the wheel until the message turns into a real word.",hint:"It's a word about me! Try shifts around 5.",fact:"Trying every possible key until one works is called a <b>brute-force attack</b>. With only 26 shifts, a computer cracks a Caesar code in a blink.",
+ q:["How many different shifts does a Caesar cipher have?",["About 26, one for each letter","A million","Just one"],"Right! So it's easy to crack, which is why computers use much harder codes."],
+ init(){Object.assign(CZ,{sh:0,msg:"UNCJQ",ans:"PIXEL"})},checks:()=>[{t:"Find the hidden word",ok:shiftTxt(CZ.msg,-CZ.sh)===CZ.ans}]},
+{w:1,k:"code",n:"Letter detective",say:"A longer message! Here's a detective trick: the most common letter in English is E. Which scrambled letter shows up most?",hint:"L and A tie for most common. If L is really E, the shift is 7.",fact:"Counting which letters appear most is called <b>frequency analysis</b>. Codebreakers used it to crack secret codes for hundreds of years.",
+ q:["Which letter is most common in English?",["E","Z","Q"],"Yes! E shows up more than any other letter."],
+ init(){Object.assign(CZ,{sh:0,msg:"TLLA TL HA AOL ALUA",ans:"MEET ME AT THE TENT"})},checks:()=>[{t:"Decode the whole message",ok:shiftTxt(CZ.msg,-CZ.sh)===CZ.ans}]},
+{w:2,k:"bin",n:"Three bulbs",say:"Each bulb is worth a number: 4, 2 and 1. Switch bulbs on to add them up. Can you make 5? Then make 7!",hint:"5 is 4 + 1. 7 is all three.",fact:"Computers store everything as <b>bits</b>: tiny switches that are on (1) or off (0). Writing numbers this way is called <b>binary</b>.",
+ q:["In binary, what does a bulb that's ON mean?",["1","0","Nothing"],"Yes! On is 1 and off is 0."],
+ init(){Object.assign(BN,{n:3,on:[0,0,0],seen:{}})},checks(){const v=bval();if(v===5)BN.seen.a=1;if(BN.seen.a&&v===7)BN.seen.b=1;return[{t:"Make 5",ok:!!BN.seen.a},{t:"Then make 7",ok:!!BN.seen.b}]}},
+{w:2,k:"bin",n:"Bigger numbers",say:"Four bulbs now: 8, 4, 2 and 1. Every new bulb is worth double the last one! Make 13, then 9.",hint:"13 is 8 + 4 + 1. 9 is 8 + 1.",fact:"Each new bit doubles what you can count. 4 bulbs count to 15, 8 bulbs count to 255, and your computer uses billions of bits!",
+ q:["What's the biggest number 3 bulbs (4, 2, 1) can make?",["7","3","100"],"Right! 4 + 2 + 1 = 7."],
+ init(){Object.assign(BN,{n:4,on:[0,0,0,0],seen:{}})},checks(){const v=bval();if(v===13)BN.seen.a=1;if(BN.seen.a&&v===9)BN.seen.b=1;return[{t:"Make 13",ok:!!BN.seen.a},{t:"Then make 9",ok:!!BN.seen.b}]}},
+{w:2,k:"bin",n:"Say hi in binary",say:"Computers store letters as numbers too! In my secret alphabet A is 1, B is 2, and so on. Spell H, then I.",hint:"H is 8 (the 8 bulb only). I is 9 (8 + 1).",fact:"Every letter you type is saved as a number made of bits. A real computer code called <b>ASCII</b> stores capital A as 65.",
+ q:["How does a computer store the letter you type?",["As a number made of bits","As a tiny drawing","It doesn't store it"],"Yes! Letters, pictures and music all become numbers."],
+ init(){Object.assign(BN,{n:5,on:[0,0,0,0,0],seen:{}})},checks(){const v=bval();if(v===8)BN.seen.a=1;if(BN.seen.a&&v===9)BN.seen.b=1;return[{t:"Make the letter H",ok:!!BN.seen.a},{t:"Then make I",ok:!!BN.seen.b}]}},
+{w:3,k:"pix",n:"Copy the heart",say:"Screens are made of tiny squares called pixels. Tap the squares to copy the heart!",hint:"Copy one row at a time. Every square that still needs changing now has a ring on it.",fact:"A phone screen has millions of <b>pixels</b>. They're so small that your eyes blend them into smooth pictures.",
+ q:["What is a pixel?",["One tiny square of colour on a screen","A type of fairy","A computer mouse"],"Right! Pictures on screens are made of pixels."],
+ init(){Object.assign(PX,{g:grid(Array(8).fill("........")),tgt:grid(ART.heart),col:1,pal:[1,0],play:false,seen:{}})},checks:()=>[{t:`Match every pixel (${right()} of 64)`,ok:same()}]},
+{w:3,k:"pix",n:"Paint by numbers",say:"Computers don't see pictures, they see numbers! Each number is a colour: 1 is red, 2 is white, 3 is yellow. Paint what the numbers say.",hint:"Start with the red (1) cap, then the white (2) spots and the yellow (3) stalk. Squares with a ring still need changing.",fact:"A digital picture is really a big grid of numbers. Each number tells the screen which colour to show in that pixel.",
+ q:["How does a computer store a picture?",["As a grid of numbers","As a painting inside the screen","On a sticky note"],"Exactly! Numbers in, picture out."],
+ init(){Object.assign(PX,{g:grid(Array(8).fill("........")),tgt:grid(ART.mush),col:1,pal:[1,2,3,0],play:false,seen:{}})},checks:()=>[{t:`Match every pixel (${right()} of 64)`,ok:same()}]},
+{w:3,k:"pix",n:"Make me blink",say:"Let's make a cartoon! The left picture is frame 1. Change frame 2 so my eyes are closed like the target, then press Play.",hint:"Paint the open eyes yellow, then draw two short dark lines one row lower. Squares with a ring still need changing.",fact:"Cartoons and games are flipbooks: lots of <b>frames</b> shown quickly, one after another. Games often show 60 frames every second!",
+ q:["What makes a cartoon look like it's moving?",["Lots of pictures shown very quickly","Tiny motors in the screen","Magic glue"],"Yes! Frames flip by so fast your brain sees movement."],
+ init(){Object.assign(PX,{g:grid(ART.open),tgt:grid(ART.shut),col:4,pal:[3,4],play:false,ph:0,seen:{}})},checks:()=>[{t:`Frame 2 matches the target (${right()} of 64)`,ok:same()},{t:"Press Play to watch me blink",ok:same()&&!!PX.seen.play}]},
+{w:4,k:"gate",n:"AND and OR",say:"Two lamps, two gates! An AND gate needs BOTH switches on. An OR gate needs at least one. Flip the switches to open the door and ring the bell.",hint:"The door needs A and B both on. The bell rings with A on, B on, or both. Try each one!",fact:"Computers are built from billions of tiny <b>logic gates</b>. AND, OR and NOT are the three most important ones.",
+ q:["An OR gate has A on and B off. Is its output on?",["Yes, one input is enough","No, it needs both","Only on Tuesdays"],"Right! OR just needs at least one."],
+ init(){Object.assign(GT,{ns:2,sw:[0,0,0],seen:{},gates:[{id:"g1",t:"AND",in:["A","B"],x:300,y:120},{id:"g2",t:"OR",in:["A","B"],x:300,y:290}],lamps:[{in:"g1",x:540,y:120,n:"Door"},{in:"g2",x:540,y:290,n:"Bell"}]})},
+ checks:()=>[{t:"Open the door (AND)",ok:!!GT.seen.door},{t:"Ring the bell with the door shut",ok:!!GT.seen.bell},{t:`Find all 3 ways to ring the bell (${waysFound()} of 3)`,ok:waysFound()>=3}]},
+{w:4,k:"gate",n:"The NOT gate",say:"A NOT gate flips things: on becomes off, off becomes on! Find EVERY switch pattern that lights the lamp.",hint:"The lamp needs (A OR B) and also C must be OFF, because the NOT flips it. So C off, plus A, B or both on.",fact:"A <b>NOT</b> gate is also called an inverter. Mixing it with AND and OR lets you build any rule a computer needs.",
+ q:["A NOT gate's input is on. What is its output?",["Off","On","Purple"],"Yes! NOT flips it."],
+ init(){Object.assign(GT,{ns:3,sw:[0,0,0],seen:{},gates:[{id:"g1",t:"OR",in:["A","B"],x:250,y:130},{id:"g2",t:"NOT",in:["C"],x:250,y:300},{id:"g3",t:"AND",in:["g1","g2"],x:420,y:215}],lamps:[{in:"g3",x:570,y:215,n:"Lamp"}]})},
+ checks:()=>[{t:"Light the lamp",ok:waysFound()>=1},{t:`Find all 3 ways to light it (${waysFound()} of 3)`,ok:waysFound()>=3}]},
+{w:4,k:"gate",n:"Secret circuit",say:"This is a safe-cracker circuit with four gates. There are exactly 4 switch patterns that light the lamp. Can you find them all?",hint:"Top path: A AND B. Bottom path: NOT A, AND C. The lamp lights if either path is on. So: A and B on (C can be anything), or A off with C on (B can be anything).",fact:"Engineers write down every input pattern and its output in a <b>truth table</b>. With 3 switches there are 2 × 2 × 2 = 8 patterns to check.",
+ q:["How many on/off patterns do 3 switches have?",["8","6","3"],"Right! 2 × 2 × 2 = 8."],
+ init(){Object.assign(GT,{ns:3,sw:[0,0,0],seen:{},gates:[{id:"g1",t:"AND",in:["A","B"],x:250,y:110},{id:"g2",t:"NOT",in:["A"],x:200,y:270},{id:"g3",t:"AND",in:["g2","C"],x:330,y:300},{id:"g4",t:"OR",in:["g1","g3"],x:460,y:200}],lamps:[{in:"g4",x:585,y:200,n:"Safe"}]})},
+ checks:()=>[{t:`Find all 4 ways to open the safe (${waysFound()} of 4)`,ok:waysFound()>=4}]},
+{w:5,k:"cyber",n:"PIN power",say:"A sneaky robot can guess 1,000 PINs every second! Make your PIN longer, or add letters, and see how long it would take the robot to try them all.",hint:"Digits only can't reach a year. Turn on letters and make it 7 long: 36 × 36 × ... seven times is huge!",fact:"Every extra digit makes 10 times more PINs to guess. Adding letters gives 36 choices per spot instead of 10. Long and mixed beats short!",
+ q:["How many different 2-digit PINs are there (00 to 99)?",["100","20","99"],"Yes! 10 × 10 = 100."],
+ init(){Object.assign(CY,{len:4,let:false})},checks:()=>[{t:`Make it take over 1 hour to crack (now ${human(pinSecs())})`,ok:pinSecs()>3600},{t:"Make it take over 1 year to crack",ok:pinSecs()>31536000}]},
+{w:5,k:"cyber",n:"Super password",say:"A long passphrase made of random words is strong AND easy to remember. Tap words to build one, add a number and a symbol, and make the meter say Super strong!",hint:"Pick 4 different words (not Pixel, that's my name!), then add a number and a symbol.",fact:"Never put your name, pet's name or birthday in a password. Those are the first things a hacker guesses!",
+ q:["Which is the best password?",["purple-taco-rocket-jelly-7!","Pixel2015","password"],"Right! Long, random and nothing personal."],
+ init(){Object.assign(CY,{words:[],num:false,sym:false})},checks:()=>[{t:"Use at least 4 different words",ok:new Set(CY.words).size>=4},{t:"Add a number and a symbol",ok:CY.num&&CY.sym},{t:"No personal info, and the meter says Super strong",ok:pwScore()>=4}]},
+{w:5,k:"cyber",n:"Spot the trick",say:"Some of these messages are tricks trying to steal passwords or find out where you live. Tap each message to mark it Safe or Trick, then press Check.",hint:"Tricks ask for passwords, promise free prizes, rush you, or ask strangers' questions about where you are. Messages from people you know about normal things are safe.",fact:"Real companies never ask for your password in a message. If something feels rushed, too good to be true, or asks where you live, tell a grown-up you trust.",
+ q:["A message says you won a prize and asks for your password. What do you do?",["Don't reply and tell a grown-up","Send your password quickly","Share it with friends"],"Exactly! Never share passwords, and tell someone you trust."],
+ init(){Object.assign(CY,{mark:MSG.map(()=>null),checked:false})},checks(){const all=CY.mark.every(x=>x!==null);return[{t:`Mark every message (${CY.mark.filter(x=>x!==null).length} of ${MSG.length})`,ok:all},{t:"Press Check",ok:CY.checked},{t:"Spot every trick correctly",ok:CY.checked&&MSG.every((m,i)=>CY.mark[i]===m.ok)}]}}];
+
+/* ---- home ---- */
+const stars=n=>`<span class="st">${[1,2,3].map(i=>`<span class="${i<=n?"on":""}">★</span>`).join("")}</span>`;
+function home(){Stop.home({id:"tech",name:"Tech Tower",guide:pix(1),W,LV,ST,total,start,home,snd,save})}
+
+/* ---- play ---- */
+let bonusMiss=false,cur=0,hintUsed=false,won=false,gkey="",okCount=0,chipKey="";
+const cv=$("cv"),g=cv.getContext("2d");
+/* sharp rendering: keep the logical canvas size, draw at screen resolution */
+{const P=HTMLCanvasElement.prototype,dw=Object.getOwnPropertyDescriptor(P,"width"),dh=Object.getOwnPropertyDescriptor(P,"height");let lw=dw.get.call(cv),lh=dh.get.call(cv);
+ const K=()=>Math.min(2.5,Math.max(1,(window.devicePixelRatio||1)*(cv.clientWidth?cv.clientWidth/lw:1)));
+ const apply=()=>{const k=K();dw.set.call(cv,Math.round(lw*k));dh.set.call(cv,Math.round(lh*k));g.setTransform(dw.get.call(cv)/lw,0,0,dh.get.call(cv)/lh,0,0)};
+ Object.defineProperty(cv,"width",{configurable:true,get:()=>lw,set:v=>{lw=+v||lw;apply()}});Object.defineProperty(cv,"height",{configurable:true,get:()=>lh,set:v=>{lh=+v||lh;apply()}});
+ apply();let rt=0;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{const k=K();if(Math.abs(dw.get.call(cv)-Math.round(lw*k))>2){apply();try{if(!$("play").hidden)tick()}catch(e){}}},120)});
+ requestAnimationFrame(()=>{if(Math.abs(dw.get.call(cv)-Math.round(lw*K()))>2){apply();try{if(!$("play").hidden)tick()}catch(e){}}})}
+
+function start(i){if(LV[i].x){xStart(i);return}
+  cur=i;hintUsed=false;won=false;gkey="";okCount=0;chipKey="";const L=LV[i],w=W[L.w];L.init();
+  $("ttl").textContent=L.n;$("lvn").textContent=Stop.num(i);$("say").textContent=(i===0&&NAME?`Hi ${NAME}! `:"")+L.say;$("fact").innerHTML="<h3>Did you know?</h3>"+L.fact;$("hintTxt").textContent="";
+  $("topbar").style.background=w.c;$("miniPix").innerHTML=pix(0);
+  const hb='<button class="btn" id="hintB">Hint</button>';let h="";
+  if(L.k==="maze")h=`<div class="prog" id="prog"></div><div class="row" style="margin-bottom:10px">${Object.entries(DIRS).map(([k,d])=>`<button class="btn" data-d="${k}" aria-label="Add ${k==="u"?"up":k==="d"?"down":k==="l"?"left":"right"}">${d[2]}</button>`).join("")}</div><div class="row"><button class="btn go" id="act">Run</button><button class="btn" id="undo">Undo</button><button class="btn" id="clr">Clear</button>${hb}</div>`;
+  if(L.k==="code")h=`<label class="sl"><span>Shift back by <output id="o-sh">0</output></span><input type="range" id="sh" min="0" max="25" step="1" value="0"></label><div class="row">${hb}</div>`;
+  if(L.k==="bin")h=`<div class="row" id="bulbs" style="margin-bottom:12px"></div><div class="row"><button class="btn" id="clr">All off</button>${hb}</div>`;
+  if(L.k==="pix")h=`<div class="pal" id="pal"></div><div class="row">${i===11?'<button class="btn go" id="act">Play</button>':""}<button class="btn" id="clr">${i===11?"Start over":"Clear"}</button>${hb}</div>`;
+  if(L.k==="gate")h=`<div class="row" id="sws" style="margin-bottom:12px"></div><div class="row">${hb}</div>`;
+  if(L.k==="cyber"&&i===15)h=`<label class="sl"><span>PIN length <output id="o-pl">${CY.len}</output></span><input type="range" id="pl" min="3" max="8" step="1" value="${CY.len}"></label><div class="row"><button class="btn" id="letB"></button>${hb}</div>`;
+  if(L.k==="cyber"&&i===16)h=`<div class="row" id="wb" style="margin-bottom:10px">${WB.map(w=>`<button class="btn" data-w="${w}">${w}</button>`).join("")}</div><div class="row" style="margin-bottom:10px"><button class="btn" id="numB"></button><button class="btn" id="symB"></button></div><div class="row"><button class="btn" id="undoW">Undo word</button><button class="btn" id="clrW">Clear</button>${hb}</div>`;
+  if(L.k==="cyber"&&i===17)h=`<div class="row" id="msgs" style="margin-bottom:12px"></div><div class="row"><button class="btn go" id="chk">Check</button>${hb}</div>`;
+  $("ctl").innerHTML="<h3>Controls</h3>"+h;
+  if(L.k==="gate"){const su=()=>{$("sws").innerHTML=GT.sw.slice(0,GT.ns).map((v,k)=>`<button class="btn ${v?"on":""}" data-s="${k}">Switch ${"ABC"[k]}: ${v?"ON":"off"}</button>`).join("");$("sws").querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=+b.dataset.s;GT.sw[k]=GT.sw[k]?0:1;snd("blip");gateLog();su();tick()})};su()}
+  if($("pl")){const lb=()=>{$("letB").textContent="Letters too: "+(CY.let?"on":"off");$("letB").classList.toggle("on",CY.let)};lb();$("pl").oninput=()=>{CY.len=+$("pl").value;$("o-pl").textContent=CY.len;snd("blip");tick()};$("letB").onclick=()=>{CY.let=!CY.let;snd("click");lb();tick()}}
+  if($("wb")){const tg=()=>{$("numB").textContent="Number: "+(CY.num?"7 added":"none");$("symB").textContent="Symbol: "+(CY.sym?"! added":"none");$("numB").classList.toggle("on",CY.num);$("symB").classList.toggle("on",CY.sym)};tg();
+    $("wb").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(CY.words.length>=6){snd("buzz");return}CY.words.push(b.dataset.w);snd("blip");tick()});$("numB").onclick=()=>{CY.num=!CY.num;snd("click");tg();tick()};$("symB").onclick=()=>{CY.sym=!CY.sym;snd("click");tg();tick()};
+    $("undoW").onclick=()=>{CY.words.pop();snd("click");tick()};$("clrW").onclick=()=>{CY.words=[];snd("click");tick()}}
+  if($("msgs")){const mu=()=>{$("msgs").innerHTML=MSG.map((m,k)=>`<button class="btn ${CY.mark[k]===0?"red":CY.mark[k]===1?"go":""}" data-k="${k}">Message ${k+1}: ${CY.mark[k]===null?"?":CY.mark[k]?"Safe":"Trick"}</button>`).join("");$("msgs").querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;CY.mark[k]=CY.mark[k]===null?1:CY.mark[k]?0:null;CY.checked=false;snd("click");mu();tick()})};mu();
+    $("chk").onclick=()=>{if(CY.mark.some(x=>x===null)){snd("buzz");return}CY.checked=true;snd(MSG.every((m,i)=>CY.mark[i]===m.ok)?"ok":"buzz");tick()}}
+  $("hintB").onclick=()=>{hintUsed=true;snd("click");$("hintTxt").textContent="Hint: "+L.hint;tick()};
+  if(L.k==="maze"){$("ctl").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{if(MZ.run)return;snd("click");MZ.prog.push({d:b.dataset.d,n:1});mzReset();progUI();tick()});
+    $("undo").onclick=()=>{if(MZ.run)return;MZ.prog.pop();mzReset();progUI();tick()};$("clr").onclick=()=>{if(MZ.run)return;MZ.prog=[];mzReset();progUI();tick()};$("act").onclick=runMaze;progUI()}
+  if(L.k==="code")$("sh").oninput=()=>{CZ.sh=+$("sh").value;$("o-sh").textContent=CZ.sh;snd("blip");tick()};
+  if(L.k==="bin"){bulbUI();$("clr").onclick=()=>{BN.on=BN.on.map(()=>0);bulbUI();tick()}}
+  if(L.k==="pix"){palUI();$("clr").onclick=()=>{snd("click");L.init();palUI();tick()};if($("act"))$("act").onclick=()=>{snd("click");PX.play=!PX.play;if(PX.play)PX.seen.play=1;$("act").textContent=PX.play?"Stop":"Play";tick()}}
+  $("home").hidden=true;$("play").hidden=false;$("win").hidden=true;window.scrollTo(0,0);tick();}
+
+function progUI(){const L=LV[cur];$("prog").innerHTML=MZ.prog.length?MZ.prog.map((b,k)=>`<button class="blk ${k===MZ.cur?"now":""}" data-k="${k}" aria-label="Block ${k+1}, tap to repeat more">${DIRS[b.d][2]}${b.n>1?" ×"+b.n:""}</button>`).join(""):`<span style="font-weight:700;color:#5a6278;padding:8px">Tap arrows to add blocks</span>`;
+  $("prog").querySelectorAll(".blk").forEach(b=>b.onclick=()=>{if(MZ.run)return;const p=MZ.prog[+b.dataset.k];p.n=p.n%7+1;snd("blip");mzReset();progUI();tick()})}
+function runMaze(){if(MZ.run||!MZ.prog.length)return;mzReset();snd("click");MZ.steps=[];MZ.prog.forEach((b,k)=>{for(let j=0;j<b.n;j++)MZ.steps.push([b.d,k])});MZ.run=true;MZ.t=0;$("act").disabled=true}
+function stepMaze(){const[d,k]=MZ.steps[MZ.si++];MZ.cur=k;progUI();const[dx,dy]=DIRS[d],nx=MZ.x+dx,ny=MZ.y+dy;
+  const end=r=>{MZ.run=false;MZ.res=Object.assign({n:MZ.prog.length,coins:MZ.got},r);$("act").disabled=false;MZ.cur=-1;progUI()};
+  if(cell(nx,ny)==="#"){MZ.bonk=[nx,ny];snd("buzz");end({star:false,bonk:true});return}
+  MZ.x=nx;MZ.y=ny;snd("step");const key=nx+","+ny;if(MZ.coins.has(key)){MZ.coins.delete(key);MZ.got++;snd("ok")}
+  if(cell(nx,ny)==="*"){end({star:true});return}
+  if(MZ.si>=MZ.steps.length)end({star:false})}
+function bulbUI(){$("bulbs").innerHTML=BN.on.map((o,i)=>`<button class="btn ${o?"on":""}" data-b="${i}" aria-pressed="${!!o}">${2**(BN.n-1-i)}</button>`).join("");
+  $("bulbs").querySelectorAll("button").forEach(b=>b.onclick=()=>toggleBulb(+b.dataset.b))}
+function toggleBulb(i){BN.on[i]=BN.on[i]?0:1;snd(BN.on[i]?"blip":"click");bulbUI();tick()}
+function palUI(){$("pal").innerHTML=PX.pal.map(c=>`<button data-c="${c}" class="${c===PX.col?"on":""}" style="background:${c?PC[c]:"repeating-conic-gradient(#e4e7ef 0 25%,#fff 0 50%) 0 0/16px 16px"}" aria-label="${["Eraser","Red","White","Yellow","Dark"][c]}"></button>`).join("");
+  $("pal").querySelectorAll("button").forEach(b=>b.onclick=()=>{PX.col=+b.dataset.c;snd("click");palUI()})}
+function txt(t,x,y,sz=18,c=INK,al="left",f="Nunito"){g.font=`800 ${sz}px ${f}, sans-serif`;g.fillStyle=c;g.textAlign=al;g.fillText(t,x,y);g.textAlign="left"}
+function chips(list){const k=list.join("|");if(k!==chipKey){chipKey=k;$("chips").innerHTML=list.map(c=>`<span class="chip">${c}</span>`).join("")}}
+
+/* ---- maze ---- */
+const CS=70,MX=40,MY=25;
+
+/* ---- binary ---- */
+function bulbRects(){const n=BN.n,w=Math.min(110,560/n),gap=(600-w*n)/(n+1);return BN.on.map((o,i)=>[20+gap+(w+gap)*i,w])}
+cv.addEventListener("pointerdown",e=>{const L=LV[cur],r=cv.getBoundingClientRect(),q=cv.width/r.width,x=(e.clientX-r.left)*q,y=(e.clientY-r.top)*q;
+  if(L.k==="bin"){bulbRects().forEach(([bx,w],i)=>{if(x>bx&&x<bx+w&&y>50&&y<310)toggleBulb(i)})}
+  if(L.k==="pix"){paintAt(x,y);cv.onpointermove=ev=>{if(ev.buttons)paintAt((ev.clientX-r.left)*q,(ev.clientY-r.top)*q)}}});
+addEventListener("pointerup",()=>{cv.onpointermove=null});
+
+/* ---- pixels ---- */
+const PS=40,PXO=24,PYO=40;
+function paintAt(x,y){const gx=Math.floor((x-PXO)/PS),gy=Math.floor((y-PYO)/PS);if(gx<0||gx>7||gy<0||gy>7)return;if(PX.g[gy][gx]!==PX.col){PX.g[gy][gx]=PX.col;snd("blip");tick()}}
+function cellDraw(x,y,s,v,num){if(v){g.fillStyle=PC[v];g.fillRect(x,y,s,s)}else{g.fillStyle="#fff";g.fillRect(x,y,s,s);g.fillStyle="#eef1f7";g.fillRect(x,y,s/2,s/2);g.fillRect(x+s/2,y+s/2,s/2,s/2)}
+  g.strokeStyle="rgba(31,42,68,.18)";g.lineWidth=1;g.strokeRect(x+.5,y+.5,s-1,s-1);if(num!=null)txt(num+"",x+s/2,y+s/2+6,16,INK,"center","Fredoka")}
+function gridDraw(gd,x,y,s,nums){gd.forEach((r,j)=>r.forEach((v,i)=>cellDraw(x+i*s,y+j*s,s,nums?0:v,nums?v||"":null)));g.lineWidth=4;g.strokeStyle=INK;g.strokeRect(x,y,s*8,s*8)}
+function tick(){const L=LV[cur];(({maze:drawMaze,code:drawCode,bin:drawBin,pix:drawPix,gate:drawGate,cyber:drawCyber})[L.k]||XD[L.k])();
+  const cs=L.checks(),key=cs.map(c=>c.t+c.ok).join(),oks=cs.filter(c=>c.ok).length;
+  if(key!==gkey){gkey=key;$("goal").innerHTML=cs.map(c=>`<li class="${c.ok?"ok":""}"><span class="tick">${c.ok?"✓":""}</span><span>${c.t}</span></li>`).join("")}
+  if(oks>okCount&&!won&&oks<cs.length)snd("ok");okCount=oks;
+  if(!won&&cs.every(c=>c.ok||c.b)){won=true;bonusMiss=cs.some(c=>c.b&&!c.ok);setTimeout(win,cur===11?1600:700)}}
+function confetti(){const cols=["#ff6b6b","#ffc93c","#4cc9f0","#7b5cff","#22c3a6"];for(let k=0;k<50;k++){const c=document.createElement("i");c.className="conf";c.style.left=Math.random()*100+"vw";c.style.background=cols[k%5];c.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),2600)}}
+function win(){if(!won)return;if(LV[cur].x){xWin();return}if($("play").hidden)return;const L=LV[cur],base=hintUsed?1:2,was=Stop.before();Stop.begin();$("miniPix").innerHTML=pix(1);snd("win");confetti();
+  ST.stars[cur]=Math.max(ST.stars[cur]||0,base);save();
+  $("winStars").innerHTML=stars(base);$("winTxt").textContent=(bonusMiss?"Stage done! You missed the bonus goal, so 2 stars is the most this time. ":"")+(hintUsed?"You used a hint, so that\'s 1 star. ":"No hints! That\'s 2 stars. ")+(bonusMiss&&!hintUsed?"Play again and beat the bonus for all three!":"Answer my question to win one more!");
+  const order=[0,1,2].map(j=>(j+cur)%3);$("qq").textContent=L.q[0];$("qwhy").textContent="";$("winBtns").hidden=true;
+  $("qa").innerHTML=order.map(j=>`<button data-j="${j}"></button>`).join("");
+  $("qa").querySelectorAll("button").forEach(b=>{b.textContent=L.q[1][+b.dataset.j];b.onclick=()=>{const ok=b.dataset.j==="0";
+    $("qa").querySelectorAll("button").forEach(x=>{x.disabled=true;if(x.dataset.j==="0")x.classList.add("right")});if(!ok)b.classList.add("wrong");
+    const n=Math.min(base+(ok?1:0),bonusMiss?2:3);ST.stars[cur]=Math.max(ST.stars[cur]||0,n);save();snd(ok?"right":"buzz");
+    $("qwhy").textContent=ok?L.q[2]:"Not quite! The answer is: "+L.q[1][0]+".";$("winStars").innerHTML=stars(n);
+    $("winTxt").textContent=n===3?"Three stars! You're a tech whiz!":"Great job! Play again for all three stars.";
+    Stop.after(was,cur);$("winBtns").hidden=false}});
+  $("win").hidden=false}
+$("winMap").onclick=Stop.winMap;$("winAgain").onclick=()=>{snd("click");start(cur)};$("winNext").onclick=()=>Stop.winNext(cur);$("back").onclick=()=>{snd("click");home()};
+
+let last=0;
+function frame(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+  if(!$("play").hidden&&$("win").hidden){const k=LV[cur].k;
+    if(k==="maze"&&MZ.run){MZ.t+=dt;if(MZ.t>=.28){MZ.t=0;stepMaze()}tick()}
+    else if(k==="pix"&&PX.play){PX.ph+=dt;tick()}}
+  requestAnimationFrame(frame)}
+home();
+Stop.link(location.hash);
+requestAnimationFrame(frame);
+
+/* ===== Tech Tower art ===== */
+function ttLabel(t,x,y,sz,col,al,tc){const c=g;sz=sz||16;c.font=`800 ${sz}px Nunito, sans-serif`;const w=c.measureText(t).width+20,X=al==="center"?x-w/2:al==="right"?x-w:x;
+  xaRR(c,X,y-sz-6,w,sz+13,10,col||"rgba(255,255,255,.94)",2.5);txt(t,X+10,y,sz,tc||XA_INK)}
+/* circuit-board backdrop with faint traces and solder pads */
+function ttBoard(top,bot,trace,seed){const c=g;const bg=c.createLinearGradient(0,0,0,400);bg.addColorStop(0,top);bg.addColorStop(1,bot);c.fillStyle=bg;c.fillRect(0,0,640,400);
+  const R=xaRng(seed||3);c.strokeStyle=trace;c.lineWidth=3;c.lineCap="round";c.lineJoin="round";
+  for(let k=0;k<14;k++){let x=R()*640,y=R()*400;c.beginPath();c.moveTo(x,y);for(let s=0;s<3;s++){if(s%2){y+=(R()-.5)*160}else{x+=(R()-.5)*200}c.lineTo(x,y)}c.stroke();
+    c.beginPath();c.arc(x,y,5,0,7);c.fillStyle=trace;c.fill()}
+  const vg=c.createRadialGradient(320,200,120,320,200,460);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.28)");c.fillStyle=vg;c.fillRect(0,0,640,400)}
+
+/* ---- Pixel the robot (head) ---- */
+function pixC(x,y,s){const c=g,T=performance.now()/1000;c.save();c.translate(x,y);c.scale(s,s);
+  c.strokeStyle=XA_INK;c.lineWidth=4;c.beginPath();c.moveTo(0,-48);c.lineTo(0,-64);c.stroke();c.beginPath();c.arc(0,-68,8,0,7);c.fillStyle="#ff6b6b";c.fill();xaStroke(c,3);
+  xaRR(c,-58,-14,12,30,5,"#7b8db5",3);xaRR(c,46,-14,12,30,5,"#7b8db5",3);
+  c.beginPath();c.roundRect(-48,-48,96,96,20);xaFillShade(c,"#4cc9f0",-48,48,-48,48,"rgba(20,60,120,.22)","rgba(255,255,255,.35)");xaStroke(c,4);
+  xaRR(c,-36,-34,72,56,10,"#14203a",0);c.fillStyle="rgba(255,255,255,.08)";c.fillRect(-36,-34,72,10);
+  const bl=Math.sin(T*1.3)>.97;c.fillStyle="#9ff7ff";if(bl){c.fillRect(-22,-12,14,4);c.fillRect(8,-12,14,4)}else{xaRR(c,-22,-20,14,16,4,"#9ff7ff",0);xaRR(c,8,-20,14,16,4,"#9ff7ff",0)}
+  c.strokeStyle="#9ff7ff";c.lineWidth=4;c.beginPath();c.arc(0,4,10,.2,Math.PI-.2);c.stroke();
+  c.fillStyle="rgba(255,120,160,.55)";c.beginPath();c.arc(-30,30,5,0,7);c.arc(30,30,5,0,7);c.fill();c.restore()}
+
+/* ---- maze ---- */
+function ttWall(px,py,s,k){const c=g;c.fillStyle="rgba(0,0,0,.35)";c.beginPath();c.roundRect(px+5,py+8,s-8,s-8,9);c.fill();
+  c.beginPath();c.roundRect(px+3,py+3,s-6,s-6,9);const gr=c.createLinearGradient(0,py,0,py+s);gr.addColorStop(0,"#4a5d94");gr.addColorStop(1,"#2e3b66");c.fillStyle=gr;c.fill();c.lineWidth=2.5;c.strokeStyle="#151d36";c.stroke();
+  c.fillStyle="rgba(255,255,255,.12)";c.fillRect(px+8,py+6,s-16,4);
+  for(let r=0;r<3;r++){xaRR(c,px+10,py+16+r*15,s-20,10,3,"#1a2446",0);const on=(k+r)%3!==0;c.fillStyle=on?(r===1?"#22c3a6":"#4cc9f0"):"#3c4a72";c.beginPath();c.arc(px+s-16,py+21+r*15,2.6,0,7);c.fill();
+    c.fillStyle="rgba(160,190,255,.25)";for(let q=0;q<3;q++)c.fillRect(px+14+q*7,py+19+r*15,4,4)}}
+function ttFloor(px,py,s,x,y){const c=g;c.beginPath();c.roundRect(px+3,py+3,s-6,s-6,9);const gr=c.createLinearGradient(px,py,px+s,py+s);gr.addColorStop(0,(x+y)%2?"#f2faff":"#e4f3fd");gr.addColorStop(1,(x+y)%2?"#dcedf9":"#d2e7f6");c.fillStyle=gr;c.fill();
+  c.lineWidth=1.5;c.strokeStyle="rgba(76,140,200,.35)";c.stroke();c.fillStyle="rgba(76,140,200,.3)";[[9,9],[s-9,9],[9,s-9],[s-9,s-9]].forEach(([a,b])=>{c.beginPath();c.arc(px+a,py+b,2,0,7);c.fill()})}
+function ttCoin(x,y,T){const c=g,sq=1;xaGlow(c,x,y,26,"rgba(255,210,80,.45)");c.save();c.translate(x,y);c.scale(sq,1);
+  c.beginPath();c.arc(0,0,14,0,7);c.fillStyle="#e09a00";c.fill();xaStroke(c,3);c.beginPath();c.arc(-1,-1,10,0,7);c.fillStyle="#ffc93c";c.fill();c.strokeStyle="#c98400";c.lineWidth=2;c.stroke();
+  c.fillStyle="rgba(255,255,255,.6)";c.beginPath();c.ellipse(-5,-5,3,5,.5,0,7);c.fill();c.restore();if(sq>.55)txt("$",x-1,y+5,14,"#9a6500","center")}
+function drawMaze(){const c=g,T=performance.now()/1000;ttBoard("#1d2850","#121a35","rgba(76,201,240,.10)",11);
+  MZ.map.forEach((r,y)=>r.forEach((ch,x)=>{const px=MX+x*CS,py=MY+y*CS;if(ch==="#")ttWall(px,py,CS,x*3+y);else ttFloor(px,py,CS,x,y)}));
+  MZ.map.forEach((r,y)=>r.forEach((ch,x)=>{const px=MX+x*CS,py=MY+y*CS,cx=px+CS/2,cy=py+CS/2;
+    if(ch==="*"){const b=Math.sin(T*2.5)*3;xaGlow(c,cx,cy,40,"rgba(255,215,90,.55)");c.save();c.translate(cx,cy+b);c.rotate(Math.sin(T*1.5)*.08);xaStarPath(c,0,0,25,5);xaFillShade(c,"#ffc93c",-25,25,-25,25,"rgba(220,130,0,.3)","rgba(255,255,255,.45)");xaStroke(c,3);c.restore()}
+    if(MZ.coins.has(x+","+y))ttCoin(cx,cy,T+x)}));
+  const rx=MX+MZ.x*CS+CS/2,ry=MY+MZ.y*CS+CS/2;c.fillStyle="rgba(0,0,0,.2)";c.beginPath();c.ellipse(rx,ry+28,22,5,0,0,7);c.fill();pixC(rx,ry,.5);
+  if(MZ.res&&MZ.res.bonk){const[bx,by]=MZ.bonk||[MZ.x,MZ.y];const sx=MX+bx*CS+CS/2,sy=MY+by*CS+CS/2;c.save();c.translate((rx+sx)/2,(ry+sy)/2);c.fillStyle="#ffc93c";xaStarPath(c,0,0,16,8);c.fill();xaStroke(c,2.5);c.restore();
+    ttLabel("Bonk!",rx+(rx>560?-24:24),ry-(ry<80?-48:30),15,"#ffe3e3",rx>560?"right":"left")}
+  const L=LV[cur],steps=MZ.prog.reduce((a,b)=>a+b.n,0);
+  chips([`Blocks: ${MZ.prog.length}${L.max<99?" of "+L.max:""}`,`Steps: ${steps}`].concat(MZ.res?[MZ.res.star?"Made it!":MZ.res.bonk?"Bumped a wall. Fix the bug!":"Ran out of steps before the star"]:[]))}
+
+/* ---- secret codes ---- */
+function ttScreen(x,y,w,h,lab,body,fill,tc,fs){const c=g;c.fillStyle="rgba(0,0,0,.25)";c.beginPath();c.roundRect(x+4,y+7,w,h,16);c.fill();
+  xaRR(c,x,y,w,h,16,"#5a6278",3);c.beginPath();c.roundRect(x+8,y+8,w-16,h-16,10);c.fillStyle=fill;c.fill();c.lineWidth=2;c.strokeStyle=XA_INK;c.stroke();
+  c.save();c.clip();c.fillStyle="rgba(255,255,255,.12)";c.beginPath();c.moveTo(x+8,y+8);c.lineTo(x+w*.45,y+8);c.lineTo(x+w*.3,y+h);c.lineTo(x+8,y+h);c.closePath();c.fill();c.restore();
+  txt(body,x+w/2,y+h/2+fs*.36,fs,tc,"center","Fredoka");ttLabel(lab,x+14,y-6,14,"#fffdf5")}
+function drawCode(){const c=g,T=performance.now()/1000;const bg=c.createLinearGradient(0,0,0,400);bg.addColorStop(0,"#33256e");bg.addColorStop(1,"#1d1545");c.fillStyle=bg;c.fillRect(0,0,640,400);xaStars(c,640,400,60,T,5);
+  const cx=170,cy=210;c.fillStyle="rgba(0,0,0,.3)";c.beginPath();c.arc(cx+5,cy+9,152,0,7);c.fill();
+  c.beginPath();c.arc(cx,cy,150,0,7);const og=c.createRadialGradient(cx-50,cy-60,20,cx,cy,150);og.addColorStop(0,"#ffe08a");og.addColorStop(1,"#f5a623");c.fillStyle=og;c.fill();c.lineWidth=5;c.strokeStyle=XA_INK;c.stroke();
+  c.save();c.translate(cx,cy);c.rotate(-CZ.sh*2*Math.PI/26*0);c.beginPath();c.arc(0,0,108,0,7);const ig=c.createRadialGradient(-30,-40,10,0,0,108);ig.addColorStop(0,"#ffffff");ig.addColorStop(1,"#e7e9f5");c.fillStyle=ig;c.fill();c.lineWidth=4;c.stroke();c.restore();
+  for(let k=0;k<26;k++){const a=-Math.PI/2+k*2*Math.PI/26+Math.PI/26;c.strokeStyle="rgba(31,42,68,.35)";c.lineWidth=1.5;c.beginPath();c.moveTo(cx+Math.cos(a)*110,cy+Math.sin(a)*110);c.lineTo(cx+Math.cos(a)*148,cy+Math.sin(a)*148);c.stroke();
+    c.beginPath();c.moveTo(cx+Math.cos(a)*68,cy+Math.sin(a)*68);c.lineTo(cx+Math.cos(a)*106,cy+Math.sin(a)*106);c.strokeStyle="rgba(31,42,68,.15)";c.stroke()}
+  for(let k=0;k<26;k++){const a=-Math.PI/2+k*2*Math.PI/26;txt(AB[k],cx+Math.cos(a)*129,cy+Math.sin(a)*129+7,17,XA_INK,"center","Fredoka");txt(AB[(k-CZ.sh+26)%26],cx+Math.cos(a)*87,cy+Math.sin(a)*87+7,17,k===0?"#e03b5a":XA_INK,"center","Fredoka")}
+  c.beginPath();c.arc(cx,cy,66,0,7);const hg=c.createRadialGradient(cx-20,cy-24,6,cx,cy,66);hg.addColorStop(0,"#9d85ff");hg.addColorStop(1,"#5b3fd6");c.fillStyle=hg;c.fill();c.lineWidth=4;c.strokeStyle=XA_INK;c.stroke();
+  [0,1,2,3].forEach(k=>{const a=k*Math.PI/2+Math.PI/4;c.beginPath();c.arc(cx+Math.cos(a)*54,cy+Math.sin(a)*54,3.5,0,7);c.fillStyle="#cfc4ff";c.fill()});
+  txt("outer: secret",cx,cy-4,13,"#fff","center");txt("inner: real",cx,cy+14,13,"#fff","center");
+  c.beginPath();c.moveTo(cx,cy-104);c.lineTo(cx-9,cy-120);c.lineTo(cx+9,cy-120);c.closePath();c.fillStyle="#e03b5a";c.fill();xaStroke(c,2);
+  const dec=shiftTxt(CZ.msg,-CZ.sh),ok=dec===CZ.ans,fs=CZ.msg.length>10?22:34;
+  ttScreen(340,74,280,84,"Secret message",CZ.msg,"#241a52","#b6ffde",fs);
+  ttScreen(340,214,280,84,"Decoded",dec,ok?"#22c3a6":"#fffdf5",ok?"#fff":XA_INK,fs);
+  if(ok){c.save();c.translate(604,214);c.beginPath();c.arc(0,0,16,0,7);c.fillStyle="#22c3a6";c.fill();xaStroke(c,3);txt("✓",0,6,18,"#fff","center");c.restore()}
+  if(cur===5){const cnt={};CZ.msg.replace(/[A-Z]/g,ch=>cnt[ch]=(cnt[ch]||0)+1);const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3);ttLabel("Most common: "+top.map(([ch,n])=>ch+"×"+n).join("  "),340,346,16,"#ffe9a8")}
+  chips([`Shift: ${CZ.sh}`,ok?"Message cracked!":"Keep spinning"])}
+
+/* ---- binary bulbs ---- */
+function ttBulb(cx,w,o,T){const c=g,R=w*.38,cy=115;
+  if(o){xaGlow(c,cx,cy,w*.95,"rgba(255,214,90,.55)");c.save();c.translate(cx,cy);c.rotate(T*.4);c.strokeStyle="rgba(255,220,120,.55)";c.lineWidth=3;for(let k=0;k<8;k++){c.rotate(Math.PI/4);c.beginPath();c.moveTo(R+8,0);c.lineTo(R+18,0);c.stroke()}c.restore()}
+  c.beginPath();c.arc(cx,cy,R,Math.PI*.78,Math.PI*2.22);c.lineTo(cx+R*.42,cy+R*1.02);c.lineTo(cx-R*.42,cy+R*1.02);c.closePath();
+  const gr=c.createRadialGradient(cx-R*.35,cy-R*.4,2,cx,cy,R*1.2);if(o){gr.addColorStop(0,"#fffbe0");gr.addColorStop(.6,"#ffe066");gr.addColorStop(1,"#ffbf2e")}else{gr.addColorStop(0,"#8d97b5");gr.addColorStop(1,"#4b5575")}c.fillStyle=gr;c.fill();c.lineWidth=4;c.strokeStyle=XA_INK;c.stroke();
+  c.strokeStyle=o?"#ff8c1a":"#2e3550";c.lineWidth=2.5;c.beginPath();c.moveTo(cx-R*.25,cy+R*.95);c.lineTo(cx-R*.25,cy);c.lineTo(cx-R*.12,cy-R*.18);c.lineTo(cx,cy);c.lineTo(cx+R*.12,cy-R*.18);c.lineTo(cx+R*.25,cy);c.lineTo(cx+R*.25,cy+R*.95);c.stroke();
+  c.fillStyle="rgba(255,255,255,.55)";c.beginPath();c.ellipse(cx-R*.45,cy-R*.35,R*.12,R*.26,.5,0,7);c.fill();
+  const by=cy+R*1.02;for(let k=0;k<3;k++){xaRR(c,cx-w*.2,by+k*w*.09,w*.4,w*.1,4,k%2?"#aab3c9":"#c9d0e0",2.5)}
+  c.beginPath();c.moveTo(cx-w*.12,by+w*.27);c.lineTo(cx+w*.12,by+w*.27);c.lineTo(cx+w*.05,by+w*.34);c.lineTo(cx-w*.05,by+w*.34);c.closePath();c.fillStyle="#5a6278";c.fill();xaStroke(c,2.5)}
+function drawBin(){const c=g,T=performance.now()/1000,v=bval();ttBoard("#202a4c","#141b33","rgba(255,201,60,.06)",8);
+  c.strokeStyle="#3a4568";c.lineWidth=6;c.beginPath();c.moveTo(20,40);c.lineTo(620,40);c.stroke();c.strokeStyle="#0e1428";c.lineWidth=2;c.stroke();
+  bulbRects().forEach(([x,w],i)=>{const cx=x+w/2;c.strokeStyle="#0e1428";c.lineWidth=3;c.beginPath();c.moveTo(cx,40);c.lineTo(cx,115-w*.38);c.stroke()});
+  bulbRects().forEach(([x,w],i)=>{const o=BN.on[i],cx=x+w/2;ttBulb(cx,w,o,T);
+    const pw=Math.max(46,w*.7);c.beginPath();c.roundRect(cx-pw/2,222,pw,40,8);xaFillShade(c,"#e3b55a",cx-pw/2,cx+pw/2,222,262,"rgba(150,90,0,.25)","rgba(255,255,255,.4)");xaStroke(c,3);
+    [cx-pw/2+6,cx+pw/2-6].forEach(sx=>{c.beginPath();c.arc(sx,242,2.2,0,7);c.fillStyle="#8a5a10";c.fill()});
+    txt(2**(BN.n-1-i)+"",cx,250,24,XA_INK,"center","Fredoka");
+    xaRR(c,cx-17,274,34,30,8,o?"#ffc93c":"#2b3352",2.5);txt(o?"1":"0",cx,297,22,o?XA_INK:"#8a93ad","center","Fredoka")});
+  c.fillStyle="rgba(0,0,0,.3)";c.beginPath();c.roundRect(234,324,180,58,14);c.fill();xaRR(c,230,318,180,58,14,"#3a4256",3);xaRR(c,240,326,160,42,8,"#0c1a14",2);
+  txt("= "+v,320,359,32,"#6dffb0","center","Fredoka");
+  if(cur===8)ttLabel(v>=1&&v<=26?"Letter: "+AB[v-1]:"Letter: none",620,386,17,"#ffe9a8","right");
+  chips([`Binary: ${BN.on.join("")}`,`Number: ${v}`])}
+
+/* ---- pixel studio ---- */
+function ttFrame(x,y,w,h,lab){const c=g;c.fillStyle="rgba(31,42,68,.16)";c.beginPath();c.roundRect(x-6,y+2,w+16,h+16,8);c.fill();
+  c.beginPath();c.roundRect(x-9,y-9,w+18,h+18,8);xaFillShade(c,"#c98a4b",x-9,x+w+9,y-9,y+h+9,"rgba(90,40,0,.22)","rgba(255,255,255,.25)");c.lineWidth=3;c.strokeStyle=XA_INK;c.stroke();
+  if(lab)ttLabel(lab,x-4,y-6,14,"#fffdf5")}
+function drawPix(){const c=g;const wg=c.createLinearGradient(0,0,0,400);wg.addColorStop(0,"#fff4f2");wg.addColorStop(1,"#ffe4e0");c.fillStyle=wg;c.fillRect(0,0,640,400);
+  c.fillStyle="rgba(255,150,150,.12)";for(let y=12;y<400;y+=24)for(let x=(y/24%2)*12;x<640;x+=24)c.fillRect(x,y,6,6);
+  const tx=380;
+  if(cur===11&&PX.play){ttFrame(PXO,PYO,PS*8,PS*8,"Playing!");const fr=Math.floor(PX.ph*2)%2?PX.g:grid(ART.open);gridDraw(fr,PXO,PYO,PS)}
+  else{ttFrame(PXO,PYO,PS*8,PS*8,cur===11?"Frame 2 (paint here)":"Your canvas");gridDraw(PX.g,PXO,PYO,PS);if(hintUsed)PX.g.forEach((r,y)=>r.forEach((v,x)=>{if(v===PX.tgt[y][x])return;const X=PXO+(x+.5)*PS,Y=PYO+(y+.5)*PS;c.beginPath();c.arc(X,Y,PS*.24,0,7);c.lineWidth=5;c.strokeStyle="#fff";c.stroke();c.lineWidth=2.5;c.strokeStyle="#c2185b";c.stroke()}))}
+  if(cur===10){ttFrame(tx,PYO,240,240,"Number grid");gridDraw(PX.tgt,tx,PYO,30,true);xaRR(c,tx-4,PYO+250,250,36,10,"#fffdf5",2.5);[1,2,3].forEach((cc,k)=>{cellDraw(tx+6+k*80,PYO+256,24,cc);g.lineWidth=2;g.strokeStyle=XA_INK;g.strokeRect(tx+6+k*80,PYO+256,24,24);txt("= "+cc,tx+36+k*80,PYO+275,16)})}
+  else if(cur===11){ttFrame(tx,PYO,144,144,"Frame 1");gridDraw(grid(ART.open),tx,PYO,18);ttFrame(tx,PYO+180,144,144,"Target frame 2");gridDraw(PX.tgt,tx,PYO+180,18)}
+  else{ttFrame(tx,PYO,240,240,"Target");gridDraw(PX.tgt,tx,PYO,30)}
+  const pr=right();if(cur!==11){const px=tx+120,py=PYO+316;pixC(px+90,py-6,.36);}
+  chips([`Matching pixels: ${pr} of 64`,`Painting with: ${["eraser","red","white","yellow","dark"][PX.col]}`])}
+
+/* ---- logic gates ---- */
+function wire(x1,y1,x2,y2,on,f){const c=g,mx=x1+(x2-x1)*(f||.5);c.lineJoin="round";c.lineCap="round";
+  c.beginPath();c.moveTo(x1,y1);c.lineTo(mx,y1);c.lineTo(mx,y2);c.lineTo(x2,y2);c.strokeStyle="#0a1220";c.lineWidth=on?10:8;c.stroke();
+  c.strokeStyle=on?"#ffc93c":"#7d8aa3";c.lineWidth=on?6:4;c.stroke();
+  if(on){c.save();c.setLineDash([4,14]);c.lineDashOffset=-performance.now()/40;c.strokeStyle="#fff6c8";c.lineWidth=3;c.stroke();c.restore()}}
+function ttChip(q,on){const c=g,x=q.x-40,y=q.y-26;c.fillStyle="#9aa4bf";for(let k=0;k<4;k++){c.fillRect(x+10+k*18,y-7,6,8);c.fillRect(x+10+k*18,y+51,6,8)}
+  c.fillStyle="rgba(0,0,0,.35)";c.beginPath();c.roundRect(x+3,y+6,80,52,10);c.fill();
+  c.beginPath();c.roundRect(x,y,80,52,10);const gr=c.createLinearGradient(0,y,0,y+52);gr.addColorStop(0,on?"#3a8f68":"#33435e");gr.addColorStop(1,on?"#22694a":"#1f2a40");c.fillStyle=gr;c.fill();c.lineWidth=3;c.strokeStyle="#0a1220";c.stroke();
+  c.beginPath();c.arc(x+10,y+10,3.5,0,7);c.fillStyle="rgba(255,255,255,.3)";c.fill();c.fillStyle="rgba(255,255,255,.1)";c.fillRect(x+4,y+4,72,6);
+  txt(q.t,q.x,q.y+7,18,"#fff","center","Fredoka");if(on){c.beginPath();c.arc(x+70,y+10,3.5,0,7);c.fillStyle="#7dffb5";c.fill()}}
+function ttLamp(l,on,T){const c=g,x=l.x,y=l.y;if(on){xaGlow(c,x,y,58,"rgba(255,214,90,.6)")}
+  c.beginPath();c.arc(x,y,26,0,7);const gr=c.createRadialGradient(x-8,y-9,2,x,y,28);if(on){gr.addColorStop(0,"#fffbe0");gr.addColorStop(1,"#ffbf2e")}else{gr.addColorStop(0,"#5a6a88");gr.addColorStop(1,"#2c3850")}c.fillStyle=gr;c.fill();c.lineWidth=3;c.strokeStyle="#0a1220";c.stroke();
+  c.lineWidth=2;c.strokeStyle="rgba(255,255,255,.6)";c.beginPath();c.arc(x,y,30,Math.PI*1.05,Math.PI*1.45);c.stroke();
+  c.fillStyle="rgba(255,255,255,.5)";c.beginPath();c.ellipse(x-9,y-9,4,7,.6,0,7);c.fill();
+  const n=l.n;c.save();c.translate(x,y);c.strokeStyle=on?"#a35a00":"#9aa8c4";c.fillStyle=on?"#a35a00":"#9aa8c4";c.lineWidth=2.5;
+  if(/door/i.test(n)){c.strokeRect(-8,-12,16,22);c.beginPath();c.arc(4,0,1.8,0,7);c.fill()}
+  else if(/bell/i.test(n)){c.beginPath();c.moveTo(-10,6);c.quadraticCurveTo(-9,-12,0,-12);c.quadraticCurveTo(9,-12,10,6);c.closePath();c.stroke();c.beginPath();c.arc(0,9,2.5,0,7);c.fill()}
+  else if(/safe|lock/i.test(n)){c.strokeRect(-9,-3,18,14);c.beginPath();c.arc(0,-3,6,Math.PI,0);c.stroke()}
+  else{c.beginPath();c.arc(0,-2,8,0,7);c.stroke();c.beginPath();c.moveTo(-4,9);c.lineTo(4,9);c.stroke()}c.restore();
+  ttLabel(n,x,y+58,14,on?"#ffe9a8":"#e9eef8","center")}
+function ttSwitch(y,on,lab){const c=g;xaRR(c,22,y-30,84,60,12,"#2b3650",2.5);c.fillStyle="rgba(255,255,255,.06)";c.fillRect(26,y-26,76,8);
+  c.beginPath();c.roundRect(30,y-18,66,36,18);c.fillStyle=on?"#22c3a6":"#55607e";c.fill();c.lineWidth=3;c.strokeStyle="#0a1220";c.stroke();
+  if(on){c.fillStyle="rgba(255,255,255,.25)";c.fillRect(38,y-12,22,6)}
+  const kx=on?78:48;c.beginPath();c.arc(kx,y,14,0,7);const gr=c.createRadialGradient(kx-4,y-5,1,kx,y,15);gr.addColorStop(0,"#fff");gr.addColorStop(1,"#cfd6e4");c.fillStyle=gr;c.fill();c.lineWidth=2.5;c.stroke();
+  xaRR(c,48,y-50,30,22,7,"#fffdf5",2.5);txt(lab,63,y-33,16,XA_INK,"center","Fredoka")}
+function drawGate(){const c=g,T=performance.now()/1000;const bg=c.createLinearGradient(0,0,0,400);bg.addColorStop(0,"#16314a");bg.addColorStop(1,"#0f2133");c.fillStyle=bg;c.fillRect(0,0,640,400);
+  c.fillStyle="rgba(120,220,200,.07)";for(let y=10;y<400;y+=20)for(let x=10;x<640;x+=20)c.fillRect(x-1,y-1,2,2);
+  [[14,384],[626,384],[626,52]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,7,0,7);c.fillStyle="#c9a24a";c.fill();c.beginPath();c.arc(x,y,3,0,7);c.fillStyle="#0f2133";c.fill()});
+  const swY=k=>GT.ns===2?[120,290][k]:[90,215,340][k],src=id=>{if(id.length===1){const k="ABC".indexOf(id);return[96,swY(k)]}const q=GT.gates.find(z=>z.id===id);return[q.x+40,q.y]};
+  GT.gates.forEach(q=>{q.in.forEach((id,k)=>{const[sx,sy]=src(id),iy=q.in.length===1?q.y:q.y+(k?12:-12);wire(sx,sy,q.x-40,iy,gv(id),k?.62:.38)})});
+  GT.lamps.forEach(l=>{const[sx,sy]=src(l.in);wire(sx,sy,l.x-26,l.y,gv(l.in))});
+  for(let k=0;k<GT.ns;k++)ttSwitch(swY(k),GT.sw[k],"ABC"[k]);
+  GT.gates.forEach(q=>ttChip(q,gv(q.id)));
+  GT.lamps.forEach((l,i)=>ttLamp(l,lampOn(i),T));
+  const ways=Object.keys(GT.seen).filter(k=>k.startsWith("w")).map(k=>k.slice(1).split("").map((v,i)=>"ABC"[i]+(v==="1"?" on":" off")).join(", "));
+  ttLabel(ways.length?"Ways found: "+ways.length:"Flip the switches to send power through the gates!",140,30,15);
+  chips(ways.length?ways.slice(0,4):["Yellow wire = ON"])}
+
+/* ---- cyber safe ---- */
+function ttCyberBg(){const c=g;const bg=c.createLinearGradient(0,0,640,400);bg.addColorStop(0,"#2a1b5e");bg.addColorStop(1,"#150f36");c.fillStyle=bg;c.fillRect(0,0,640,400);
+  c.strokeStyle="rgba(150,120,255,.08)";c.lineWidth=2;for(let x=-400;x<640;x+=36){c.beginPath();c.moveTo(x,0);c.lineTo(x+400,400);c.stroke()}}
+function ttShield(x,y,s,col){const c=g;c.save();c.translate(x,y);c.scale(s,s);c.beginPath();c.moveTo(0,-26);c.lineTo(22,-18);c.quadraticCurveTo(22,14,0,28);c.quadraticCurveTo(-22,14,-22,-18);c.closePath();
+  xaFillShade(c,col,-22,22,-26,28,"rgba(0,0,0,.15)","rgba(255,255,255,.35)");xaStroke(c,3);c.strokeStyle="#fff";c.lineWidth=4;c.beginPath();c.moveTo(-9,0);c.lineTo(-2,8);c.lineTo(10,-8);c.stroke();c.restore()}
+function drawCyber(){const c=g,T=performance.now()/1000;ttCyberBg();
+  if(cur===15){const sec=pinSecs(),n=Math.pow(CY.let?36:10,CY.len);
+    c.fillStyle="rgba(0,0,0,.3)";c.beginPath();c.roundRect(46,48,560,110,18);c.fill();c.beginPath();c.roundRect(40,40,560,110,18);const mg=c.createLinearGradient(0,40,0,150);mg.addColorStop(0,"#8f9ab5");mg.addColorStop(1,"#5d6886");c.fillStyle=mg;c.fill();c.lineWidth=3;c.strokeStyle=XA_INK;c.stroke();
+    [[54,54],[586,54],[54,136],[586,136]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,4,0,7);c.fillStyle="#c9d0e0";c.fill();xaStroke(c,1.5)});
+    for(let k=0;k<CY.len;k++){xaRR(c,60+k*66,62,56,66,10,"#0c1a14",3);c.fillStyle="rgba(109,255,176,.08)";c.fillRect(64+k*66,66,48,10);txt(CY.let&&k%2?"K":"7",88+k*66,106,30,"#6dffb0","center","Fredoka")}
+    const lx=548;c.beginPath();c.arc(lx,95,26,0,7);c.fillStyle="#3a4256";c.fill();xaStroke(c,3);c.save();c.translate(lx,95);c.rotate(T*.6);for(let k=0;k<12;k++){c.rotate(Math.PI/6);c.fillStyle="#c9d0e0";c.fillRect(-1.5,-22,3,6)}c.restore();c.beginPath();c.arc(lx,95,11,0,7);c.fillStyle="#c9d0e0";c.fill();xaStroke(c,2.5);
+    txt("Possible PINs: "+n.toLocaleString("en-US"),40,200,22,"#fff");txt("Robot needs up to: "+human(sec),40,240,22,"#ffc93c");
+    const f=Math.min(1,Math.log10(sec+1)/9);xaRR(c,40,280,560,34,17,"#2b1f63",3);c.beginPath();c.roundRect(40,280,Math.max(34,560*f),34,17);const col=sec>31536000?"#22c3a6":sec>3600?"#ffc93c":"#ff6b6b";xaFillShade(c,col,40,600,280,314,0,0);c.save();c.clip();c.fillStyle="rgba(255,255,255,.3)";c.fillRect(40,284,560,8);c.restore();xaStroke(c,3);
+    [[3601,"1 hour"],[31536001,"1 year"]].forEach(([s,lab])=>{const x=40+560*Math.log10(s)/9;c.strokeStyle="rgba(255,255,255,.6)";c.lineWidth=2;c.setLineDash([4,4]);c.beginPath();c.moveTo(x,276);c.lineTo(x,318);c.stroke();c.setLineDash([]);ttLabel(lab,x,346,13,"#e9e2ff","center")});
+    if(sec>31536000)ttShield(570,226,.9,"#22c3a6");
+    chips([`Length: ${CY.len}`,CY.let?"Digits and letters (36 choices)":"Digits only (10 choices)"]);return}
+  if(cur===16){const pw=CY.words.join("-")+(CY.num?"7":"")+(CY.sym?"!":""),sc=pwScore();
+    c.fillStyle="rgba(0,0,0,.3)";c.beginPath();c.roundRect(34,56,580,70,16);c.fill();xaRR(c,30,50,580,70,16,"#fff",3);
+    c.beginPath();c.arc(64,85,16,0,7);c.fillStyle="#efeaff";c.fill();c.save();c.translate(64,85);c.strokeStyle="#7b5cff";c.lineWidth=3;c.beginPath();c.arc(0,-3,6,Math.PI,0);c.stroke();c.fillStyle="#7b5cff";c.fillRect(-8,-3,16,12);c.restore();
+    txt(pw||"Tap words to build your password",92,95,pw.length>32?15:21,pw?XA_INK:"#9a9aae","left","Fredoka");
+    const L=["Very weak","Weak","Okay","Strong","Super strong"],C=["#ff6b6b","#ff6b6b","#ff9f1c","#ffc93c","#22c3a6"];txt("Strength: "+L[sc],30,154,20,"#fff","left","Fredoka");
+    xaRR(c,30,166,580,40,20,"#2b1f63",3);for(let k=1;k<5;k++){c.fillStyle="rgba(255,255,255,.12)";c.fillRect(30+580*k/5-1,170,2,32)}
+    c.beginPath();c.roundRect(30,166,Math.max(40,580*(sc+1)/5),40,20);xaFillShade(c,C[sc],30,610,166,206,0,0);c.save();c.clip();c.fillStyle="rgba(255,255,255,.3)";c.fillRect(30,171,580,9);c.restore();xaStroke(c,3);
+    if(sc>=3)ttShield(590,150,.7,"#22c3a6");
+    if(pwPersonal())ttLabel("Uh oh: Pixel is my name! Hackers guess names first.",30,262,15,"#ffd6ea");
+    txt("Words: "+new Set(CY.words).size+"   Number: "+(CY.num?"yes":"no")+"   Symbol: "+(CY.sym?"yes":"no"),30,300,17,"#fff");chips([L[sc]]);return}
+  MSG.forEach((m,k)=>{const y=20+k*62,mk=CY.mark[k],fill=mk===null?"#fff":mk?"#d7f7ec":"#ffe0e0";
+    c.fillStyle="rgba(0,0,0,.28)";c.beginPath();c.roundRect(24,y+5,596,52,14);c.fill();
+    c.beginPath();c.roundRect(20,y,596,52,14);c.fillStyle=fill;c.fill();c.lineWidth=3;c.strokeStyle=XA_INK;c.stroke();
+    c.beginPath();c.moveTo(34,y+52);c.lineTo(30,y+60);c.lineTo(46,y+52);c.fillStyle=fill;c.fill();
+    const ic=mk===null?"#c9c2ea":mk?"#22c3a6":"#ff6b6b";c.beginPath();c.arc(44,y+26,14,0,7);c.fillStyle=ic;c.fill();xaStroke(c,2);
+    c.save();c.translate(44,y+26);c.strokeStyle="#fff";c.lineWidth=2;c.strokeRect(-8,-6,16,12);c.beginPath();c.moveTo(-8,-6);c.lineTo(0,1);c.lineTo(8,-6);c.stroke();c.restore();
+    txt((k+1)+". "+m.t,66,y+32,m.t.length>56?13:15,XA_INK);
+    if(CY.checked){const ok=mk===m.ok;c.beginPath();c.arc(604,y+8,12,0,7);c.fillStyle=ok?"#22c3a6":"#ff6b6b";c.fill();xaStroke(c,2);txt(ok?"✓":"✗",604,y+13,15,"#fff","center")}});
+  chips(CY.checked?[`Correct: ${MSG.filter((m,i)=>CY.mark[i]===m.ok).length} of ${MSG.length}`]:[`Marked: ${CY.mark.filter(x=>x!==null).length} of ${MSG.length}`])}
+/* an Expedition stage, opened by Mission Control */
+if(/^#exp=/.test(location.hash)){$("home").hidden=true;for(const f of["art","stage","tech"]){const s=document.createElement("script");s.src=`../expeditions/${f}.js`;s.async=false;document.body.append(s)}}
+</script>
+</body>
+</html>

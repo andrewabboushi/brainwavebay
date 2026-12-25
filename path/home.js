@@ -6,9 +6,9 @@ const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"
 const PLACES = [
   { id: "science", src: "science/index.html", art: "fizz", per: 3, badges: ["Colour Wizard", "Reaction Ranger", "Green Thumb", "Gravity Guru", "Magnet Master", "Weather Watcher"] },
   { id: "engineering", src: "build/index.html", art: "gizmo", per: 3, badges: ["Bridge Boss", "Sky Pilot", "Spark Master", "Gear Guru", "Lever Legend", "Launch Captain"] },
-  { id: "math", src: "math/index.html", art: "numi", per: 3, badges: ["Peak Climber", "Frog Hopper", "Shop Star", "Time Keeper", "Pattern Spotter", "Field Master"] },
+  { id: "math", src: "math/index.html", art: "numi", per: 3, badges: ["Peak Climber", "Fraction Hopper", "Change Champion", "Time Keeper", "Pattern Finder", "Area Ace"] },
   { id: "tech", src: "tech/index.html", art: "pixel", per: 3, badges: ["Code Captain", "Code Cracker", "Bit Boss", "Pixel Artist", "Logic Legend", "Cyber Hero"] },
-  { id: "robot-lab", src: "robot/index.html", art: "bolt", per: 3, badges: ["Arm Ace", "Balance Boss", "Rover Ranger", "Sensor Scout", "Helper Hero", "Rule Maker"] },
+  { id: "robot-lab", src: "robot/index.html", art: "bolt", per: 3, badges: ["Arm Ace", "Motor Master", "Rover Ranger", "Sensor Sleuth", "Helping Hand", "Robot Teacher"] },
   { id: "garage", n: "The Garage", src: "garage/index.html", key: "garage1", art: "rev", per: 6, col: "#2f6fd0", badges: ["Gas Master", "Electric Expert", "Hybrid Hero", "Bike Boss", "Road Captain", "Field Boss"] },
   { id: "launch-pad", n: "Launch Pad", src: "expeditions/index.html", key: "expeditions1", art: "rocket", per: 5, col: "#c1440e", badges: ["Mars Patch", "Volcano Patch", "Storm Patch", "Rainforest Patch", "Space Patch", "Deep Sea Patch"] },
   { id: "schoolhouse", n: "Schoolhouse", src: "school/index.html", key: "schoolhouse1" },

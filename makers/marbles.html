@@ -461,13 +461,13 @@ const sky=(()=>{const S=small()?1:1.5,[c,g]=P3.cnv(1536*S,512*S),u=1536*S/36,X=x
 function setPlace(k,first){place=k;const L=LOOK[k];wallM.map=wallTex(k);wallM.needsUpdate=true;sideM.color.set(L.bg);scene.background=new G.Color(L.bg);sun.color.set(L.sun[0]);sun.intensity=L.sun[1];hemi.color.set(L.hemi[0]);hemi.groundColor.set(L.hemi[1]);hemi.intensity=L.hemi[2];fill.color.set(L.fill[0]);fill.intensity=L.fill[1];scene.environmentIntensity=L.env;P3.U.glow.value=L.glow;for(const m of P3.M.marb)m.emissiveIntensity=L.marb;beam.visible=k==="day";sky.visible=k==="night";
   for(const b of $("where").children)b.setAttribute("aria-pressed",b.dataset.k===k);if(!first){keepDraft();changed(true);if(mode==="play")roll()}need=3}
 /* ---------- the camera: looks straight at the wall from a little above ---------- */
-const cam=new G.PerspectiveCamera(60,1,.1,90),flatCam=new G.PerspectiveCamera();flatCam.matrixAutoUpdate=true;let W=1,H=1,V={x:0,y:4,w:18,h:9,z:1,px:0,py:0,man:false},need=3;
+const cam=new G.PerspectiveCamera(60,1,.1,90),flatCam=new G.PerspectiveCamera();flatCam.matrixAutoUpdate=true;let W=1,H=1,V={x:0,y:4,w:18,h:9,z:1,px:0,py:0,man:false},need=3,ease=0;
 function fit(){const a=W/H,bh=mode==="play"||demo?(a<1?10.4:10.1):8.95;let h=a<1.15?bh:Math.max(bh,17.9/a);h/=V.z;V.h=h;V.w=h*a;const mxX=Math.max(0,9.1-V.w/2),top=8.55,lo=mode==="play"||demo?-1.6:-.42;V.px=MS.clamp(V.px,-mxX,mxX);const full=h>=top-lo,y0=full?top-h/2:MS.clamp(V.py||(lo+h/2),lo+h/2,top-h/2);V.x=V.px;V.y=y0;if(!full)V.py=y0;place3();need=2}
 /* where the view starts: the whole wall, or on a tall screen the part with the first machine */
 function home(){const m=parts.find(p=>p.t==="machine");V.man=false;V.z=1;V.py=0;fit();V.px=W/H<1.15&&m?m.x+m.f*(V.w/2-1.3):0;fit()}
 function place3(){const D=24,up=1.7,n=1,k=n/D,c=flatCam;c.position.set(V.x,V.y+up,PZ+D);c.rotation.set(0,0,0);c.near=n;c.far=60;c.projectionMatrix.makePerspective(-V.w/2*k,V.w/2*k,(V.h/2-up)*k,(-V.h/2-up)*k,n,60);c.projectionMatrixInverse.copy(c.projectionMatrix).invert();c.updateMatrixWorld()}
 const sx=x=>(x-V.x+V.w/2)/V.w*W,sy=y=>(V.y+V.h/2-y)/V.h*H,wx=px=>V.x-V.w/2+px/W*V.w,wy=py=>V.y+V.h/2-py/H*V.h,unit=()=>W/V.w;
-function size(){const r=$("st").getBoundingClientRect();W=Math.max(40,r.width);H=Math.max(40,r.height);const d=Math.min(devicePixelRatio||1,2);R3.setPixelRatio(d);R3.setSize(W,H,false);const o=$("ov");o.width=W*d;o.height=H*d;o.getContext("2d").setTransform(d,0,0,d,0,0);cam.aspect=W/H;cam.updateProjectionMatrix();fit();ctx()}
+function size(){const r=$("st").getBoundingClientRect();W=Math.max(40,r.width);H=Math.max(40,r.height);const d=Math.max(.75,Math.min(devicePixelRatio||1,2)*[1,.75,.55][mode==="play"?ease:0]);R3.setPixelRatio(d);R3.setSize(W,H,false);const o=$("ov");o.width=W*d;o.height=H*d;o.getContext("2d").setTransform(d,0,0,d,0,0);cam.aspect=W/H;cam.updateProjectionMatrix();fit();ctx()}
 /* ---------- pieces on the wall ---------- */
 const obj=new Map();let trail=[],trailT=0,dirty=true,cost=0,skipN=0;
 const near2=p=>p.t==="track"||p.t==="tube";
@@ -598,7 +598,9 @@ function overlay(t){const c=oc;if(!ovOn&&mode==="play")return;c.clearRect(0,0,W,
   const p=by(sel);if(!p)return;const big=touchy()?1.18:1,hh=handles(p);if(near2(p)||T[p.t].s||T[p.t].a){for(const h of hh){const x=sx(h.x),y=sy(h.y);if(h.k==="a"){c.strokeStyle="#fff";c.lineWidth=5;c.beginPath();c.moveTo(sx(h.cx),sy(h.cy));c.lineTo(x,y);c.stroke();c.strokeStyle="#26304a";c.lineWidth=2;c.stroke()}c.shadowColor="#0006";c.shadowBlur=7;c.beginPath();c.arc(x,y,(h.s?9:14)*big,0,TAU);c.fillStyle="#fff";c.fill();c.shadowBlur=0;c.beginPath();c.arc(x,y,(h.s?5:9)*big,0,TAU);c.fillStyle=P3.PAL[p.c];c.fill()}}
   if(!hh.length){const b=MS.bounds(p,parts),m=8;c.strokeStyle="#fff";c.lineWidth=4;c.beginPath();c.roundRect(sx(b[0])-m,sy(b[3])-m,(b[2]-b[0])*u+2*m,(b[3]-b[1])*u+2*m,16);c.stroke();c.strokeStyle="#26304a";c.lineWidth=1.5;c.stroke()}
   if(drag&&drag.snap){const q=drag.snap;c.strokeStyle="#fff";c.lineWidth=4;c.beginPath();c.arc(sx(q.x),sy(q.y),24,0,TAU);c.stroke()}}
-let last=0,cur=null;function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||.016);last=t;if(document.hidden)return;
+/* a slower computer: draw a little less finely while the marbles roll, so they keep gliding (the same rule as the Train Yard and Rocket Lab) */
+let slow=0,seen=0;function pace(ms){if(mode!=="play"||ms>1500||ease>1){seen=slow=0;return}seen++;slow+=ms;if(seen<45)return;if(slow/seen>27){ease++;size()}seen=slow=0}
+let last=0;function frame(t){requestAnimationFrame(frame);const ms=t-last,dt=Math.min(.05,ms/1000||.016);last=t;if(document.hidden)return;pace(ms);
   if(mode==="play"&&S){const tdt=dt;acc+=tdt;let n=0;const t0=performance.now();while(acc>=MS.DT&&n<14){S.step();acc-=MS.DT;n++;if((n&3)===3&&performance.now()-t0>14){acc=0;break}}if(acc>.05)acc=0;
     let k=0;for(const e of S.ev)if(k++<24)hear(e);S.ev.length=0;drawBalls(tdt);for(const p of parts){const g=obj.get(p.u);if(g)P3.pose(g,p,S.tr.get(p.u),S.t,S)}
     for(let i=0;i<bits.length;i++){const b=bits[i];b.t+=tdt;b.vy-=6*tdt;const q=Math.exp(-tdt*1.6);b.vx*=q;b.vy*=q;b.vz*=q;b.m.position.x+=b.vx*tdt;b.m.position.y+=b.vy*tdt;b.m.position.z=Math.max(.05,b.m.position.z+b.vz*tdt);b.m.rotation.set(b.r+b.t*7,b.r*2+b.t*5,b.r);if(b.t>b.l||b.m.position.y<.02){if(b.t>b.l){scene.remove(b.m);bits.splice(i--,1)}else{b.m.position.y=.02;b.vx=b.vy=b.vz=0;b.m.rotation.set(Math.PI/2,0,b.r)}}}
@@ -638,7 +640,7 @@ addEventListener("resize",size);new ResizeObserver(size).observe($("st"));docume
 sndB();setPlace(place,true);changed(true);openDrawer(demo||!parts.length?0:1);chrome();size();home();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>placeCtx());
 if(!demo&&!parts.length)hint();
 requestAnimationFrame(frame);
-window.__MR={get parts(){return parts},set parts(v){load(v,"")},get demo(){return demo},get riding(){return riding},hopOn,fresh,get S(){return S},get sel(){return sel},set sel(v){sel=v;ctx();need=2},V,sx,sy,wx,wy,flat,roll,stop,handles,by,get mode(){return mode},get trail(){return trail},setPlace,shot,store,R3,scene,get cost(){return cost},redraw(){need=2},step(n){for(let i=0;i<n;i++){S.step();if(i%4===3){drawBalls(MS.DT*4);if(riding)rideCam(MS.DT*4)}}}};
+window.__MR={get parts(){return parts},set parts(v){load(v,"")},get demo(){return demo},get riding(){return riding},hopOn,fresh,get S(){return S},get sel(){return sel},set sel(v){sel=v;ctx();need=2},V,sx,sy,wx,wy,flat,roll,stop,handles,by,get mode(){return mode},get trail(){return trail},setPlace,shot,store,R3,scene,get cost(){return cost},get ease(){return ease},pace,redraw(){need=2},step(n){for(let i=0;i<n;i++){S.step();if(i%4===3){drawBalls(MS.DT*4);if(riding)rideCam(MS.DT*4)}}}};
 })();
 
 </script>

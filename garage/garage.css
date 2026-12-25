@@ -68,6 +68,7 @@ a{color:#1d56a8}
 .tick{width:26px;height:26px;border-radius:50%;border:3px solid var(--ink);flex:none;display:grid;place-items:center;font-size:15px;color:#fff;background:#fff}
 li.ok .tick{background:#12826f}li.ok{color:#0f6c5c}li.miss{color:#8a5a00}li.miss .tick{background:#e8b04a}
 .hint{margin-top:8px;font-weight:700;color:#7a4b00}.hint:empty{display:none}
+.fact:empty{display:none}
 .fact{background:#fff6dc;border-color:#a06d00}
 .fact h3{color:#7a4b00}.fact details{margin-top:6px}.fact summary{cursor:pointer;font-weight:800;padding:6px 0}
 .row{display:flex;flex-wrap:wrap;gap:10px}
@@ -102,6 +103,7 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 .qa button.right{background:#12826f;color:#fff}.qa button.wrong{background:#c93a32;color:#fff}.qa button:disabled{cursor:default}
 .paints{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
 .paints button{border:3px solid var(--ink);border-radius:14px;height:52px;cursor:pointer;font:800 13px Nunito,sans-serif;padding:26px 0 0;color:var(--ink);background:linear-gradient(var(--c) 0 26px,#fff 26px);overflow:hidden}.paints .on{box-shadow:0 0 0 4px var(--sun)}
+@media(min-width:761px) and (max-width:960px){.paints button{font-size:11px}}
 .note{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%}
 .note div{background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:8px;font-weight:700;font-size:15px;line-height:1.3}
 .lens{width:100%;display:block;margin-bottom:6px}.lt{font:800 16px Nunito,sans-serif;fill:#1f2a44}.ld{font:700 28px Fredoka,sans-serif;fill:#1f2a44}
@@ -147,3 +149,25 @@ input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;bac
 @media(max-width:760px){.pads .btn{padding-left:4px;padding-right:4px}}
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.duo .btn{padding-left:6px;padding-right:6px}
 .gbar{height:16px;border:3px solid var(--ink);border-radius:10px;background:#fff;overflow:hidden}.gbar i{display:block;height:100%;width:0;background:#3ccf8a}
+/* tests done by hand in the picture */
+#sv.hands{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#sv.hands:active{cursor:grabbing}
+.hush .lt{display:none}.hush path[stroke="#2fa866"][stroke-width="9"]{display:none}
+.hclose{cursor:pointer}.hclose:focus{outline:0}.hclose:focus-visible circle{stroke:#1d8fd0;stroke-width:9}
+.ctl .do{margin:0 0 12px}
+#sv.grab{touch-action:none;cursor:grab}#sv.grab:active{cursor:grabbing}
+/* vehicles still under a dust sheet */
+.car.shut{background:#f1ece3;border-color:#8c90a0;border-style:dashed;cursor:default;color:#5a6278}.car.shut:hover{transform:none}
+.cov{background:#fff6dc;border:3px solid #a06d00;border-radius:20px;padding:12px 16px;margin:16px 0 14px}.cov p{margin:0 0 10px;font-weight:700}
+.covb{display:flex;flex-wrap:wrap;gap:8px 26px}.covd{display:inline-flex;align-items:center;gap:6px;font-weight:800}.covd i{font-style:normal;margin-right:4px}.covd u{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--ink);background:#fff}.covd u.on{background:#12826f}
+.cars+.cars{margin-top:14px}
+.lifts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px;text-align:center}.lifts div{position:relative}.lifts svg{width:100%;display:block}.lifts .cloth{position:absolute;left:0;top:-8%;animation:lift 1s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes lift{30%{transform:translateY(4%) scale(1.04,.96)}to{transform:translate(12%,-160%) rotate(14deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.lifts .cloth{animation:none;opacity:0}}
+
+/* the Tarmac in 3D: the picture lies under the dials */
+.g3{position:absolute;left:4px;top:4px;width:calc(100% - 8px);height:auto;border-radius:20px;display:block}.g3[hidden]{display:none}
+#cv.over{position:relative;background:transparent}#cv.wait3{animation:wait3 1s ease-in-out infinite alternate}@keyframes wait3{to{opacity:.6}}
+#inset.seat{display:none}
+.views{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}.views[hidden]{display:none}.views span{font-weight:800;margin-right:4px}
+.walkr{justify-content:center;margin:-6px 0 18px}.deepw{color:#46536f}.wleg{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:700}.wleg i{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);margin-right:7px;vertical-align:-2px}
+@media(max-width:760px){.chips>.views:has(+.pads){order:2;flex-wrap:nowrap;gap:6px;margin-top:4px}.views:has(+.pads) .btn{padding:4px 11px;font-size:16px}.views .btn{padding-left:14px;padding-right:14px}}

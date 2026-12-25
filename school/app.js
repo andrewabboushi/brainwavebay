@@ -20,8 +20,7 @@ const go2=id=>{via=true;auto=true;from="class";go(id)};
 function follow(s){S.trail=s;S.last=null;save();if(!TR.left(S,s).length){S.trail=null;save();face=s;location.hash="all";return}room()}
 function board(){
   const h=TR.half(S),p=h||TR.plan(S),l=p.id&&byId(p.id),v=l&&S.seen[l.id]||{},on=v.t>5&&!v.d,who=l&&sub(l.subject);
-  const dots=(a,b)=>Array.from({length:b-a},(_,i)=>i+a);
-  if(p.k==="day"&&!p.n&&!on)return{p,h:`<div class="one"><h2>First day of school</h2><p>Meet your six teachers in ${["","one","two","three","four","five","six","seven"][p.of]} short lessons. ${Math.round(TR.day.reduce((a,id)=>a+byId(id).secs,0)/60)} minutes in all.</p><div class="dots">${TR.day.map((id,i)=>`<i class="${i?"":"n"}" style="--c:${Room.COL[byId(id).subject]}"></i>`).join("")}</div><button class="chalk" type="button" data-go="${l.id}">Start</button></div>`};
+    if(p.k==="day"&&!p.n&&!on)return{p,h:`<div class="one"><h2>First day of school</h2><p>Meet your six teachers in ${["","one","two","three","four","five","six","seven"][p.of]} short lessons. ${Math.round(TR.day.reduce((a,id)=>a+byId(id).secs,0)/60)} minutes in all.</p><div class="dots">${TR.day.map((id,i)=>`<i class="${i?"":"n"}" style="--c:${Room.COL[byId(id).subject]}"></i>`).join("")}</div><button class="chalk" type="button" data-go="${l.id}">Start</button></div>`};
   if(p.k==="ask")return{p,h:`<div class="ask"><h2>${p.cards.length>1?"Which one is bugging you?":"One trail to go"}</h2><div class="g n${p.cards.length}">${p.cards.map(c=>`<button type="button" data-sub="${c.sub}" style="--c:${Room.COL[c.sub]}"><img alt="${tn(sub(c.sub))}:" src="${Room.face(sub(c.sub).who)}"><span>${esc(c.q)}</span></button>`).join("")}</div></div>`};
   if(p.k==="end")return{p,h:`<div class="one"><h2>You've watched them all!</h2><p>All ${ALL.length} lessons, and six very proud teachers. Come back and watch any of them again.</p><button class="chalk" type="button" data-all="1">Browse all</button></div>`};
   const top=p.k==="half"?"Carry on watching":p.k==="day"?`First day, lesson ${p.n+1} of ${p.of}`:p.k==="crew"?"You finished a trail! Now a crew lesson":`${tn(who)}'s trail, lesson ${p.n+1} of ${p.of}`;
@@ -102,7 +101,7 @@ addEventListener("pagehide",()=>{P.stop();save()});
 
 /* ---------- opening a lesson ---------- */
 const wait={};
-const fetchLesson=id=>School.LESSONS[id]?Promise.resolve(School.LESSONS[id]):wait[id]||(wait[id]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=`lessons/${id}.js`;s.onload=()=>{if(!School.LESSONS[id])return no(Error("empty"));const L=School.LESSONS[id];if(L.video)return ok(L);const v=document.createElement("script");v.src=`voice/${id}.js`;v.onload=v.onerror=()=>ok(L);document.head.append(v)};s.onerror=()=>{delete wait[id];s.remove();no(Error("missing"))};document.head.append(s)}));
+const fetchLesson=id=>School.LESSONS[id]?Promise.resolve(School.LESSONS[id]):wait[id]||(wait[id]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=`lessons/${id}.js`;s.onload=()=>{if(!School.LESSONS[id])return no(Error("empty"));ok(School.LESSONS[id])};s.onerror=()=>{delete wait[id];s.remove();no(Error("missing"))};document.head.append(s)}));
 const playPlace=n=>{const h=n.place+(n.level?"-level-"+n.level:"");if(parent!==window){try{parent.location.hash=h;return}catch(e){}}location.href="../index.html#"+h};
 async function open(l){const play=auto;auto=false;P.stop();P.C=null;cur=l;L=null;capT=null;chI=-1;$("shelf").hidden=$("class").hidden=true;$("room").hidden=false;bar();$("endCard").hidden=true;$("note").textContent="";scrollTo(0,0);
   $("lT").textContent=l.n;document.title=l.n+" · Schoolhouse";$("kind").textContent=`${KIND[l.kind]} with ${tn(sub(l.subject))}${l.level?", "+(l.level==="Shallows"?"The Shallows":l.level):""}`;
