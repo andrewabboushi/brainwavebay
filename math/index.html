@@ -96,7 +96,7 @@ body.on{overflow:hidden;overscroll-behavior:none}
   <p id="winNews"></p>
   <div class="row" id="winBtns"><button class="btn" id="winMap">All stages</button><button class="btn" id="winAgain">Play again</button><button class="btn next" id="winNext">Next stage →</button></div>
 </div></div>
-<script src="../path/rules.js"></script><script src="../path/ring.js"></script><script src="../path/stop.js"></script>
+<script src="../path/rules.js"></script><script src="../path/ring.js"></script><script src="../path/stop.js"></script><script src="../path/loud.js"></script>
 <script>
 /* Number Peaks sounds (the Science Dome's makers, plus the mountain's own), worked out sample by sample from how the real things make them. No recordings.
    Snd.play(key,{vol,rate}) plays one; Snd.loop(key) starts a lasting one: {vol(0..1),rate(x),stop()}. */
@@ -154,14 +154,14 @@ const MAKE={
  pour(){const r=rng(117),n=1.9,o=env(hp(lp(noise(n,r),6500),1700),t=>ss(0,.12,t)*(1-ss(1.5,1.85,t))*(.8+.2*sin(t*23)));for(let i=0;i<420;i++){const t=.05+r()*1.65;add(o,ring([[2200+r()*2600,.7,.008],[900+r()*500,.3,.012]],.03,.0002),(.12+r()*.3)*(1-t*.3),t)}return norm(o,.4)},
  sledge(){const s=4,n=(s+.5)*SR|0,r=rng(118),h=bp(white(n,r),2100,.7),l=lp(white(n,r),420),w=wander(n,5,r),g=wander(n,70,r),o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=h[i]*(.6+.3*w[i])*(.75+.4*g[i])+l[i]*(.5+.35*w[i]);return norm(seam(o,s),.4)}};
 let AC=null,out=null;const B={},live=new Set;let muted=()=>false;
-function ctx(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const c=AC.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=5;out=AC.createGain();out.gain.value=.8;out.connect(c).connect(AC.destination)}if(AC.state==="suspended")AC.resume().catch(()=>{});return AC}
+function ctx(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const c=AC.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=5;out=AC.createGain();out.gain.value=.8;out.connect(c).connect(AC.destination)}if(AC.state==="suspended"&&!loud.busy)AC.resume().catch(()=>{});return AC}
 const get=k=>{if(!B[k]){const x=MAKE[k](),b=ctx().createBuffer(1,x.length,SR);b.copyToChannel(x,0);B[k]=b}return B[k]};
 function node(k,o,lp){const a=ctx(),s=a.createBufferSource(),g=a.createGain();s.buffer=get(k);s.loop=!!lp;s.playbackRate.value=o.rate||1;g.gain.value=lp?0:o.vol==null?1:o.vol;s.connect(g).connect(out);s.start();return[s,g]}
 const none={vol(){},rate(){},stop(){}};
-return{MAKE,SR,set muted(f){muted=f},warm(L){if(!muted())setTimeout(()=>{try{L.forEach(get)}catch(e){}},60)},
+return{MAKE,SR,ctx,set muted(f){muted=f},warm(L){if(!muted())setTimeout(()=>{try{L.forEach(get)}catch(e){}},60)},
  play(k,o={}){if(muted())return;try{node(k,o)}catch(e){}},
  loop(k){if(muted())return none;try{const [s,g]=node(k,{},1),h={vol(v){g.gain.setTargetAtTime(v,AC.currentTime,.05)},rate(v){s.playbackRate.setTargetAtTime(v,AC.currentTime,.05)},stop(){if(!live.delete(h))return;g.gain.setTargetAtTime(0,AC.currentTime,.06);try{s.stop(AC.currentTime+.4)}catch(e){}}};live.add(h);return h}catch(e){return none}},
- hush(){for(const h of[...live])h.stop()},rest(on){if(AC)(on?AC.suspend():AC.resume()).catch(()=>{})}}})();
+ hush(){for(const h of[...live])h.stop()}}})();
 
 /* The page of Number Peaks: the eighteen stages in words, saved stars, the bar, the mission card and the win card.
    The 3D mountain itself is peaks.js, fetched when the first stage opens. */
@@ -257,7 +257,7 @@ $("act").onclick=$("act2").onclick=act;$("againB").onclick=$("again2").onclick=(
 $("hintB").onclick=()=>{hintUsed=true;snd("click");say(LV[cur].hint,1)};$("demoB").onclick=()=>{snd("click");Peaks.endDemo()};
 $("back").onclick=()=>{snd("click");clearTimeout(wt);home()};$("winMap").onclick=()=>Stop.winMap();$("winAgain").onclick=()=>{snd("click");start(cur)};$("winNext").onclick=()=>Stop.winNext(cur);
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("play").hidden&&$("win").hidden){clearTimeout(wt);home()}});
-document.addEventListener("visibilitychange",()=>Snd.rest(document.hidden));
+LoudPage(Snd.ctx,()=>!ST.mute);
 home();Stop.link(location.hash);addEventListener("hashchange",()=>{if(/^#exp=/.test(location.hash))location.replace("flat.html"+location.hash);else Stop.link(location.hash)});
 /* an Expedition stage, opened by Mission Control: see the redirect at the top of the page */
 

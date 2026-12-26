@@ -35,8 +35,10 @@ const Scenes = (() => {
 
     /* sound effects only, no voice. The choice is remembered with the story. */
     const S = Path.read(Path.KEY) || {}; let mute = !!S.mute, ac = null, onMute = null; const AC = () => ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-    const tone = (f, t = 0, d = .5, v = .12, type = "sine", to) => { if (mute) return; try { AC(); if (ac.state === "suspended") ac.resume().catch(() => {}); const a = ac.currentTime + t, g = ac.createGain(), w = ac.createOscillator(); w.type = type; w.frequency.setValueAtTime(f, a); if (to) w.frequency.exponentialRampToValueAtTime(to, a + d); g.gain.setValueAtTime(.0001, a); g.gain.exponentialRampToValueAtTime(v, a + .02); g.gain.exponentialRampToValueAtTime(.0001, a + d); w.connect(g).connect(ac.destination); w.start(a); w.stop(a + d + .05); } catch (e) {} };
+    const tone = (f, t = 0, d = .5, v = .12, type = "sine", to) => { if (mute) return; try { AC(); if (ac.state === "suspended" && !loud.busy) ac.resume().catch(() => {}); const a = ac.currentTime + t, g = ac.createGain(), w = ac.createOscillator(); w.type = type; w.frequency.setValueAtTime(f, a); if (to) w.frequency.exponentialRampToValueAtTime(to, a + d); g.gain.setValueAtTime(.0001, a); g.gain.exponentialRampToValueAtTime(v, a + .02); g.gain.exponentialRampToValueAtTime(.0001, a + d); w.connect(g).connect(ac.destination); w.start(a); w.stop(a + d + .05); } catch (e) {} };
     const snd = { pop: () => { tone(520, 0, .18); tone(780, .07, .25); }, off: () => tone(330, 0, 1.1, .12, "triangle", 70), clunk: () => { tone(120, 0, .25, .25, "triangle", 60); tone(900, .02, .06, .05, "square"); }, win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .13, .7, .1)), big: () => { [262, 392, 523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * .14, 1.8, .08)); [131, 196].forEach(f => tone(f, 0, 2.6, .1, "triangle")); }, rumble: () => tone(70, 0, 1.6, .2, "triangle", 48), horn: () => { tone(440, 0, .2, .07, "square"); tone(440, .28, .35, .07, "square"); } };
+    let onBack = null, away = 0, left = 0; const seen = () => { if (document.hidden) left = performance.now(); else if (left) { away += performance.now() - left; left = 0; } }; document.addEventListener("visibilitychange", seen); /* time spent out of sight */
+    const ear = LoudPage(AC, () => !mute, () => { if (onBack) onBack(); });
     const sb = el("button", "", top); const sbDraw = () => { sb.setAttribute("aria-label", mute ? "Sound is off. Turn it on" : "Sound is on. Turn it off"); sb.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500z" fill="currentColor"/>${mute ? `<path d="M16 9.500l5 5M21 9.500l-5 5"/>` : `<path d="M15.500 9a4.500 4.500 0 0 1 0 6M18.300 6.500a8 8 0 0 1 0 11"/>`}</svg>`; }; sbDraw(); sb.type = "button";
     sb.onclick = () => { mute = !mute; const s = Path.read(Path.KEY) || {}; s.mute = mute; try { localStorage.setItem(Path.KEY, JSON.stringify(s)); } catch (e) {} sbDraw(); if (onMute) onMute(); if (!mute) snd.pop(); };
     const sk = el("button", "", top); sk.type = "button"; sk.textContent = o.again ? "Close" : "Skip";
@@ -107,12 +109,12 @@ const Scenes = (() => {
     async function opening() {
       const tall = () => pic.clientHeight > pic.clientWidth, bar = el("i", "sc-bar", say); let n = 0; const beat = (t, small) => { bar.style.width = ++n / 9 * 100 + "%"; text(t, small); };
       /* the narration (Andrew's voice): one recording, one stretch of it for each scene. It follows the sound button. Where a browser holds sound back until a press, or the file is slow, it joins in at the right word. */
-      let vg = null, vs = null, vn = 0; const voice = fetch("path/film/open.mp3").then(q => { if (!q.ok) throw 0; return q.arrayBuffer(); }).then(b => AC().decodeAudioData(b)).catch(() => null);
+      let vg = null, vs = null, vn = 0, again = null, jn = 0; const voice = fetch("path/film/open.mp3").then(q => { if (!q.ok) throw 0; return q.arrayBuffer(); }).then(b => AC().decodeAudioData(b)).catch(() => null);
       const hush = () => { vn++; if (vs) { const s = vs, g = vg; vs = null; try { g.gain.setTargetAtTime(0, ac.currentTime, .03); s.stop(ac.currentTime + .15); } catch (e) {} } };
-      const tell = after => { hush(); const me = vn, [a, b] = SAID[n - 1], t0 = performance.now() + after * 1000;
-        voice.then(async buf => { if (!buf) return; await AC().resume(); const late = (performance.now() - t0) / 1000, off = Math.max(0, late); if (over || me !== vn || a + off >= b) return;
-          vg = ac.createGain(); vg.gain.value = mute ? 0 : 1; vs = ac.createBufferSource(); vs.buffer = buf; vs.connect(vg).connect(ac.destination); vs.start(ac.currentTime + Math.max(0, -late), a + off, b - a - off); }).catch(() => {}); };
-      for (const e of ["pointerup", "keydown"]) box.addEventListener(e, () => { if (ac && ac.state === "suspended") ac.resume().catch(() => {}); }); /* a first visit starts silent where the browser wants a press before any sound */
+      const tell = after => { hush(); const me = vn, [a, b] = SAID[n - 1], t0 = performance.now() - away + after * 1000; again = () => { if (vn === me && !over) { hush(); vn = me; join(); } };
+        const join = () => { const k = ++jn; return voice.then(async buf => { if (!buf) return; await LoudPage.ready(AC()); if (k !== jn) return; const late = (performance.now() - away - t0) / 1000, off = Math.max(0, late); if (over || me !== vn || a + off >= b) return;
+          vg = ac.createGain(); vg.gain.value = mute ? 0 : 1; vs = ac.createBufferSource(); vs.buffer = buf; vs.connect(vg).connect(ac.destination); vs.start(ac.currentTime + Math.max(0, -late), a + off, b - a - off); }).catch(() => {}); }; join(); };
+      onBack = () => { if (again) again(); }; /* after a gap in the sound, the voice joins in again at the right word */
       onMute = () => { if (vg) vg.gain.value = mute ? 0 : 1; }; ended.catch(hush);
       const chime = (...f) => { const a = navigator.userActivation; if (!a || a.hasBeenActive) f.forEach((q, i) => tone(q, i * .16, .9, .03)); };
       /* one film, played a part at a time. Without it (reduced motion, no video, a slow line) each part's last picture stands in. */
@@ -251,7 +253,7 @@ const Scenes = (() => {
     }
 
     let r = null; try { r = await run(); } catch (e) { if (e !== END) { console.error(e); } }
-    over = true; stop(END); box.classList.remove("on"); await new Promise(r => setTimeout(r, still ? 20 : 450)); ro.disconnect(); FG.stop(); box.remove(); others.forEach(e => e.inert = false); if (ac) setTimeout(() => ac.close(), 2500);
+    over = true; stop(END); box.classList.remove("on"); await new Promise(r => setTimeout(r, still ? 20 : 450)); ro.disconnect(); FG.stop(); box.remove(); others.forEach(e => e.inert = false); document.removeEventListener("visibilitychange", seen); setTimeout(() => { ear.stop(); if (ac) ac.close(); }, 2500);
     if (back && back.isConnected) back.focus({ preventScroll: true }); return r;
   }
 

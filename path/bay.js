@@ -1,4 +1,6 @@
-/* The moving Bay map. One canvas draws land, water, road, fog and the lighthouse beam on the graphics chip;
+/* The moving Bay map. On wide screens the picture is larger than the map: 540 more units of island and sea on each side and 200 below
+   (D.art), so it reaches the edges of any window; past the art the shader repeats its last row and columns, which are plain sea.
+   One canvas draws land, water, road, fog and the lighthouse beam on the graphics chip;
    clouds sit behind it, and signs and small building touches sit on top as ordinary elements.
    makeBay(host, {phone, state, calm, base, onPick(i)}) -> {setState, setCalm, info, destroy}
    state = {done:[5], open:[5], prize:[garage, launch pad], next: stop number or -1, lit}. Places count 0-4 stops, 5 The Garage,
@@ -6,13 +8,13 @@
 "use strict";
 const BAY_MAPS = {
   desktop: {
-    id: 0, w: 1360, h: 836, lamp: [680, 140.5], lampR: 34, beam: 1,
+    id: 0, w: 1360, h: 836, art: [-540, 0, 2440, 1036], lamp: [680, 140.5], lampR: 34, beam: 1,
     // fog banks: centre x, y, half width, half height
     fog: [[322, 540, 160, 135], [690, 680, 160, 115], [1046, 520, 112, 165], [1215, 272, 152, 122], [478, 352, 146, 122], [884, 318, 132, 175]],
     signs: [[140, 370], [322, 637], [680, 770], [1046, 645], [1212, 366], [478, 459], [884, 453], [132, 796], [1240, 792]],
     hits: [[62, 190, 156, 165], [232, 440, 190, 185], [590, 575, 180, 180], [972, 410, 120, 220], [1128, 180, 168, 172], [392, 285, 172, 160], [800, 215, 160, 225], [44, 650, 176, 132], [1150, 640, 182, 140], [632, 96, 150, 250]],
     flag: [6, 40, 660, 702], sky: 196,
-    clouds: [[290, 44, 213, 9], [815, 30, 179, 7], [142, 33, 120, 5], [1000, 105, 107, 4], [517, 19, 87, 4], [452, 133, 96, 3]],
+    clouds: [[290, 44, 213, 9], [815, 30, 179, 7], [142, 33, 120, 5], [1000, 105, 107, 4], [517, 19, 87, 4], [452, 133, 96, 3], [-470, 58, 170, 7], [-210, 98, 110, 4], [1430, 28, 190, 7], [1690, 94, 120, 5]],
     blink: [[1212, 173, 5], [821.5, 174, 7]], eye: [1212, 279, 14.6, 5], gear: [1225.5, 564, 29, 26.5],
     panes: [[1012, 496, 31, 18, 4], [1049, 520, 31, 18, 4], [1012, 568, 31, 18, 4]], smoke: [887, 398]
   },
@@ -32,19 +34,21 @@ const BAY_NAMES = ["Science Dome", "Build Yard", "Number Peaks", "Tech Tower", "
 const BAY_FRAG = `precision highp float;
 varying vec2 uv;
 uniform sampler2D A,B,M,N;            // finished art, unlit art with a grey road, masks, noise
-uniform vec2 size; uniform vec2 lamp; uniform vec4 flag; uniform vec4 fogP[6]; uniform float fogA[6];
+
+uniform vec4 art; uniform vec4 view;     // where the picture and the canvas lie on the map: x, y, width, height
+ uniform float high; uniform vec2 lamp; uniform vec4 flag; uniform vec4 fogP[6]; uniform float fogA[6];
 uniform float t,prog,lit,mood,lampR,beamK,turn;
 float n1(vec2 p){return texture2D(N,p/512.).r;}
 float n2(vec2 p){return texture2D(N,p/512.).g;}
 float ca(vec2 p){return texture2D(N,p/512.).b;}
 void main(){
-  vec2 p=uv*size; vec3 m=texture2D(M,uv).rgb; vec2 o=vec2(0.);
+  vec2 p=view.xy+uv*view.zw; vec3 m=texture2D(M,(p-art.xy)/art.zw).rgb; vec2 o=vec2(0.);
   // water: the picture itself ripples, only where it stays on water
   vec2 w=vec2(n2(p*vec2(1.5,2.8)+vec2(t*7.,t*3.))-.5,(n2(p*vec2(1.6,3.)+vec2(-t*6.,t*4.)+190.)-.5)*.7)*5.;
-  if(m.r>.5&&texture2D(M,(p+w*1.4)/size).r>.9) o=w;
+  if(m.r>.5&&texture2D(M,(p+w*1.4-art.xy)/art.zw).r>.9) o=w;
   // flag
   if(p.x>flag.x&&p.x<flag.y&&p.y>flag.z&&p.y<flag.w){float k=(flag.y-p.x)/(flag.y-flag.x);o.y+=sin(p.x*.28+t*4.)*2.2*k;}
-  vec2 q=(p+o)/size; vec4 a=texture2D(A,q),b=texture2D(B,q);
+  vec2 q=(p+o-art.xy)/art.zw; vec4 a=texture2D(A,q),b=texture2D(B,q);
   // road turns gold as far as the user has come
   float rp=(m.b*255.-6.)/49.;
   float onRoad=step(.015,m.b); float gold=1.-smoothstep(prog-.03,prog+.03,rp);
@@ -52,9 +56,10 @@ void main(){
   float ld=distance(p,lamp); a=mix(a,mix(b,a,lit),1.-smoothstep(lampR*.8,lampR,ld));
   vec3 c=a.rgb; float al=a.a;
   c+=vec3(1.,.8,.35)*onRoad*exp(-pow((rp-prog)*9.,2.))*.35*step(.05,prog)*step(prog,4.95)*fract(prog)*4.*(1.-fract(prog));
-  // glints on the open water
+  // glints on the open water, calmer far out in front of the island
+  float near=1.-.8*smoothstep(high*1.08,high*1.4,p.y);
   float g=ca(p*vec2(1.6,3.2)+vec2(t*8.,t*3.))*ca(p*vec2(1.3,2.9)+vec2(-t*6.,t*5.)+77.);
-  c+=m.r*vec3(.9,1.,1.)*min(g*.7,.10)*smoothstep(size.y*.12,size.y*.45,p.y);
+  c+=near*m.r*vec3(.9,1.,1.)*min(g*.7,.10)*smoothstep(high*.12,high*.45,p.y);
   // river slides, waterfall drops
   float fall=smoothstep(.62,.9,m.g),riv=smoothstep(.2,.4,m.g);
   float s1=n2(vec2(p.x*3.,p.y*1.5-t*26.)),s2=n2(vec2(p.x*9.,p.y*1.6-t*150.));
@@ -69,7 +74,7 @@ void main(){
   float lt=clamp((n1(bp-vec2(26.,44.))*.85+n1(bp*2.1+vec2(-t*9.,0.)-vec2(26.,44.))*.15-body)*1.5+.68-top*.25,0.,1.);
   vec3 fc=mix(vec3(.70,.77,.88),vec3(.98,.985,1.),lt); d*=mix(.84,.95,smoothstep(.35,.65,body));
   // a thin mist over the bay
-  float mist=mood*.34*smoothstep(.42,.75,n1(p*vec2(.9,2.2)+vec2(t*8.,0.)+200.))*(m.r*.7+.3);
+  float mist=near*mood*.34*smoothstep(.42,.75,n1(p*vec2(.9,2.2)+vec2(t*8.,0.)+200.))*(m.r*.7+.3);
   c=mix(c,vec3(.86,.91,.97),mist*al); c=mix(c,fc,d); al=max(al,d);
   // the lamp turns once every ten seconds; seen from above, so its circle is flattened
   if(lit>.01){vec2 l=p-lamp; float I=0.;
@@ -82,16 +87,16 @@ void main(){
 const BAY_VERT = "attribute vec2 a;varying vec2 uv;void main(){uv=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}";
 
 function makeBay(host, opt) {
-  const D = BAY_MAPS[opt.phone ? "phone" : "desktop"], W = D.w, H = D.h, id = D.id;
+  const D = BAY_MAPS[opt.phone ? "phone" : "desktop"], W = D.w, H = D.h, id = D.id, ART = D.art || [0, 0, W, H];
   const base = opt.base || ""; let st = opt.state, calm = !!opt.calm, dead = false, seen = true, clock = 3, last = 0, raf = 0;
   const now = { prog: 0, lit: 0, mood: 1, fog: [1, 1, 1, 1, 1, 1] }, goal = { fog: [] };
   const pc = (v, of) => (v / of * 100).toFixed(3) + "%";
   const box = (x, y, w, h) => `left:${pc(x, W)};top:${pc(y, H)};width:${pc(w, W)};height:${pc(h, H)}`;
   host.innerHTML = `<div class="bay${opt.phone ? " tall" : ""}" style="aspect-ratio:${W}/${H}">
     <div class="sky" style="height:${pc(D.sky + 44, H)}"></div>
-    <div class="clouds">${D.clouds.map((c, i) => `<img alt="" src="${picUrl(`cloud${id}_${i}`)}" style="${box(c[0], c[1], c[2], 0)};height:auto">`).join("")}</div>
+    <div class="clouds">${D.clouds.map((c, i) => `<img alt="" src="${picUrl(`cloud${id}_${i % 6}`)}" style="${box(c[0], c[1], c[2], 0)};height:auto">`).join("")}</div>
     ${id ? "" : `<svg class="far" viewBox="0 0 1360 836" aria-hidden="true"><path d="M430 199L446 192 470 187 498 184 520 189 545 190 570 180 598 177 626 184 660 187 700 184 740 191 800 199zM860 199L890 190 916 187 934 193 960 176 990 173 1016 180 1040 192 1060 199z"/></svg>`}
-    <div class="veil"></div><img class="poster" alt="" src="${base}${st.lit ? "a" : "b"}${id}.webp"><canvas aria-hidden="true"></canvas>
+    <div class="veil"></div><img class="poster" alt="" src="${base}${st.lit ? "a" : "b"}${id}.webp" style="${box(...ART)}"><canvas aria-hidden="true"></canvas>
     <div class="top">
       ${D.blink.map(b => `<i class="lampdot" style="${box(b[0] - 9, b[1] - 9, 18, 18)}"></i>`).join("")}
       <i class="lid" style="${box(D.eye[0] - D.eye[2], D.eye[1] - D.eye[2] * .82, D.eye[2] * 2, D.eye[2] * 1.64)}"></i>
@@ -134,10 +139,10 @@ function makeBay(host, opt) {
     info.mode = "still"; root.classList.add("plain"); cv.remove(); root.querySelector(".poster").remove(); const d = document.createElement("div"); d.className = "flat"; root.insertBefore(d, root.querySelector(".top"));
     drawPlain();
   }
-  function drawPlain() { const d = root.querySelector(".flat"); if (d) d.innerHTML = `<img alt="" src="${base}${st.lit ? "a" : "b"}${id}.webp">` + D.fog.map((f, i) => goal.fog[i] ? `<i style="${box(f[0] - f[2] * 1.15, f[1] - f[3] * 1.15, f[2] * 2.3, f[3] * 2.3)}"></i>` : "").join(""); }
+  function drawPlain() { const d = root.querySelector(".flat"); if (d) d.innerHTML = `<img alt="" src="${base}${st.lit ? "a" : "b"}${id}.webp" style="${box(...ART)}">` + D.fog.map((f, i) => goal.fog[i] ? `<i style="${box(f[0] - f[2] * 1.15, f[1] - f[3] * 1.15, f[2] * 2.3, f[3] * 2.3)}"></i>` : "").join(""); }
   async function start() {
     gl = opt.noGL ? null : cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true, powerPreference: "low-power" });
-    if (!gl) return plain();
+    if (!gl || D.art && gl.getParameter(gl.MAX_TEXTURE_SIZE) < 4096) return plain();
     let pics; try { pics = await Promise.all([`a${id}.webp`, `b${id}.webp`, `mask${id}.png`, "noise.png"].map(f => load(base + f))); } catch (e) { return plain(); }
     if (dead) return;
     const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
@@ -145,23 +150,28 @@ function makeBay(host, opt) {
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return plain();
     gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, "a"); gl.vertexAttribPointer(gl.getAttribLocation(pr, "a"), 2, gl.FLOAT, false, 0, 0);
-    for (const n of ["A", "B", "M", "N", "size", "lamp", "flag", "fogP", "fogA", "t", "prog", "lit", "mood", "lampR", "beamK", "turn"]) U[n] = gl.getUniformLocation(pr, n);
+    for (const n of ["A", "B", "M", "N", "art", "view", "high", "lamp", "flag", "fogP", "fogA", "t", "prog", "lit", "mood", "lampR", "beamK", "turn"]) U[n] = gl.getUniformLocation(pr, n);
     pics.forEach((im, i) => {
       gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, i < 2);
       gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
       const wrap = i === 3 ? gl.REPEAT : gl.CLAMP_TO_EDGE; for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, wrap);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.uniform1i(U["ABMN"[i]], i);
     });
-    gl.uniform2f(U.size, W, H); gl.uniform2f(U.lamp, ...D.lamp); gl.uniform4f(U.flag, ...D.flag); gl.uniform4fv(U.fogP, D.fog.flat()); gl.uniform1f(U.lampR, D.lampR); gl.uniform1f(U.beamK, D.beam);
+    gl.uniform4f(U.art, ...ART); gl.uniform1f(U.high, H); gl.uniform2f(U.lamp, ...D.lamp); gl.uniform4f(U.flag, ...D.flag); gl.uniform4fv(U.fogP, D.fog.flat()); gl.uniform1f(U.lampR, D.lampR); gl.uniform1f(U.beamK, D.beam);
     ready = true; info.mode = "moving"; fit(); paint(); root.classList.add("on"); wake();
   }
-  function fit() { if (!ready) return; const w = Math.max(1, Math.round(root.clientWidth * res)), h = Math.round(w * H / W); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); } info.res = res; }
+  function fit() { // the canvas covers what can be seen of the map: all of it, and on wide screens the island and sea around it
+    if (!ready) return; const k = W / (root.clientWidth || 1), x = D.art ? root.offsetLeft : 0, cw = D.art ? host.clientWidth : root.clientWidth, ch = D.art ? host.clientHeight : root.clientHeight;
+    const w = Math.max(1, Math.round(cw * res)), h = Math.max(1, Math.round(ch * res));
+    if (D.art) cv.style.cssText = `left:${-x}px;top:0;width:${cw}px;height:${ch}px`;
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); } gl.uniform4f(U.view, -x * k, 0, cw * k, ch * k); info.res = res;
+  }
   function paint() {
     if (!ready) return; gl.uniform1f(U.t, clock); gl.uniform1f(U.turn, calm ? .32 : clock * Math.PI / 5); gl.uniform1f(U.prog, now.prog); gl.uniform1f(U.lit, now.lit); gl.uniform1f(U.mood, now.mood); gl.uniform1fv(U.fogA, now.fog);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function drift() { // clouds, sky
-    clouds.forEach((c, i) => { const s = D.clouds[i], span = W + s[2] * 2, x = (s[0] + s[2] + clock * s[3] * .55) % span - s[2]; c.style.transform = `translateX(${(x - s[0]) / s[2] * 100}%)`; });
+    clouds.forEach((c, i) => { const s = D.clouds[i], span = ART[2] + s[2] * 2, x = (s[0] - ART[0] + s[2] + clock * s[3] * .55) % span - s[2] + ART[0]; c.style.transform = `translateX(${(x - s[0]) / s[2] * 100}%)`; });
     veil.style.opacity = now.mood * .55;
   }
   const ease = (a, b, k) => Math.abs(b - a) < .002 ? b : a + (b - a) * k;
@@ -176,7 +186,7 @@ function makeBay(host, opt) {
     raf = requestAnimationFrame(tick);
   }
   function wake() { if (!raf && !calm && !paused && !dead && ready) { last = performance.now(); raf = requestAnimationFrame(tick); } }
-  const ro = new ResizeObserver(() => { fit(); paint(); root.style.setProperty("--k", root.clientWidth / W); }); ro.observe(root);
+  const ro = new ResizeObserver(() => { fit(); paint(); root.style.setProperty("--k", root.clientWidth / W); }); ro.observe(root); ro.observe(host);
   const io = new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen) wake(); }); io.observe(root);
   document.addEventListener("visibilitychange", wake);
   aim(); settle(); dress(); drift(); start().catch(() => { if (!dead && info.mode !== "still") { ready = false; plain(); } });

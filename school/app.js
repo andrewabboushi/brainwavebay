@@ -97,6 +97,7 @@ addEventListener("keydown",e=>{if($("room").hidden||e.ctrlKey||e.metaKey||e.altK
   if(k===" "&&btn)return;if(t.id==="bar"&&k.startsWith("arrow")){e.preventDefault()}
   if(k===" "||k==="k"){e.preventDefault();P.toggle()}else if(k==="arrowleft")$("rew").click();else if(k==="arrowright")$("fwd").click();else if(k==="c")$("cc").click();else if(k==="m")$("voice").click();else if(k==="f")$("full").click();else if(/^[123]$/.test(k)&&P.held&&k<=P.held.b.pick.o.length)P.choose(k-1);else if(k==="escape")fill(false)});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&P.C&&!P.C.video)P.pause()});
+LoudPage(School.sound,()=>!S.mute);
 addEventListener("pagehide",()=>{P.stop();save()});
 
 /* ---------- opening a lesson ---------- */

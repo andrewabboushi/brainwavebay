@@ -2017,7 +2017,7 @@ const load=n=>wait[n]=wait[n]||new Promise((ok,no)=>{const s=document.createElem
 async function get(n,a){if(buf[n])return buf[n];await load(n);const b=atob(raw[n]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const keys=Object.keys(buf);if(keys.length>3)delete buf[keys[0]];return buf[n]=await a.decodeAudioData(u.buffer)}
 function stop(){tok++;cancelAnimationFrame(raf);if(src){try{src.stop()}catch(e){}src=null}mouth(0)}
 async function play(lines){stop();const L=lines.map(t=>{if(!idx[t])missing.add(t);return idx[t]}).filter(Boolean);if(!L.length||!on())return;const a=ctx();if(!a)return;const me=tok,t0=performance.now();
-  try{const B=[];for(const l of L)B.push(await get(l[0],a));if(me!==tok||performance.now()-t0>5000)return;if(a.state!=="running"){await a.resume();if(me!==tok)return}
+  try{const B=[];for(const l of L)B.push(await get(l[0],a));if(me!==tok||performance.now()-t0>5000)return;if(a.state!=="running"){await LoudPage.ready(a);if(me!==tok)return}
     for(let i=0;i<L.length;i++){const[,at,len,env]=L[i],s=a.createBufferSource(),g=a.createGain();s.buffer=B[i];g.gain.value=1.5;s.connect(g).connect(a.destination);const st=a.currentTime+.02;s.start(st,Math.max(0,at-.03),len+.1);src=s;const lag=a.outputLatency||a.baseLatency||0;
       cancelAnimationFrame(raf);const f=()=>{if(me!==tok)return;const p=a.currentTime-st-.03-lag;mouth(p<0?0:+(env[Math.floor(p*15)]||0));raf=requestAnimationFrame(f)};f();
       await new Promise(ok=>{s.onended=ok});if(me!==tok)return;mouth(0);if(i+1<L.length){await new Promise(ok=>setTimeout(ok,140));if(me!==tok)return}}
@@ -2091,7 +2091,7 @@ function engine(kind,rpm,sr){const E=ENG[kind],T=120/rpm,N=Math.max(4,Math.round
 return{one:(n,sr)=>make(sr,ONE[n][0],b=>ONE[n][1](b,sr),ONE[n][2]),loop:(n,sr)=>norm(smooth(make(sr,LOOP[n][0],b=>LOOP[n][1](b,sr),1),Math.floor(sr*.12)),LOOP[n][2]),horn:(k,sr)=>make(sr,k==="rig"?1.5:.62,b=>reed(b,sr,HORN[k][0],k==="rig"?1.4:.5,HORN[k][1]),k==="rig"?.5:.3),engine,ENG,ONES:Object.keys(ONE),LOOPS:Object.keys(LOOP)}})();
 if(typeof module!=="undefined")module.exports=Synth;else{
 let AC=null,BUS=null;const BUF={},LAY={};let hum=null,sing=null;
-window.ac=()=>{if(ST.mute)return null;try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();BUS=AC.createDynamicsCompressor();BUS.threshold.value=-14;BUS.ratio.value=5;BUS.connect(AC.destination)}if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}};
+window.ac=()=>{if(ST.mute)return null;try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();BUS=AC.createDynamicsCompressor();BUS.threshold.value=-14;BUS.ratio.value=5;BUS.connect(AC.destination)}if(AC.state==="suspended"&&!loud.busy)AC.resume();return AC}catch(e){return null}};
 const buf=(key,f)=>{if(!BUF[key]){const d=f(AC.sampleRate),b=AC.createBuffer(1,d.length,AC.sampleRate);b.copyToChannel(d,0);BUF[key]=b}return BUF[key]};
 const HUMK=()=>window.SNAIL?"snail":Synth.ENG[V.id]?V.id:"gas";
 window.snd=k=>{const a=ac();if(!a)return;try{const s=a.createBufferSource();s.buffer=k==="horn"?buf("horn-"+(window.SNAIL?"snail":V.id),r=>Synth.horn(window.SNAIL?"snail":V.id,r)):buf(k,r=>Synth.one(k,r));s.connect(BUS);s.start()}catch(e){}};
@@ -2516,7 +2516,7 @@ function stamp(){S.stamped=1;ST.seal[V.id]=1;save();drawSeal();snd("stamp");conf
 /* start: the hub can open a job directly with #level-N */
 document.body.insertAdjacentHTML("afterbegin",Art.DEFS);
 addEventListener("load",()=>{home();const m=/^#level-(\d{1,2})$/.exec(location.hash),n=m?+m[1]-1:-1;if(n>=0&&n<Data.VEHICLES.length*6){const vk=Math.floor(n/6);if(!Rules.open(ST,vk)){$("greet").textContent=`The ${Data.VEHICLES[vk].n.toLowerCase()} is still under its cover. Finish every job on the first three vehicles to open it.`;return}setCar(vk);const i=n%6;home();if(i<3?(!i||got(i-1)):built())start(i)}});
-addEventListener("visibilitychange",()=>{if(document.hidden){engineHum(null);motorHum(null);layersOff();Voice.stop()}});
+addEventListener("visibilitychange",()=>{if(document.hidden){engineHum(null);motorHum(null);layersOff();Voice.stop()}});LoudPage(ac,()=>!ST.mute);
 ;
 
 /* ---------- ev_app.js ---------- */

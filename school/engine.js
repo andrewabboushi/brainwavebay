@@ -254,11 +254,11 @@ class Player{
     if(t>=this.C.dur){this.T=this.C.dur;this.playing=false;this.hush();this.stage.frame(this.T,false);this.on("time");this.on("state");this.on("end");return}
     this.enter();this.stage.frame(this.T,this.mouth());this.on("time")}}
 /* small sounds made on the spot, so there are no files to load */
-let AC;function sound(n){try{const X=globalThis.AudioContext||globalThis.webkitAudioContext;if(!X)return;AC=AC||new X;if(AC.state==="suspended")AC.resume();if(!n)return;const t=AC.currentTime,
+let AC;function sound(n){try{const X=globalThis.AudioContext||globalThis.webkitAudioContext;if(!X)return;AC=AC||new X;if(AC.state==="suspended"&&!loud.busy)AC.resume();if(!n)return AC;const t=AC.currentTime,
   tone=(f0,f1,d,ty="sine",v=.13,at=0)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f0,t+at);o.frequency.exponentialRampToValueAtTime(f1,t+at+d);g.gain.setValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.001,t+at+d);o.connect(g).connect(AC.destination);o.start(t+at);o.stop(t+at+d+.02)};
   ({tick:()=>tone(880,870,.09,"triangle"),go:()=>{tone(660,660,.12,"triangle");tone(990,990,.3,"triangle",.13,.1)},thud:()=>tone(150,45,.25,"sine",.4),pop:()=>tone(420,900,.1),whoosh:()=>tone(900,160,.45,"triangle",.07),ding:()=>[784,988,1319].forEach((f,i)=>tone(f,f,.4,"triangle",.09,i*.09)),wrong:()=>{tone(220,200,.18,"sawtooth",.06);tone(165,140,.32,"sawtooth",.06,.18)}})[n]?.()}catch(e){}}
 let VO;function pickVoice(){try{const a=speechSynthesis.getVoices();if(!a.length)return null;if(VO&&a.includes(VO))return VO;
   const en=a.filter(v=>/^en([-_]|$)/i.test(v.lang)),r=[/natural|neural|premium|enhanced/i,/google us english|samantha|ava|allison|jenny|aria/i];
   for(const x of r){const v=en.find(v=>x.test(v.name));if(v)return VO=v}return VO=en.find(v=>v.default)||en[0]||null}catch(e){return null}}
-globalThis.School={SFX:["tick","go","thud","pop","whoosh","ding","wrong"],compile,stateOf,beatLen,captionParts,CAST,BG,TYPES,Stage,Player,W,H,FPS,shown,spoken,SPELL,voiceSig,LESSONS:{},VOICES,GUESS,guesses(g){Object.assign(GUESS,g)},lesson(L){School.LESSONS[L.id]=L},voice(id,V){VOICES[id]=V}};
+globalThis.School={SFX:["tick","go","thud","pop","whoosh","ding","wrong"],compile,stateOf,beatLen,captionParts,CAST,BG,TYPES,Stage,Player,W,H,FPS,shown,spoken,SPELL,sound,voiceSig,LESSONS:{},VOICES,GUESS,guesses(g){Object.assign(GUESS,g)},lesson(L){School.LESSONS[L.id]=L},voice(id,V){VOICES[id]=V}};
 })();

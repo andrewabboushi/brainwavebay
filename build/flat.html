@@ -112,7 +112,7 @@ canvas{box-shadow:0 6px 0 var(--ink),0 16px 28px rgba(31,42,68,.14)}
   <div class="row" id="winBtns" style="justify-content:center"><button class="btn" id="winMap">All stages</button><button class="btn" id="winAgain">Play again</button><button class="btn go" id="winNext">Next stage →</button></div>
 </div></div>
 
-<script src="../path/rules.js"></script><script src="../path/ring.js"></script><script src="../path/stop.js"></script><script src="../path/draw.js"></script>
+<script src="../path/rules.js"></script><script src="../path/ring.js"></script><script src="../path/stop.js"></script><script src="../path/loud.js"></script><script src="../path/draw.js"></script>
 <script>
 const $=id=>document.getElementById(id),INK="#1f2a44",KEY="buildYard1";
 const ST={stars:{},mute:false};
@@ -122,6 +122,7 @@ const NAME=(()=>{try{return(JSON.parse(localStorage.getItem("robotAcademy2")||"{
 const total=()=>Object.values(ST.stars).reduce((a,b)=>a+b,0);
 
 let AC=null;
+LoudPage(()=>AC=AC||new(window.AudioContext||window.webkitAudioContext)(),()=>!ST.mute); /* path/loud.js */
 function snd(type){if(ST.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
   const N={click:[[660,.05]],ok:[[760,.06],[1140,.1]],win:[[523,.11],[659,.11],[784,.11],[1047,.3]],buzz:[[170,.28]],right:[[880,.1],[1320,.18]],crack:[[120,.12],[90,.25]],whoosh:[[400,.08],[600,.08]]}[type];let t=AC.currentTime;
   N.forEach(([f,d])=>{const o=AC.createOscillator(),gn=AC.createGain();o.type=type==="buzz"||type==="crack"?"sawtooth":"triangle";o.frequency.value=f;gn.gain.setValueAtTime(.16,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(gn).connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d*.9})}catch(e){}}

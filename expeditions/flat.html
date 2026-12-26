@@ -210,7 +210,7 @@ body{background-color:var(--bg);background-image:radial-gradient(circle at 20px 
 <div class="sr" aria-live="polite" id="live"></div>
 
 <script src="../path/missions.js"></script>
-<script src="../path/draw.js"></script><script src="art.js"></script>
+<script src="../path/draw.js"></script><script src="art.js"></script><script src="../path/loud.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),INK="#1f2a44",KEY="expeditions1";
@@ -228,6 +228,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
 const NAME=(()=>{try{return(JSON.parse(localStorage.getItem("robotAcademy2")||"{}").name||"").slice(0,20)}catch(e){return""}})();
 /* ---------- sound ---------- */
 let AC=null;
+LoudPage(()=>AC=AC||new(window.AudioContext||window.webkitAudioContext)(),()=>!ST.mute); /* path/loud.js */
 function snd(type){if(ST.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
   const N={click:[[660,.05]],ok:[[760,.06],[1140,.1]],win:[[523,.11],[659,.11],[784,.11],[1047,.3]],buzz:[[170,.28]],right:[[880,.1],[1320,.18]],whoosh:[[300,.12],[500,.12],[800,.16]]}[type];let t=AC.currentTime;
   N.forEach(([f,d])=>{const o=AC.createOscillator(),gn=AC.createGain();o.type=type==="buzz"?"sawtooth":"triangle";o.frequency.value=f;gn.gain.setValueAtTime(.16,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(gn).connect(AC.destination);o.start(t);o.stop(t+d+.02);t+=d*.9})}catch(e){}}

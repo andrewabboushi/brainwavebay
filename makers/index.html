@@ -76,6 +76,7 @@ main{padding:14px max(16px,3vw) 30px}
 </section>
 
 </div></main>
+<script src="../path/loud.js"></script>
 <script>
 /* Maker's Place: the front door to the three workshops, each a page of its own (marbles.html, trains.html, rocket.html).
    They all keep their things in one save, makersPlace1: mr = Marble Run, ty = Train Yard, rl = Rocket Lab. This page only
@@ -108,6 +109,7 @@ function doors(){const S=read();
     return `<div class="door"><span class="pic"><svg viewBox="0 0 320 220" aria-hidden="true">${PICS[d.id]}</svg></span><h3>${d.n}</h3><p>${WSD[d.id]}</p><span class="tag">${n?`${n} saved ${d.w}${n===1?"":"s"}`:`No saved ${d.w}s yet`}</span><a class="btn go" href="${d.href}" aria-label="${go}, ${d.n}">${go}</a></div>`}).join("")}
 
 let AC=null;
+LoudPage(()=>AC=AC||new(window.AudioContext||window.webkitAudioContext)(),()=>!mute); /* path/loud.js */
 function click(){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.value=620;g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+.04);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.06)}catch(e){}}
 function sound(){$("bSound").textContent="Sound: "+(mute?"off":"on");$("bSound").setAttribute("aria-pressed",String(mute))}
 $("bSound").onclick=()=>{mute=!mute;try{localStorage.setItem(KEY,JSON.stringify({v:1,...read(),mute}))}catch(e){}sound();click()};
