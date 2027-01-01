@@ -14,12 +14,12 @@ const words=s=>(s||"").trim().split(/\s+/).filter(Boolean).length;
 const LEAD=.12,FPS=15; // the voice starts this long after its beat; mouth shapes per second
 /* v = the recorded line: [seconds of speech, then pairs: part of the text said so far, seconds] */
 const beatLen=(b,v)=>v&&v[0]?Math.max(b.dur||0,LEAD+v[0]+(b.gap??.65)):b.dur||Math.max(2,words(shown(b.say))/WPS+.7);
-/* Narration marks: {a} is the letter's name, {Nu|new} shows "Nu" and says "new". Captions and scripts use shown(). */
+/* Narration marks: {a} is the letter's name, {Nu|new} shows "Nu" and says "new", {Ping|~ping} shows "Ping" and plays a sound that is in the recording. Captions and scripts use shown(). */
 const MARK=/\{([^|}]+)(?:\|([^}]*))?\}/g,shown=s=>(s||"").replace(MARK,"$1");
 /* capitals said letter by letter; any other capitals are just loud, and are read as ordinary words */
 const SPELL=/^(GPS|LED|DNA|RNA|CO|USB|AI|TV|CPU|PIN|IP|PID|GB|MB|UK|USA|AM|PM|RGB|XOR|GPU|MCP|KV|LLM|ISS|UV|DC|AC|MRI|QR|HTTP|URL)$/,NAMES={a:"ay",z:"zee"};
 /* what a browser's own voice is given when there is no recording */
-const spoken=s=>(s||"").replace(MARK,(_,x,y)=>y&&y[0]!=="/"?y:/^[a-z]$/i.test(x)?NAMES[x.toLowerCase()]||x.toUpperCase():x).replace(/\b[A-Z]{2,}\b/g,w=>SPELL.test(w)?w:w.toLowerCase());
+const spoken=s=>(s||"").replace(/\{[^|}]+\|~\w+\}[.!]*\s*/g,"").replace(MARK,(_,x,y)=>y&&y[0]!=="/"?y:/^[a-z]$/i.test(x)?NAMES[x.toLowerCase()]||x.toUpperCase():x).replace(/\b[A-Z]{2,}\b/g,w=>SPELL.test(w)?w:w.toLowerCase());
 /* a fingerprint of everything that is said, so an out of date recording is never played */
 const voiceSig=L=>{let h=2166136261;for(const c of JSON.stringify((L.scenes||[]).map(s=>s.beats.map(b=>[b.by||s.host||L.who,b.say||""])))){h=Math.imul(h^c.charCodeAt(0),16777619)}return(h>>>0).toString(36)};
 /* "id@0.5" means half way through this beat, "id@=word" means as that word is said */
@@ -27,7 +27,7 @@ const cue=s=>{const m=/^(.*?)(?:@(?:([\d.]+)|=(.+)))?$/.exec(s);return[m[1],m[3]
 /* long lines are split into caption-sized pieces at sentence or comma breaks */
 function captionParts(s){const out=[];
   for(const p of s.match(/[^.!?]+[.!?]+["']?\s*|[^.!?]+$/g)||[s]){
-    if(p.length<=95){const l=out[out.length-1];if(l&&(l+p).length<=70)out[out.length-1]=l+p;else out.push(p);continue}
+    if(p.length<=95){const l=out[out.length-1];if(l&&(l+p).length<=70)out[out.length-1]=l.trim()+" "+p;else out.push(p);continue}
     let cur="";for(const w of p.trim().split(/\s+/)){if(cur&&((cur+" "+w).length>90||(cur.length>45&&/[,;:]$/.test(cur)))){out.push(cur);cur=w}else cur=cur?cur+" "+w:w}
     out.push(cur)}
   return out.map(t=>t.trim()).filter(Boolean)}
@@ -57,7 +57,7 @@ function compile(L,V=VOICES[L.id]){
       for(const q of b.mark||[]){const[n,f]=cue(q);S.marks[n]=at(f)}
       for(const q of b.act||[]){const[n,f]=cue(q),[a,who]=n.split(":");S.acts.push([at(f),a,who||s.host])}
       for(const q of b.show||[]){const[id,f]=cue(q);find(id).forEach((it,k)=>{named.add(it);it.on.push([at(f)+k*.3,Infinity])})}
-      for(const q of b.hide||[]){const[id,f]=cue(q);find(id).forEach(it=>{const a=it.on[it.on.length-1];if(a)a[1]=at(f);else{it.on.push([-1,at(f)]);named.add(it)}})}
+      for(const q of b.hide||[]){const[id,f]=cue(q);find(id).forEach(it=>{const a=it.on[it.on.length-1];if(a)a[1]=at(f);else{/* hidden as the scene opens: never drawn at all, or it would flash up while it fades */if(at(f)>S.t0+.4)it.on.push([-1,at(f)]);named.add(it)}})}
       for(const q in b.move||{}){const[id,f]=cue(q);find(id).forEach(it=>{const v=b.move[q];for(const p in v)if(p!=="over"&&p!=="how")it.tracks.push([at(f),p,v[p],v.over||b.over||.9,v.how])})}
       for(const q of b.hi||[]){const[id,f]=cue(q);find(id).forEach(it=>it.hi.push([at(f),t+len]))}
       if(b.point){const[id,f]=cue(b.point);S.points.push([at(f),t+len,find(id)[0]])}
@@ -243,6 +243,7 @@ class Player{
   step(now){const C=this.C,dt=clamp((now-this.last)/1000,0,.25)*this.rate;this.last=now;const b=this.beat(),tr=this.tr;let t=this.T+dt;
     if(tr){if(!tr.ok){if(now-tr.since>9000)this.lost();return}
       const ct=tr.a.currentTime;if(ct!==tr.ct){tr.ct=ct;tr.at=now}
+      /* waiting for an answer is not a stalled recording: it used to hand the rest of the lesson to the browser's voice */if(this.held)tr.at=now;
       if(tr.a.ended||ct>=tr.a.duration-.05);else if(now-tr.at>9000){this.lost();return}
       else if(Math.abs(ct-t)>.3)t=ct;else t=Math.max(this.T,Math.min(t+(ct-t)*.12,ct+.15))}
     if(b.pick&&this.picks){if(this.hold(b,now,dt))return;t=this.T}
@@ -256,9 +257,9 @@ class Player{
 /* small sounds made on the spot, so there are no files to load */
 let AC;function sound(n){try{const X=globalThis.AudioContext||globalThis.webkitAudioContext;if(!X)return;AC=AC||new X;if(AC.state==="suspended"&&!loud.busy)AC.resume();if(!n)return AC;const t=AC.currentTime,
   tone=(f0,f1,d,ty="sine",v=.13,at=0)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f0,t+at);o.frequency.exponentialRampToValueAtTime(f1,t+at+d);g.gain.setValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.001,t+at+d);o.connect(g).connect(AC.destination);o.start(t+at);o.stop(t+at+d+.02)};
-  ({tick:()=>tone(880,870,.09,"triangle"),go:()=>{tone(660,660,.12,"triangle");tone(990,990,.3,"triangle",.13,.1)},thud:()=>tone(150,45,.25,"sine",.4),pop:()=>tone(420,900,.1),whoosh:()=>tone(900,160,.45,"triangle",.07),ding:()=>[784,988,1319].forEach((f,i)=>tone(f,f,.4,"triangle",.09,i*.09)),wrong:()=>{tone(220,200,.18,"sawtooth",.06);tone(165,140,.32,"sawtooth",.06,.18)}})[n]?.()}catch(e){}}
+  ({tick:()=>tone(880,870,.09,"triangle"),go:()=>{tone(660,660,.12,"triangle");tone(990,990,.3,"triangle",.13,.1)},thud:()=>tone(150,45,.25,"sine",.4),pop:()=>tone(420,900,.1),whoosh:()=>tone(900,160,.45,"triangle",.07),ding:()=>[784,988,1319].forEach((f,i)=>tone(f,f,.4,"triangle",.09,i*.09)),echo:()=>tone(1046,1046,1,"sine",.07),wrong:()=>{tone(220,200,.18,"sawtooth",.06);tone(165,140,.32,"sawtooth",.06,.18)}})[n]?.()}catch(e){}}
 let VO;function pickVoice(){try{const a=speechSynthesis.getVoices();if(!a.length)return null;if(VO&&a.includes(VO))return VO;
   const en=a.filter(v=>/^en([-_]|$)/i.test(v.lang)),r=[/natural|neural|premium|enhanced/i,/google us english|samantha|ava|allison|jenny|aria/i];
   for(const x of r){const v=en.find(v=>x.test(v.name));if(v)return VO=v}return VO=en.find(v=>v.default)||en[0]||null}catch(e){return null}}
-globalThis.School={SFX:["tick","go","thud","pop","whoosh","ding","wrong"],compile,stateOf,beatLen,captionParts,CAST,BG,TYPES,Stage,Player,W,H,FPS,shown,spoken,SPELL,sound,voiceSig,LESSONS:{},VOICES,GUESS,guesses(g){Object.assign(GUESS,g)},lesson(L){School.LESSONS[L.id]=L},voice(id,V){VOICES[id]=V}};
+globalThis.School={SFX:["tick","go","thud","pop","whoosh","ding","echo","wrong"],compile,stateOf,beatLen,captionParts,CAST,BG,TYPES,Stage,Player,W,H,FPS,shown,spoken,SPELL,sound,voiceSig,LESSONS:{},VOICES,GUESS,guesses(g){Object.assign(GUESS,g)},lesson(L){School.LESSONS[L.id]=L},voice(id,V){VOICES[id]=V}};
 })();

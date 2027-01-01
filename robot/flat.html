@@ -116,7 +116,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 <div class="win" id="win" hidden><div class="box">
   <h2>Mission complete!</h2><div class="st" id="winStars"></div>
   <p id="winTxt"></p>
-  <div id="quiz"><h3 id="qq"></h3><div class="qa" id="qa"></div><p id="qwhy"></p></div>
+  <button class="btn" id="qAgain" style="margin-bottom:8px" hidden>See the question again</button><div id="quiz"><h3 id="qq"></h3><div class="qa" id="qa"></div><p id="qwhy"></p></div>
   <p id="winNews" style="font-weight:800;margin:10px 0"></p>
   <div class="row" id="winBtns" style="justify-content:center"><button class="btn" id="winMap">All stages</button><button class="btn" id="winAgain">Play again</button><button class="btn go" id="winNext">Next stage →</button></div>
 </div></div>
@@ -390,17 +390,20 @@ function tick(){const L=LV[cur];(({arm:drawArm,pick:drawArm,pid:drawPID,rover:dr
   if(oks>okCount&&!won&&oks<cs.length)snd("ok");okCount=oks;
   if(!won&&cs.every(c=>c.ok||c.b)){won=true;bonusMiss=cs.some(c=>c.b&&!c.ok);const wait=L.k==="pid"?500:L.k==="avg"?600:400;setTimeout(win,wait)}}
 function confetti(){const cols=["#ff6b6b","#ffc93c","#4cc9f0","#7b5cff","#22c3a6"];for(let k=0;k<50;k++){const c=document.createElement("i");c.className="conf";c.style.left=Math.random()*100+"vw";c.style.background=cols[k%5];c.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),2600)}}
-function win(){if(!won)return;if(LV[cur].x){xWin();return}if($("play").hidden)return;const L=LV[cur],base=hintUsed?1:2,was=Stop.before();Stop.begin();$("miniBolt").innerHTML=bolt(1);snd("win");confetti();
-  ST.stars[cur]=Math.max(ST.stars[cur]||0,base);save();
-  $("winStars").innerHTML=stars(base);$("winTxt").textContent=(bonusMiss?"Stage done! You missed the bonus goal, so 2 stars is the most this time. ":"")+(hintUsed?"You used a hint, so that\'s 1 star. ":"No hints! That\'s 2 stars. ")+(bonusMiss&&!hintUsed?"Play again and beat the bonus for all three!":"Answer my question to win one more!");
+function win(){if(!won)return;if(LV[cur].x){xWin();return}if($("play").hidden)return;const L=LV[cur],base=hintUsed?1:2,knew=Stop.knew(cur),first=Math.min(base+(knew?1:0),bonusMiss?2:3),was=Stop.before();Stop.begin();$("miniBolt").innerHTML=bolt(1);snd("win");confetti();
+  ST.stars[cur]=Math.max(ST.stars[cur]||0,first);save();
+  $("winStars").innerHTML=stars(first);$("winTxt").textContent=(bonusMiss?"Stage done! You missed the bonus goal, so 2 stars is the most this time. ":"")+(hintUsed?"You used a hint, so that\'s 1 star. ":"No hints! That\'s 2 stars. ")+(bonusMiss&&!hintUsed?"Play again and beat the bonus for all three!":"Answer my question to win one more!");
   const order=[0,1,2].map(j=>(j+cur)%3);$("qq").textContent=L.q[0];$("qwhy").textContent="";$("winBtns").hidden=true;$("quiz").hidden=false;
   $("qa").innerHTML=order.map(j=>`<button data-j="${j}"></button>`).join("");
   $("qa").querySelectorAll("button").forEach(b=>{b.textContent=L.q[1][+b.dataset.j];b.onclick=()=>{const right=b.dataset.j==="0";
     $("qa").querySelectorAll("button").forEach(x=>{x.disabled=true;if(x.dataset.j==="0")x.classList.add("right")});if(!right)b.classList.add("wrong");
-    const n=Math.min(base+(right?1:0),bonusMiss?2:3);ST.stars[cur]=Math.max(ST.stars[cur]||0,n);save();snd(right?"right":"buzz");
+    if(right)Stop.learn(cur);const n=Math.min(base+(right||knew?1:0),bonusMiss?2:3);ST.stars[cur]=Math.max(ST.stars[cur]||0,n);save();snd(right?"right":"buzz");
     $("qwhy").textContent=right?L.q[2]:"Not quite! The answer is: "+L.q[1][0]+".";$("winStars").innerHTML=stars(n);
     $("winTxt").textContent=n===3?"Three stars! Amazing work, engineer!":"Great job! Play again for all three stars.";
     Stop.after(was,cur);$("winBtns").hidden=false}});
+  /* answered right on an earlier visit: its star counts and the question stays away, unless asked for (Stop.knew) */
+  $("quiz").hidden=knew;$("qAgain").hidden=!knew;$("qAgain").onclick=()=>{snd("click");$("qAgain").hidden=true;$("quiz").hidden=false};
+  if(knew){$("winTxt").textContent=(hintUsed?"You used a hint this time. ":"")+(bonusMiss?"Beat the bonus goal as well for all three stars.":"You already answered this stage's question.");Stop.after(was,cur);$("winBtns").hidden=false}
   $("win").hidden=false}
 $("winMap").onclick=Stop.winMap;$("winAgain").onclick=()=>{snd("click");start(cur)};$("winNext").onclick=()=>Stop.winNext(cur);$("back").onclick=()=>{snd("click");home()};
 

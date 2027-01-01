@@ -2,7 +2,7 @@
    (D.art), so it reaches the edges of any window; past the art the shader repeats its last row and columns, which are plain sea.
    One canvas draws land, water, road, fog and the lighthouse beam on the graphics chip;
    clouds sit behind it, and signs and small building touches sit on top as ordinary elements.
-   makeBay(host, {phone, state, calm, base, onPick(i)}) -> {setState, setCalm, info, destroy}
+   makeBay(host, {phone, state, calm, base, onPick(i)}) -> {setState, reveal, look, setCalm, info, destroy}
    state = {done:[5], open:[5], prize:[garage, launch pad], next: stop number or -1, lit}. Places count 0-4 stops, 5 The Garage,
    6 Launch Pad, 7 Schoolhouse, 8 Maker's Place, 9 the lighthouse. */
 "use strict";
@@ -13,6 +13,8 @@ const BAY_MAPS = {
     fog: [[322, 540, 160, 135], [690, 680, 160, 115], [1046, 520, 112, 165], [1215, 272, 152, 122], [478, 352, 146, 122], [884, 318, 132, 175]],
     signs: [[140, 370], [322, 637], [680, 770], [1046, 645], [1212, 366], [478, 459], [884, 453], [132, 796], [1240, 792]],
     hits: [[62, 190, 156, 165], [232, 440, 190, 185], [590, 575, 180, 180], [972, 410, 120, 220], [1128, 180, 168, 172], [392, 285, 172, 160], [800, 215, 160, 225], [44, 650, 176, 132], [1150, 640, 182, 140], [632, 96, 150, 250]],
+    // the middle of the road, seven steps from each stop to the next, as the mask has it
+    road: [[149,369],[154,420],[178,463],[185,511],[200,557],[233,594],[274,620],[322,636],[378,640],[422,675],[466,712],[521,721],[574,738],[628,757],[683,767],[740,767],[791,743],[845,728],[899,715],[950,691],[996,659],[1047,644],[1089,619],[1123,590],[1151,553],[1170,511],[1190,470],[1204,426],[1216,384]],
     flag: [6, 40, 660, 702], sky: 196,
     clouds: [[290, 44, 213, 9], [815, 30, 179, 7], [142, 33, 120, 5], [1000, 105, 107, 4], [517, 19, 87, 4], [452, 133, 96, 3], [-470, 58, 170, 7], [-210, 98, 110, 4], [1430, 28, 190, 7], [1690, 94, 120, 5]],
     blink: [[1212, 173, 5], [821.5, 174, 7]], eye: [1212, 279, 14.6, 5], gear: [1225.5, 564, 29, 26.5],
@@ -23,6 +25,7 @@ const BAY_MAPS = {
     fog: [[338, 360, 142, 112], [140, 532, 138, 100], [358, 688, 90, 135], [132, 845, 122, 110], [118, 1300, 122, 108], [362, 1255, 104, 158]],
     signs: [[128, 300], [350, 456], [138, 630], [356, 814], [120, 945], [118, 1390], [362, 1388]],
     hits: [[50, 165, 156, 122], [262, 315, 176, 128], [55, 490, 166, 126], [300, 610, 112, 190], [50, 780, 142, 150], [45, 1235, 146, 140], [290, 1150, 146, 224], null, null, [188, 955, 110, 220]],
+    road: [[126,259],[139,306],[172,335],[209,357],[243,384],[277,411],[315,434],[350,460],[346,497],[331,525],[309,547],[284,566],[257,584],[228,594],[194,601],[168,636],[213,662],[244,690],[271,723],[283,765],[306,801],[343,822],[357,858],[330,883],[301,900],[271,912],[239,920],[207,928],[162,926]],
     flag: [0, 0, 0, 0], sky: 120,
     clouds: [[52, 46, 118, 6], [214, 18, 90, 4], [384, 14, 72, 3]],
     blink: [[131, 761, 5], [302, 1127, 7]], eye: [131.5, 861.7, 13.8, 5], gear: null,
@@ -127,6 +130,26 @@ function makeBay(host, opt) {
     root.classList.toggle("calm", calm);
   }
   root.addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (b && opt.onPick) opt.onPick(+b.dataset.i); });
+  /* ---------- a stop is finished: its part rides along the road, the road turns gold behind it, and the next building comes out of the fog ---------- */
+  let ride = null; const top = root.querySelector(".top");
+  const onRoad = p => { const q = Math.max(0, Math.min(D.road.length - 1.001, p * 7)), i = Math.floor(q), a = D.road[i], b = D.road[i + 1]; return [a[0] + (b[0] - a[0]) * (q - i), a[1] + (b[1] - a[1]) * (q - i)]; };
+  /* on a tall map, bring a height on the map to the middle of the window; soft = a little closer each time */
+  function look(y, soft) { const r = root.getBoundingClientRect(); if (r.height <= innerHeight) return; const d = r.top + y / H * r.height - innerHeight * .5; scrollBy({ top: soft ? d * soft : d, behavior: "instant" }); }
+  function carry() { const [x, y] = onRoad(now.prog); ride.el.style.left = pc(x, W); ride.el.style.top = pc(y, H); look(y, .09); }
+  function arrive(quick) { const r = ride; ride = null; aim(); dress(); const s = signs[r.i + 1]; s.classList.add("pop"); r.el.classList.add("off"); setTimeout(() => r.el.remove(), 600); if (quick || calm) r.done(); else { const t = setTimeout(r.done, 1500); last1 = () => { clearTimeout(t); r.done(); }; } }
+  let last1 = null; const hurry = () => { if (ride) { now.prog = goal.prog; arrive(true); } else if (last1) { last1(); } last1 = null; };
+  /* from the finished stop i to the next one: s is the state after it, src the picture of its part */
+  function reveal(i, s, src) {
+    st = s; if (calm || !ready) { aim(); settle(); dress(); drift(); drawPlain(); paint(); look(D.signs[i + 1][1] - 60); return Promise.resolve(); }
+    return new Promise(done => {
+      const e = document.createElement("img"); e.className = "part"; e.alt = ""; e.src = src; top.append(e); ride = { i, el: e, done, wait: 1.3 }; aim(); goal.prog = i + 1; goal.fog[i] = 0; carry(); wake();
+    });
+  }
+  /* a guide says hello beside a building until the next press */
+  function hail(i, src, words) {
+    const h = D.hits[i], d = document.createElement("div"), x = h[0] + h[2] / 2; d.className = "hail" + (x > W * .62 ? " left" : ""); d.style.left = pc(x, W); d.style.top = pc(Math.max(h[1], D.sky * .4), H); d.innerHTML = `<img alt="" src="${src}"><p></p>`; d.lastChild.textContent = words; top.append(d);
+    setTimeout(() => addEventListener("pointerdown", () => d.remove(), { once: true }), 400); addEventListener("keydown", () => d.remove(), { once: true });
+  }
   function settle() { Object.assign(now, { prog: goal.prog, lit: goal.lit, mood: goal.mood, fog: goal.fog.slice() }); }
 
   // ---------- drawing ----------
@@ -179,10 +202,11 @@ function makeBay(host, opt) {
     raf = 0; if (dead || calm || paused || !seen || document.hidden) return; const gap = ts - last;
     if (gap < 30) { raf = requestAnimationFrame(tick); return; } // about 30 pictures a second is plenty
     const dt = Math.min(gap, 200) / 1000; last = ts; clock += dt;
-    now.prog = Math.abs(goal.prog - now.prog) < dt * .6 ? goal.prog : now.prog + Math.sign(goal.prog - now.prog) * dt * .6;
+    if (ride && ride.wait > 0) ride.wait -= dt; else { const v = dt * (ride ? .16 + 1.5 * Math.min(now.prog - ride.i, ride.i + 1 - now.prog) : .6); now.prog = Math.abs(goal.prog - now.prog) < v ? goal.prog : now.prog + Math.sign(goal.prog - now.prog) * v; }
+    if (ride) { carry(); if (now.prog >= ride.i + 1) arrive(); }
     const k = 1 - Math.exp(-dt * .9); now.mood = ease(now.mood, goal.mood, k); now.lit = ease(now.lit, goal.lit, k); now.fog = now.fog.map((f, i) => ease(f, goal.fog[i], now.prog >= goal.prog - .25 || goal.fog[i] ? k : 0));
     drift(); paint();
-    if (gap < 400) { frames++; spent += gap; } if (frames >= 45) { info.fps = Math.round(1000 * frames / spent); if (info.fps < 22 && res > .5) { res = Math.max(.5, res * .7); fit(); } else if (info.fps < 9 && res <= .5 && ++slow > 1) { calm = true; info.mode = "calm (slow device)"; dress(); settle(); paint(); return; } frames = spent = 0; }
+    if (gap < 400) { frames++; spent += gap; } if (frames >= 45) { info.fps = Math.round(1000 * frames / spent); if (info.fps < 22 && res > .5) { res = Math.max(.5, res * .7); fit(); paint(); /* a canvas that changes size is empty until it is drawn again */ } else if (info.fps < 9 && res <= .5 && ++slow > 1) { calm = true; info.mode = "calm (slow device)"; if (ride) arrive(); dress(); settle(); paint(); return; } frames = spent = 0; }
     raf = requestAnimationFrame(tick);
   }
   function wake() { if (!raf && !calm && !paused && !dead && ready) { last = performance.now(); raf = requestAnimationFrame(tick); } }
@@ -194,7 +218,8 @@ function makeBay(host, opt) {
     info, W, H, freeze(t) { calm = true; cancelAnimationFrame(raf); raf = 0; clock = t; drift(); paint(); }, time(n) { const t0 = performance.now(); const px = new Uint8Array(4); for (let i = 0; i < n; i++) { clock += .033; paint(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); } return (performance.now() - t0) / n; },
     setState(s, jump) { st = s; aim(); if (jump || calm) settle(); dress(); drift(); drawPlain(); paint(); wake(); },
     pause(p) { paused = p; if (!p) wake(); },
-    setCalm(c) { calm = c; if (c) settle(); dress(); drift(); paint(); wake(); },
-    destroy() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", wake); if (gl) gl.getExtension("WEBGL_lose_context")?.loseContext(); host.innerHTML = ""; }
+    reveal, hail, hurry, look(i) { look(D.signs[i][1] - 60); },
+    setCalm(c) { calm = c; if (c && ride) arrive(); if (c) settle(); dress(); drift(); paint(); wake(); },
+    destroy() { dead = true; if (ride) ride.done(); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", wake); if (gl) gl.getExtension("WEBGL_lose_context")?.loseContext(); host.innerHTML = ""; }
   };
 }

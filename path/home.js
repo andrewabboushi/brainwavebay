@@ -27,7 +27,7 @@ function words(L) {
   const why = others ? "relight the lighthouse" : n && !n.open ? `clear the fog from ${n.the}` : n ? `finish ${s.part}` : "get the new light delivered";
   return { h: (first ? "Start here: " : "Next stop: ") + s.name, p: `${first ? "The lighthouse is dark. " : ""}Finish ${s.left} ${s.n0 ? "more " : ""}${s.left === 1 ? "stage" : "stages"} with ${s.who} to ${why}.`, art: PLACES[i].art, b: [["Play", "play", ""]] };
 }
-function show() { if (L.all && !L.grad && !still.matches) Scenes.warm();
+function show() { if ((L.all || L.next === 4) && !L.grad && !still.matches) Scenes.warm(); /* from the Robot Lab on, the graduation's film is fetched in the background */
   L.stops.forEach(s => s.n0 = s.any); const w = words(L);
   $("next").className = "todo" + (w.b.length > 1 ? " two" : "");
   $("next").innerHTML = (w.art ? `<div class="who"><img alt="" src="${picUrl(w.art)}"></div>` : "") + `<div><h2>${w.h}</h2><p>${w.p}</p></div>` + w.b.map(b => `<button type="button" class="go ${b[2]}" data-go="${b[1]}">${b[0]}</button>`).join("");
@@ -55,26 +55,46 @@ function route() {
     clearTimeout(headT); $("modH").hidden = stop; if (stop) headT = setTimeout(() => $("modH").hidden = false, 6000);
     $("modT").textContent = name; $("frame").title = name; document.title = name + " · Brainwave Bay";
     if (!$("frame").src.endsWith(src)) { const f = $("frame").cloneNode(); f.src = src; $("frame").replaceWith(f); }
-    last = document.activeElement; $("mod").hidden = false; document.body.style.overflow = "hidden"; $("frame").focus(); if (bay) bay.pause(true);
+    last = document.activeElement; $("mod").hidden = false; $("mod").classList.remove("off"); document.body.style.overflow = "hidden"; $("frame").focus(); if (bay) bay.pause(true);
   } else close();
 }
-function close(lit) {
-  clearTimeout(headT); const was = !$("mod").hidden; $("mod").hidden = true; document.body.style.overflow = ""; $("frame").removeAttribute("src"); document.title = "Brainwave Bay"; if (bay) bay.pause(false);
-  if (was && last && last.isConnected) last.focus({ preventScroll: true });
-  if (busy) return; const d = Path.due(Path.look());
-  story(d === "grad" && lit !== true ? null : d); /* the ceremony waits for the user to ask for it */
+/* the map is dressed before the building's page fades away, so that nothing is seen changing its mind */
+function uncover() { const m = $("mod"); if (m.hidden || m.classList.contains("off")) return; clearTimeout(headT); document.body.style.overflow = ""; document.title = "Brainwave Bay"; m.classList.add("off"); const f = $("frame"); setTimeout(() => { if (!m.classList.contains("off")) return; m.hidden = true; m.classList.remove("off"); f.removeAttribute("src"); }, still.matches ? 20 : 480); if (last && last.isConnected) last.focus({ preventScroll: true }); }
+/* from = the stop whose stage 12 was just finished, if that is why the user is back */
+function close(from) {
+  if (busy) return; const N = Path.look(), d = Path.due(N), k = STOP_IDS.indexOf(from);
+  if (k >= 0 && N.all && (!N.grad || k === 4)) return story("grad", true);
+  if (k >= 0 && k < 4 && N.stops[k].done) return openUp(k);
+  if (/^part/.test(d || "")) return openUp(+d[4]);
+  if (bay) bay.pause(false); story(d === "grad" ? null : d); uncover(); /* the ceremony waits for the user to ask for it */
 }
-const home = lit => { history.replaceState(null, "", location.pathname + location.search); close(lit); };
+const home = from => { history.replaceState(null, "", location.pathname + location.search); close(from); };
 $("back").onclick = () => home();
-addEventListener("message", e => { const d = e.data; if (!d || typeof d !== "object" || e.source !== $("frame").contentWindow) return; if (d.bay === "here") clearTimeout(headT); if (d.bay === "home" || d.bay === "opened") home(d.bay === "opened"); });
+addEventListener("message", e => { const d = e.data; if (!d || typeof d !== "object" || e.source !== $("frame").contentWindow) return; if (d.bay === "here") clearTimeout(headT); if (d.bay === "home" || d.bay === "opened") home(d.bay === "opened" ? d.from : null); });
 
 /* ---------- story moments: play the scene, then let the map catch up in front of the user ---------- */
-async function story(what) {
+/* A stop is finished: the map shows its part travel down the road, the road light up and the next building open. The user picks the building. */
+const GOT = [["Fizz made the lamp!", "lamp", "Hi, I'm Gizmo. I build the motor and gears that turn the lamp."], ["Gizmo built the motor and gears!", "gearA", "Hello, I'm Numi. I work out the timing, so sailors know which light is ours."],
+  ["Numi worked out the timing!", "timer", "Beep! I'm Pixel. I write the signal the light will flash."], ["Pixel wrote the signal!", "signal", "I'm Bolt. Train me well, and I'll carry every part to the lighthouse."]];
+async function openUp(i) {
+  if (busy) return; busy = true; tip(""); L = Path.look(); const after = state(L), n = L.stops[i + 1], [got, part, hi] = GOT[i], S = Path.read(Path.KEY) || {};
+  bay.setState({ ...after, done: after.done.map((d, k) => d && k !== i), open: after.open.map((o, k) => o && k !== i + 1), next: i }, true); bay.look(i);
+  $("next").className = "todo"; $("next").innerHTML = `<div class="who"><img alt="" src="${picUrl(PLACES[i].art)}"></div><div><h2>${got}</h2><p>The way to ${n.the} is opening.</p></div>`;
+  let ac = null; const AC = () => ac = ac || new (window.AudioContext || window.webkitAudioContext)(), ear = LoudPage(AC, () => !S.mute);
+  const ring = (...f) => { if (!S.mute) try { AC(); if (ac.state === "suspended" && !loud.busy) ac.resume().catch(() => {}); f.forEach((q, k) => { const t = ac.currentTime + k * .13, g = ac.createGain(), o = ac.createOscillator(); o.frequency.value = q; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.1, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .7); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .75); }); } catch (e) {} };
+  /* a press anywhere takes the map straight to its end, so that press can already open the new building */
+  let hurried = false, go1 = null; const hurry = () => { hurried = true; if (go1) go1(); bay.hurry(); }, keyed = e => { if (e.key === "Enter" || e.key === " ") hurry(); };
+  bay.pause(false); uncover(); if (!still.matches) await new Promise(r => { go1 = r; setTimeout(r, 420); addEventListener("pointerdown", hurry, true); addEventListener("keydown", keyed, true); }); ring(523, 659, 784);
+  const rode = bay.reveal(i, after, picUrl(part)); if (hurried) bay.hurry(); await rode; removeEventListener("pointerdown", hurry, true); removeEventListener("keydown", keyed, true); ring(659, 784, 1047); Path.mark("part" + i); busy = false; L = Path.look(); show(); bay.setState(state(L));
+  bay.hail(i + 1, picUrl(PLACES[i + 1].art), hi); const s = document.querySelector(`.sign[data-i="${i + 1}"]`); if (s) s.focus({ preventScroll: true });
+  setTimeout(() => { ear.stop(); if (ac) ac.close(); }, 2500);
+}
+async function story(what, over) {
   if (busy) return;
   if (!what) { L = Path.look(); show(); if (bay) bay.setState(state(L)); return; }
-  busy = true; tip(""); if (bay) bay.pause(true); const again = what === "grad" ? L.grad : what === "intro" && !!L.seen.intro;
-  let next = null; try { next = await Scenes.play(what, { name: nameNow(), look: Path.look(), still: still.matches, again }); } catch (e) { console.error(e); }
-  if (!again) Path.mark(what); if (bay) bay.pause(false); busy = false; L = Path.look(); show(); if (bay) bay.setState(state(L));
+  busy = true; tip(""); if (bay) bay.pause(true); L = Path.look(); const again = what === "grad" ? L.grad : what === "intro" && !!L.seen.intro;
+  let next = null; try { next = await Scenes.play(what, { name: nameNow(), look: Path.look(), still: still.matches, again, shown: uncover }); } catch (e) { console.error(e); }
+  if (over) uncover(); if (!again) Path.mark(what); if (bay) bay.pause(false); busy = false; L = Path.look(); show(); if (bay) bay.setState(state(L));
   const b = $("next").querySelector(".go"); if (b) b.focus({ preventScroll: true }); scrollTo({ top: 0 });
   if (next) go(next);
 }
@@ -113,7 +133,7 @@ $("rstYes").onclick = () => {
 small.addEventListener("change", build); still.addEventListener("change", () => bay && bay.setCalm(still.matches));
 addEventListener("hashchange", route);
 addEventListener("storage", e => { if (KEYS.includes(e.key) && !busy && $("mod").hidden) { L = Path.look(); show(); bay.setState(state(L)); } });
-/* a page left open while the story moved on shows the map as it was before the scene, so the change can be seen */
+/* a page left open while the story moved on starts with the map as it was, so the change can be seen */
 { const d = Path.due(L); if (d && /^part/.test(d)) { const i = +d[4]; L = { ...L, stops: L.stops.map((s, k) => k === i ? { ...s, done: false } : k === i + 1 && !s.any ? { ...s, open: false } : s) }; } }
 show(); build(); route();
 }

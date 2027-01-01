@@ -240,7 +240,7 @@ function blocksG(o){const B=o.blocks.map(q=>{const g=new G.Group;S.add(g);add((b
 
 /* ---------- where we look from ---------- */
 /* v={p,t,f} on wide screens, pp,pt,pf on upright phones; narrower than the picture was made for: open the lens */
-function look(){const v=flyView(SCN.view),a=W/H,p=PH&&v.pp?v.pp:v.p,t=PH&&v.pt?v.pt:!PH&&H<420&&v.lt||v.t,f=PH&&v.pf?v.pf:v.f||27,a0=PH?(v.pa||.52):(v.a||1.6);cam.aspect=a;cam.fov=(a>=a0?f:2*Math.atan(Math.tan(f*PI/360)*a0/a)*180/PI)*(PH&&H<640&&!v.fix?1+(640-H)/640*1.1:1);/* small phones: room for the buttons below */cam.position.set(...p);cam.lookAt(...t);cam.updateProjectionMatrix();cam.updateMatrixWorld();if(S&&S.userData.sky)S.userData.sky.position.copy(cam.position)}
+function look(){const v=flyView(SCN.view),a=W/H,p=PH&&v.pp?v.pp:v.p,t=PH&&v.pt?v.pt:!PH&&H<420&&v.lt||v.t,f=PH&&v.pf?v.pf:v.f||27,a0=PH?(v.pa||.52):(v.a||1.6);cam.aspect=a;cam.fov=(a>=a0?f:2*Math.atan(Math.tan(f*PI/360)*a0/a)*180/PI)*(PH&&H<700&&!v.fix?1+(700-H)/700*1.1:1);/* small phones: room for the buttons below */cam.position.set(...p);cam.lookAt(...t);cam.updateProjectionMatrix();cam.updateMatrixWorld();if(S&&S.userData.sky)S.userData.sky.position.copy(cam.position)}
 const _v=new G.Vector3,px=p=>{_v.copy(p).project(cam);return[(_v.x+1)/2*W,(1-_v.y)/2*H,_v.z]},pxu=p=>{const a=px(p),q=V3().setFromMatrixColumn(cam.matrixWorld,0).add(p),b=px(q);return hypot(a[0]-b[0],a[1]-b[1])};
 const ray=(x,y)=>{const o=cam.position.clone(),d=V3(x/W*2-1,1-y/H*2,.5).unproject(cam).sub(o).normalize();return[o,d]};
 

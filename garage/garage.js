@@ -647,9 +647,11 @@ const Rules={
  canFit(part,has){return part.after.every(a=>has.includes(a))},
  left(rep,cause,tests){const out=new Set();for(const t of tests)rep.tests.find(x=>x.id===t).r[cause][2].forEach(c=>out.add(c));return rep.causes.map(c=>c.id).filter(c=>!out.has(c))},
  starNext(done,k){/* k may be tightened if it isn't next to the last one */if(done.includes(k))return false;if(!done.length)return true;const d=Math.abs(done[done.length-1]-k);return d!==1&&d!==4},
+ /* the question of job k was answered right before; three stars can only be won that way */knew:(st,k)=>st.q[k]===1||st.stars[k]===3,
  stars(hint,quiz,bonusOk){return Math.min((hint?1:2)+(quiz?1:0),bonusOk?3:2)},
- cleanSave(o){const z={stars:{},prog:{},setup:{},seal:{},best:{},last:{},mute:false,talk:false,seen:false};if(!o||typeof o!=="object"||Array.isArray(o))o={};const ob=v=>v&&typeof v==="object"&&!Array.isArray(v)?v:{};
+ cleanSave(o){const z={stars:{},q:{},prog:{},setup:{},seal:{},best:{},last:{},mute:false,talk:false,seen:false};if(!o||typeof o!=="object"||Array.isArray(o))o={};const ob=v=>v&&typeof v==="object"&&!Array.isArray(v)?v:{};
   for(const k in ob(o.stars)){const n=Math.round(+o.stars[k]);if(/^\d{1,2}$/.test(k)&&+k<Data.VEHICLES.length*6&&n>=1)z.stars[k]=Math.min(3,n)}
+  /* q: jobs whose question has been answered right */for(const k in ob(o.q))if(/^\d{1,2}$/.test(k)&&+k<Data.VEHICLES.length*6&&o.q[k]===1)z.q[k]=1;
   Data.VEHICLES.forEach(v=>{v.jobs.forEach(j=>{const p=ob(o.prog)[v.id+j.id];if(j.parts&&p&&typeof p==="object"&&Array.isArray(p.d)){const d=[];for(const q of j.parts)if(p.d.includes(q.id)&&q.after.every(a=>d.includes(a)||(j.start||[]).includes(a)))d.push(q.id);z.prog[v.id+j.id]={d,m:Math.max(0,Math.min(99,Math.round(+p.m)||0)),h:!!p.h}}
     const l=ob(o.last)[v.id+j.id];if(j.causes&&j.causes.some(c=>c.id===l))z.last[v.id+j.id]=l});
    const s=ob(ob(o.setup)[v.id]);z.setup[v.id]={gear:s.gear==="thrifty"?"thrifty":"quick",regen:s.regen==="gentle"?"gentle":"strong",mix:s.mix==="saver"?"saver":"power",load:s.load==="empty"?"empty":"full",paint:/^(red|blue|yellow|green|orange|purple|teal|white)$/.test(s.paint)?s.paint:v.paint};if(ob(o.seal)[v.id]===1)z.seal[v.id]=1;
@@ -2261,7 +2263,7 @@ let vi=0,V=Data.VEHICLES[0],CK=.36;/* CK: size in the yard */const setCar=k=>{vi
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
 setCar(Data.VEHICLES.findIndex(v=>v.id===ST.car));
 /* The Garage open in a second window: take over what it saves, so an older copy never overwrites newer stars */
-addEventListener("storage",e=>{if(e.key!==KEY)return;let n;try{n=Rules.cleanSave(JSON.parse(e.newValue))}catch(x){return}ST.stars=n.stars;ST.seal=n.seal;ST.best=n.best;if(!$("home").hidden){ST.prog=n.prog;ST.setup=n.setup;home()}});
+addEventListener("storage",e=>{if(e.key!==KEY)return;let n;try{n=Rules.cleanSave(JSON.parse(e.newValue))}catch(x){return}ST.stars=n.stars;ST.q=n.q;ST.seal=n.seal;ST.best=n.best;if(!$("home").hidden){ST.prog=n.prog;ST.setup=n.setup;home()}});
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const total=()=>Object.values(ST.stars).reduce((a,b)=>a+b,0),stars=n=>`<span class="st" role="img" aria-label="${n} of 3 stars">${[1,2,3].map(i=>`<span class="${i<=n?"on":""}">★</span>`).join("")}</span>`;
 const built=()=>[0,1,2].every(got),setup=()=>ST.setup[V.id];
@@ -2490,13 +2492,15 @@ function prove(q){const j=S.j,ok=q.id===S.cause;$("ctl").innerHTML=`<h3>Testing.
       else{S.wrong++;if(!S.out.includes(q.id))S.out.push(q.id);look(RV,true);drawRepair("sad");snd("no");say(`Same trouble as before. So it wasn't the ${q.n.toLowerCase()}, and we can cross that off. What do your tests tell you?`,"hm");repairCtl();focusIn()}return false}})}
 
 /* ---------------- end of a job ---------------- */
-function finish(i,o){halt();const j=V.jobs[i],base=Rules.stars(o.hint,false,o.bonusOk);ST.stars[I(i)]=Math.max(got(i),base);if(j.kind==="build")ST.prog[V.id+j.id]={d:j.parts.map(p=>p.id),m:0,h:false};save();snd("win");confetti();
-  const q=j.q,W=$("winB"),note=(o.bonusOk?"":`${o.miss}, so 2 stars is the most this time. `)+(o.hint?"You used a hint, so that's 1 star so far. ":"");$("winH").textContent=j.kind==="build"?"Job done!":"Happy customer!";
+function finish(i,o){halt();const j=V.jobs[i],knew=Rules.knew(ST,I(i)),base=Rules.stars(o.hint,knew,o.bonusOk);ST.stars[I(i)]=Math.max(got(i),base);if(j.kind==="build")ST.prog[V.id+j.id]={d:j.parts.map(p=>p.id),m:0,h:false};save();snd("win");confetti();
+  const q=j.q,W=$("winB"),note=(o.bonusOk?"":`${o.miss}, so 2 stars is the most this time. `)+(!o.hint?"":knew?"You used a hint this time. ":"You used a hint, so that's 1 star so far. ");$("winH").textContent=j.kind==="build"?"Job done!":"Happy customer!";
+  const last=n=>n===3?"Three stars! A true mechanic.":"Good work. Play again any time to go for three stars.",buttons=()=>{const nx=i<2||(i>2&&i<5)?`<button class="btn go" id="wn">Next job</button>`:i===2&&!ST.seal[V.id]?`<button class="btn go" id="wn">Go for the gold seal</button>`:"";$("wbtn").innerHTML=nx+`<button class="btn" id="wa">Play again</button><button class="btn" id="wh">Garage</button>`;$("wbtn").hidden=false;if($("wn"))$("wn").onclick=()=>i===2?inspect():start(i+1);$("wa").onclick=()=>{if(j.kind==="build")delete ST.prog[V.id+j.id];start(i)};$("wh").onclick=home;($("wn")||$("wh")).focus()};
   const show=(n,t)=>{W.querySelector("#ws").innerHTML=stars(n);W.querySelector("#wt").textContent=t};
-  W.innerHTML=`<div id="ws">${stars(base)}</div><p id="wt">${note}${Rules.stars(o.hint,true,o.bonusOk)>base?"Answer my question to win one more star!":"Here is a question to finish with."}</p><p><b>${q[0]}</b></p><div class="qa">${shuffle(q[1]).map(t=>`<button>${t}</button>`).join("")}</div><p id="qw" aria-live="polite"></p><div class="row" id="wbtn" hidden></div>`;
-  W.querySelectorAll(".qa button").forEach(b=>b.onclick=()=>{const ok=b.textContent===q[1][0],n=Rules.stars(o.hint,ok,o.bonusOk);W.querySelectorAll(".qa button").forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add("right")});if(!ok)b.classList.add("wrong");ST.stars[I(i)]=Math.max(got(i),n);save();snd(ok?"right":"no");$("qw").textContent=(ok?"":"Not quite. ")+q[2];show(n,n===3?"Three stars! A true mechanic.":"Good work. Play again any time to go for three stars.");
-    const nx=i<2||(i>2&&i<5)?`<button class="btn go" id="wn">Next job</button>`:i===2&&!ST.seal[V.id]?`<button class="btn go" id="wn">Go for the gold seal</button>`:"";$("wbtn").innerHTML=nx+`<button class="btn" id="wa">Play again</button><button class="btn" id="wh">Garage</button>`;$("wbtn").hidden=false;if($("wn"))$("wn").onclick=()=>i===2?inspect():start(i+1);$("wa").onclick=()=>{if(j.kind==="build")delete ST.prog[V.id+j.id];start(i)};$("wh").onclick=home;($("wn")||$("wh")).focus()});
-  $("win").hidden=false;W.querySelector(".qa button").focus()}
+  W.innerHTML=`<div id="ws">${stars(base)}</div><p id="wt">${note}${knew?(base===3?last(3)+" ":"")+"You already answered my question.":Rules.stars(o.hint,true,o.bonusOk)>base?"Answer my question to win one more star!":"Here is a question to finish with."}</p>${knew?`<button class="btn" id="qAgain" style="margin-bottom:14px">See the question again</button>`:""}<div id="quiz" ${knew?"hidden":""}><p><b>${q[0]}</b></p><div class="qa">${shuffle(q[1]).map(t=>`<button>${t}</button>`).join("")}</div><p id="qw" aria-live="polite"></p></div><div class="row" id="wbtn" hidden></div>`;
+  W.querySelectorAll(".qa button").forEach(b=>b.onclick=()=>{const ok=b.textContent===q[1][0],n=Rules.stars(o.hint,ok||knew,o.bonusOk);W.querySelectorAll(".qa button").forEach(x=>{x.disabled=true;if(x.textContent===q[1][0])x.classList.add("right")});if(!ok)b.classList.add("wrong");ST.stars[I(i)]=Math.max(got(i),n);if(ok)ST.q[I(i)]=1;save();snd(ok?"right":"no");$("qw").textContent=(ok?"":"Not quite. ")+q[2];if(!knew)show(n,last(n));buttons()});
+  /* answered right on an earlier visit: its star counts and the question stays away, unless asked for */
+  if(knew)$("qAgain").onclick=()=>{snd("pick");$("qAgain").remove();$("quiz").hidden=false;W.querySelector(".qa button").focus()};
+  $("win").hidden=false;if(knew)buttons();else W.querySelector(".qa button").focus()}
 addEventListener("keydown",e=>{if($("win").hidden||e.key!=="Tab")return;const f=[...$("win").querySelectorAll("button:not(:disabled)")];if(!f.length)return;const a=document.activeElement;if(e.shiftKey&&(a===f[0]||!f.includes(a))){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(a===f[f.length-1]||!f.includes(a))){e.preventDefault();f[0].focus()}});
 
 /* ---------------- the seal inspection ---------------- */

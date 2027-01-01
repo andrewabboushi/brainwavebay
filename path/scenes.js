@@ -1,5 +1,5 @@
 /* Story scenes for the Bay: Scenes.play(kind, {name, still, again}) -> the place to go to next, or null.
-   kind: "intro" | "part0".."part3" | "grad". The user sets the pace with one button; Skip always ends the scene.
+   kind: "intro" | "grad". What happens when a stop on the road is finished plays on the map itself: home.js, openUp(). In the opening the user sets the pace with one button; the graduation is one film that plays by itself. Skip always ends the scene.
    "intro" is the opening: a flight over the Bay that stops at the Schoolhouse and Maker's Place, then the light goes out. It ends on the map.
    Picture positions are in the picture's own 1600 x 900 units. */
 "use strict";
@@ -7,13 +7,14 @@ const Scenes = (() => {
   const el = (t, c, p) => { const e = document.createElement(t); if (c) e.className = c; if (p) p.append(e); return e; };
   const load2 = u => new Promise(r => { const i = new Image(); i.onload = i.onerror = () => r(i); i.src = u; });
   const load = n => new Promise(r => { const i = new Image(); i.onload = i.onerror = () => r(i); i.src = picUrl(n); setTimeout(() => r(i), 8000); });
-  const NEXT = [
-    { got: "Fizz made the lamp!", part: "lamp", by: "fizz", from: "s-dome", at: "s-yard", who: "gizmo", hi: "Hi, I'm Gizmo. I build the motor and gears that turn the lamp.", go: "engineering", n: "Build Yard", the: "the Build Yard" },
-    { got: "Gizmo built the motor and gears!", part: "gearA", by: "gizmo", from: "s-yard", at: "s-peaks", who: "numi", hi: "Hello, I'm Numi. I work out the timing, so sailors know which light is ours.", go: "math", n: "Number Peaks", the: "Number Peaks" },
-    { got: "Numi worked out the timing!", part: "timer", by: "numi", from: "s-peaks", at: "s-tower", who: "pixel", hi: "Beep! I'm Pixel. I write the signal the light will flash.", go: "tech", n: "Tech Tower", the: "Tech Tower" },
-    { got: "Pixel wrote the signal!", part: "signal", by: "pixel", from: "s-tower", at: "s-robot", who: "bolt", hi: "I'm Bolt. Train me well, and I'll carry every part to the lighthouse.", go: "robot-lab", n: "Robot Lab", the: "the Robot Lab" }];
-  const FILM = ["bridge", "door", "build", "idle", "on", "pad", "garage"];
-  const NEED = { intro: ["o-sky", "o-start", "fizz", "gizmo", "numi", "pixel", "bolt"], grad: ["s-night0", "s-night1", "rev", "lever", "bridge-end"] };
+  /* the graduation is one film, path/film/grad.mp4, and then a short piece that repeats under the certificate, grad-loop.mp4 */
+  const GRAD = "path/film/grad.mp4", LOOP = "path/film/grad-loop.mp4";
+  /* what is said during it: [second in the film, words, smaller words, the picture that stands in where the film can't play] */
+  const TELL = [[0, "The new light is ready. Bolt is taking every part to the lighthouse.", "", "g-walk"], [7.5, "Each guide adds one part.", "", "g-build"], [12.2, "Ready, Bolt? Pull the lever!", "", "g-lever"], [13.9, "The light is back!", "", "g-on"], [18.6, "The boats can find their way home again.", "", "g-wide"],
+    [23.6, "And look what was hiding in the fog. The Launch Pad is open!", "Six missions that use everything you have learned.", "g-pad"], [28.6, "One more surprise. The Garage is open!", "Rev will help you build real cars, a motorcycle, a big rig and a tractor.", "g-garage"], [34, "You are a Keeper of the Light.", "The whole Bay is yours to explore.", "g-end"]];
+  /* on an upright screen only a third of the picture's width fits: where to look, [second, how far across] */
+  const PAN = [[0, .64], [2.5, .62], [4.6, .53], [6.4, .5], [7.4, .5], [8.2, .33], [10.7, .36], [11.9, .58], [13.2, .58], [14.4, .5], [22, .5], [24.6, .48], [26.6, .5], [28.4, .32], [29.6, .4], [32, .38], [34.6, .5]];
+  const NEED = { intro: ["o-sky", "o-start", "fizz", "gizmo", "numi", "pixel", "bolt"], grad: ["g-walk", "s-night1"] };
   const LAMP = [800, 327];
   /* the opening's film, path/film/open.mp4: five legs of one flight, then three clips recorded in the real workshops. Seconds, [from, to]. */
   const LEGS = [[0, 4.79], [4.84, 11.12], [11.17, 14.45], [14.5, 18.58], [18.63, 23.58]], CLIPS = [[23.63, 27.08], [27.13, 30.58], [30.63, 34.58]];
@@ -26,9 +27,9 @@ const Scenes = (() => {
   const got = {}, script = src => got[src] = got[src] || new Promise(r => { const e = document.createElement("script"); e.src = src; e.onload = () => r(true); e.onerror = () => { got[src] = null; r(false); }; document.head.append(e); });
   const pack = kind => Promise.all([script("path/pics-open.js"), kind === "intro" ? 0 : script("path/pics-scenes.js")]);
   async function play(kind, o) {
-    const still = !!o.still, m = /^part(\d)$/.exec(kind), N = m && NEXT[+m[1]];
+    const still = !!o.still;
     const back = document.activeElement, others = [...document.body.children].filter(e => !e.inert && e.tagName !== "SCRIPT");
-    const box = el("div", "sc"); box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", kind === "grad" ? "The graduation ceremony" : kind === "intro" ? "Welcome to Brainwave Bay" : "The story of the Bay");
+    const box = el("div", "sc"); box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", kind === "grad" ? "The graduation ceremony" : "Welcome to Brainwave Bay");
     const pic = el("div", "sc-pic", box), camEl = el("div", "sc-cam", pic), fog = el("div", "sc-fog", pic), front = el("div", "sc-front", pic), top = el("div", "sc-top", pic), say = el("div", "sc-say", box), p = el("p", "", say), acts = el("div", "sc-acts", say);
     p.setAttribute("aria-live", "polite"); say.style.zIndex = 2; const FG = Fog(fog, { still });
     document.body.append(box); others.forEach(e => e.inert = true); box.tabIndex = -1; box.focus({ preventScroll: true }); /* so that Escape works before and between the buttons */
@@ -68,16 +69,7 @@ const Scenes = (() => {
     };
     /* a little burst of light around a point, in % of the frame */
     const spark = (x, y, n = 12) => { if (still) return; for (let k = 0; k < n; k++) { const s = el("i", "sc-spark", front), a = k / n * 6.283, d = 60 + Math.random() * 60; s.style.left = x + "%"; s.style.top = y + "%"; s.animate([{ translate: `${Math.cos(a) * 20}px ${Math.sin(a) * 20}px`, scale: 1 }, { translate: `${Math.cos(a) * d}px ${Math.sin(a) * d + 18}px`, scale: 0 }], { duration: 620 + Math.random() * 260, easing: "cubic-bezier(.1,.7,.3,1)", fill: "forwards" }).onfinish = () => s.remove(); } };
-    /* a filmed shot; resolves with a promise for its end. Without video (or with reduced motion) its last picture is shown */
-    const cut = async (n, { loop, fade = 260 } = {}) => {
-      const v = still ? null : clips[n]; if (!v) { bg(n + "-end", still ? 0 : fade); return { end: wait(1600), v: null }; }
-      v.loop = !!loop; v.className = "bg"; const old = [...camEl.querySelectorAll(".bg")]; v.style.setProperty("--d", fade + "ms"); v.style.opacity = 0; if (old.length) old[old.length - 1].after(v); else camEl.prepend(v); let ok = true; try { v.currentTime = 0; await Promise.race([v.play(), new Promise((_, no) => setTimeout(no, 3000))]); } catch (e) { ok = false; }
-      if (!ok) { v.remove(); bg(n + "-end", fade); return { end: wait(1600), v: null }; }
-      v.offsetWidth; v.style.opacity = 1; setTimeout(() => old.forEach(e => { if (e.pause) e.pause(); e.remove(); }), fade + 60);
-      return { end: until(new Promise(r => { v.onended = r; setTimeout(r, (v.duration || 5) * 1000 + 1500); })), v };
-    };
     const film = (n, src) => new Promise(r => { const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.preload = "auto"; v.oncanplaythrough = () => { clips[n] = v; r(); }; v.onerror = () => r(); v.src = src || "path/film/" + n + ".mp4"; v.load(); setTimeout(r, 9000); }), clips = {};
-    const held = (n, x, y, x0) => { const i = el("img", "held"); i.alt = ""; i.src = picUrl(n); i.style.cssText = `left:${x}%;top:${y}%`; front.append(i); if (still) return i; i.animate([{ left: x0 + "%", top: "62%", scale: .15, rotate: "-50deg", opacity: 0 }, { left: (x0 + x) / 2 + "%", top: y - 16 + "%", scale: .8, rotate: "-12deg", opacity: 1, offset: .5 }, { left: x + "%", top: y + "%", scale: 1.12, rotate: "4deg", offset: .85 }, { left: x + "%", top: y + "%", scale: 1, rotate: "0deg" }], { duration: 850, easing: "ease-in-out" }).onfinish = () => { spark(x, y, 16); i.animate(/^gear/.test(n) ? [{ rotate: "0deg" }, { rotate: "360deg" }] : [{ translate: "0 0", rotate: "0deg" }, { translate: "0 -9px", rotate: "2deg" }, { translate: "0 0", rotate: "0deg" }, { translate: "0 -9px", rotate: "-2deg" }, { translate: "0 0", rotate: "0deg" }], { duration: 5200, iterations: Infinity, easing: /^gear/.test(n) ? "linear" : "ease-in-out" }); }; return i; };
     const fogIn = (on, now) => FG.to(on ? 1 : 0, now ? .001 : on ? 2 : 2.8);
     const glow = (x, y, r) => { const g = el("div", "sc-glow", camEl); g.style.cssText = `left:${x - r}px;top:${y - r}px;width:${2 * r}px;height:${2 * r}px`; return g; };
     /* the two beams of the lighthouse, turning */
@@ -92,14 +84,9 @@ const Scenes = (() => {
 
     async function run() {
       await until(pack(kind));
-      if (kind === "grad") { requestAnimationFrame(() => box.classList.add("on")); text("The new light is ready. Bolt is taking every part to the lighthouse."); }
-      await until(Promise.race([Promise.all((N ? [N.from, N.at, N.part, N.by, N.who] : NEED[kind]).map(load).concat(kind === "grad" && !still ? FILM.slice(0, 3).map(film) : [])), new Promise(r => setTimeout(r, 9000))])); cam(800, 450, 1); requestAnimationFrame(() => box.classList.add("on")); if (kind === "grad" && !still) FILM.slice(3).forEach(film);
+      if (kind === "grad") { requestAnimationFrame(() => box.classList.add("on")); if (o.shown) setTimeout(o.shown, still ? 60 : 560); text(TELL[0][1]); }
+      await until(Promise.race([Promise.all(NEED[kind].map(load)), new Promise(r => setTimeout(r, 9000))])); cam(800, 450, 1); requestAnimationFrame(() => box.classList.add("on"));
       if (kind === "intro") return await opening();
-      if (N) {
-        bg(N.from); cam(800, 450, 1.12); cam(800, 450, 1, 4000); who(N.by, 34, false, -20); text(N.got); await wait(1150); held(N.part, innerHeight > innerWidth ? 70 : 62, 40, 34); snd.win(); await next();
-        fogIn(true); text(`Look, the fog is lifting from ${N.the}.`); await wait(2300); clear(); bg(N.at); cam(800, 450, 1.18); await wait(300); fogIn(false); cam(800, 450, 1, 3800); await wait(2200); who(N.who, 72, false, 120); snd.pop(); await wait(500);
-        text(N.hi); return await ask(["Let's go", N.go], ["See the map", null, "plain"]);
-      }
       return await ceremony();
     }
 
@@ -217,32 +204,31 @@ const Scenes = (() => {
       return { show() { on = true; h.classList.add("on"); const f = () => { if (over || !on) return; chalk(); snd.pop(); k++; if (!still) setTimeout(f, 3400); }; f(); }, hide() { on = false; obs.disconnect(); h.classList.remove("on"); setTimeout(() => h.remove(), still ? 0 : 500); } };
     }
 
+    /* the graduation: one film from start to finish. Words, sounds and the view on upright screens follow the film's own clock, so they stay together if it ever has to wait. */
     async function ceremony() {
-      /* 1: Bolt pulls the wagon across the bridge and up to the lighthouse */
-      const tall = innerHeight > innerWidth, beat = async (...ps) => { await Promise.race(ps); acts.replaceChildren(); };
-      cam(800, 450, 1); text("The new light is ready. Bolt is taking every part to the lighthouse."); let c = await cut("bridge"); if (still) await next(); else { const nx = next(); await beat(c.end, nx); c = await cut("door", { fade: 400 }); await beat(c.end, next()); }
-      /* 2: every guide throws their part onto the stand */
-      text("Each guide adds one part."); c = await cut("build", { fade: 450 }); if (tall && !still) { cam(420, 450, 1); wait(1000).then(() => cam(640, 450, 1, 900), () => {}); wait(3400).then(() => cam(1180, 450, 1, 500), () => {}); wait(4300).then(() => cam(830, 450, 1, 600), () => {}); }
-      if (still) await next(); else { [1.42, 2.52, 3.62, 4.72].forEach(t => wait(t * 1000).then(snd.clunk, () => {})); await c.end; }
-      /* 3: the user switches it on */
-      cut("idle", { loop: true, fade: 220 }); if (tall) cam(1010, 450, 1, 800); text("You did the work, so you pull the lever.", "Drag the red handle across, or press it."); await lever(); snd.clunk(); text("The light is back!");
-      c = await cut("on", { fade: 90 }); if (tall) cam(800, 450, 1, 900); await wait(420); snd.big(); const g = glow(800, 352, 460); if (!still) g.animate([{ opacity: 0, scale: .3 }, { opacity: .85, scale: 1 }], 900); g.style.opacity = .85; await wait(3300);
-      /* 4: the beam sweeps the Bay and the last fog goes */
-      clear(); text("The boats can find their way home again."); FG.tint(1); fogIn(true, true); bg("s-night1"); const bm = beams(); bm.k(1); cam(800, 380, 1.4); cam(800, 440, 1, 5200); await wait(200); fogIn(false);  await wait(2600); await next();
-      /* 5: the two prizes */
-      clear(); FG.tint(0); cam(800, 450, 1); text("And look what was hiding in the fog."); c = await cut("pad", { fade: 500 }); for (let k = 0; k < 5; k++) wait(400 + k * 220).then(() => tone(300 + k * 60, 0, .12, .08), () => {}); await wait(1700); snd.rumble(); await wait(700); snd.win(); text("The Launch Pad is open!", "Six missions that use everything you have learned."); await next();
-      text("One more surprise."); if (tall) cam(590, 450, 1); c = await cut("garage", { fade: 500 }); await wait(350); snd.rumble(); await wait(1450); snd.horn(); await c.end; who("rev", tall ? 72 : 78, false, 130); text("The Garage is open!", "Rev will help you build real cars, a motorcycle, a big rig and a tractor."); await next();
-      /* 6: fireworks and the certificate */
-      clear(); bg("s-night1"); cam(800, 440, 1); beams(); const stopFire = fire(); snd.big(); text("You are a Keeper of the Light.", "The whole Bay is yours to explore."); await wait(1800); const url = await until(certificate(o.name)); const cd = el("div", "sc-card", pic); const im = el("img", "", cd); im.alt = `Certificate: ${o.name || "This explorer"} is a Keeper of the Light`; im.src = url; top.style.zIndex = 5; if (!still) im.animate([{ scale: .6, opacity: 0 }, { scale: 1, opacity: 1 }], { duration: 600, easing: "cubic-bezier(.3,1.4,.5,1)" });
+      const tall = () => pic.clientHeight > pic.clientWidth, hold = ms => until(new Promise(r => setTimeout(r, ms)));
+      const CUES = [9.09, 9.94, 10.79, 11.64, 12.95].map(t => [t, snd.clunk]).concat([[13.75, snd.big], [25.2, snd.rumble], [25.9, snd.win], [28.95, snd.rumble], [30.8, snd.horn], [34.6, snd.big]], [0, 1, 2, 3, 4].map(k => [24.1 + k * .22, () => tone(300 + k * 60, 0, .12, .08)])).sort((a, b) => a[0] - b[0]);
+      const line = k => { if (line.k !== k) { line.k = k; text(TELL[k][1], TELL[k][2]); } };
+      const pan = t => { if (!tall()) return .5; let i = 0; while (i < PAN.length - 2 && t > PAN[i + 1][0]) i++; const [a, x] = PAN[i], [b, y] = PAN[i + 1], q = Math.min(1, Math.max(0, (t - a) / (b - a))); return x + (y - x) * q * q * (3 - 2 * q); };
+      bg("g-walk"); cam(pan(0) * 1600, 450, 1); line(0);
+      let v = null, loop = null; if (!still) {
+        const u = await until(Promise.race([Promise.all(warm()), new Promise(r => setTimeout(r, 25000, []))])); /* fetched whole, usually well before */
+        await until(Promise.all([film("grad", u[0] || GRAD), u[1] ? film("loop", u[1]) : 0])); v = clips.grad || null; loop = clips.loop || null;
+      }
+      const put = (e, under) => { e.className = "bg"; e.style.setProperty("--d", "0ms"); if (under) under.before(e); else { const old = [...camEl.querySelectorAll(".bg")]; old[old.length - 1].after(e); } };
+      if (v) try {
+        put(v); await until(Promise.race([v.play(), new Promise((_, no) => setTimeout(no, 4000))])); let c = 0, last = -1, since = performance.now();
+        await until(new Promise((r, no) => { const f = now => { if (over) return r(); const t = v.currentTime;
+          for (; c < CUES.length && CUES[c][0] <= t; c++) if (t - CUES[c][0] < .5) CUES[c][1]();
+          let k = 0; while (k < TELL.length - 1 && TELL[k + 1][0] <= t) k++; line(k); C = [pan(t) * 1600, 450, 1]; camEl.style.transform = at(C);
+          if (v.ended) return r(); if (t !== last || document.hidden) { last = t; since = now; } else { if (v.paused) v.play().catch(() => {}); if (now - since > 15000) return no(0); } requestAnimationFrame(f); }; requestAnimationFrame(f); }));
+        if (loop) { loop.loop = true; put(loop, v); try { await until(Promise.race([loop.play(), new Promise((_, no) => setTimeout(no, 2000))])); await hold(60); v.remove(); } catch (e) { if (e === END) throw e; loop.remove(); } } /* it starts underneath, on the very next picture, so nothing is seen changing */
+      } catch (e) { if (e === END) throw e; v.remove(); v = null; }
+      if (!v) for (let k = line.k; k < TELL.length; k++) { line(k); bg(TELL[k][3], still ? 0 : 500); cam(pan(k ? TELL[k][0] + 1.4 : 0) * 1600, 450, 1); if (k === 3) snd.big(); if (k < TELL.length - 1) await hold(TELL[k][2] ? 6000 : 4200); }
+      /* fireworks and the certificate */
+      const stopFire = fire(); await hold(still ? 2500 : 1100); const url = await until(certificate(o.name)); const cd = el("div", "sc-card", pic); const im = el("img", "", cd); im.alt = `Certificate: ${o.name || "This explorer"} is a Keeper of the Light`; im.src = url; top.style.zIndex = 5; if (!still) im.animate([{ scale: .6, opacity: 0 }, { scale: 1, opacity: 1 }], { duration: 600, easing: "cubic-bezier(.3,1.4,.5,1)" });
       const save = el("a", "go plain"); save.textContent = "Save the picture"; save.href = url; save.download = "keeper-of-the-light.png"; const pick = ask(["Fly a mission", "launch-pad"], ["Build a car", "garage", "alt"], ["See the map", null, "plain"]); acts.append(save); const r = await pick; stopFire(); return r;
     }
-
-    /* the lever: drag it over, press it, or use Enter, Space or the arrow keys */
-    const lever = () => until(new Promise(done => {
-      const b = el("button", "sc-lever", camEl); b.type = "button"; b.setAttribute("aria-label", "Pull the lever to switch on the light"); b.style.left = "1206px"; b.style.top = "629px"; if (!still) b.animate([{ translate: "0 -420px", opacity: 0 }, { translate: "0 0", opacity: 1, offset: .6 }, { translate: "0 -26px", offset: .78 }, { translate: "0 0" }], { duration: 620, easing: "ease-in" }); b.innerHTML = `<img alt="" src="${picUrl("lever")}">`; b.focus({ preventScroll: true }); let x0 = null, a = -38, moved = false, won = false; const set = v => { a = Math.max(-38, Math.min(38, v)); b.style.setProperty("--a", a + "deg"); };
-      const win = () => { if (won) return; won = true; b.classList.add("done"); const from = a, t0 = performance.now(), f = t => { const k = still ? 1 : Math.min(1, (t - t0) / 260); set(from + (38 - from) * k); if (k < 1) requestAnimationFrame(f); else done(); }; f(t0); };
-      b.onpointerdown = e => { x0 = e.clientX; moved = false; b.setPointerCapture(e.pointerId); }; b.onpointermove = e => { if (x0 === null || won) return; const d = Math.max(0, e.clientX - x0) / (at.k * 230) * 76; if (Math.abs(d) > 5) moved = true; set(-38 + d); if (a >= 30) win(); }; b.onpointerup = b.onpointercancel = () => { x0 = null; if (!won && moved) set(-38); }; b.onclick = () => { if (!moved) win(); moved = false; }; b.addEventListener("keydown", e => { if (/^Arrow/.test(e.key)) { e.preventDefault(); win(); } });
-    }));
 
     /* soft fireworks, two bursts a second at most */
     function fire() {
@@ -269,8 +255,8 @@ const Scenes = (() => {
     t("finished all five stops on the road and relit Brainwave Bay", name ? 850 : 800, "500 34px Fredoka, sans-serif", "#5c6681"); t(new Date().toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }), name ? 920 : 880, "500 30px Fredoka, sans-serif", "#5c6681");
     try { return c.toDataURL("image/png"); } catch (e) { return ""; }
   }
-  /* fetch the ceremony's films ahead of time, so it starts at once */
-  let warmed = false; const warm = () => { if (warmed) return; warmed = true; pack("grad"); for (const n of FILM) fetch("path/film/" + n + ".mp4").then(r => r.blob()).catch(() => {}); };
+  /* fetch the graduation's film ahead of time, so it starts at once: two addresses in memory, or "" where one couldn't be fetched */
+  let kept = null; const warm = () => { if (kept) return kept; pack("grad"); return kept = [GRAD, LOOP].map(u => fetch(u).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => URL.createObjectURL(b)).catch(() => { kept = null; return ""; })); };
   return { play, warm };
 })();
 

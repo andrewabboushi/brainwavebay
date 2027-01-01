@@ -9,7 +9,7 @@ const Stop = (() => {
   let O = null;
   if (window.parent && window.parent !== window) window.parent.postMessage({ bay: "here" }, "*");
   const got = i => !!O.ST.stars[i], count = (a, b) => { let n = 0; for (let i = a; i < b; i++) if (got(i)) n++; return n; };
-  const locked = i => i > 0 && !got(i - 1), at = () => Path.STOPS.findIndex(s => s.id === O.id);
+  /* a finished stage never closes */ const locked = i => i > 0 && !got(i) && !got(i - 1), at = () => Path.STOPS.findIndex(s => s.id === O.id);
   /* the Bay listens for these; on its own, a building's page goes back by link */
   function bay(what) { if (window.parent && window.parent !== window) window.parent.postMessage({ bay: what, from: O.id }, "*"); else location.href = "../index.html"; }
 
@@ -24,7 +24,7 @@ const Stop = (() => {
   const firstOpen = () => { for (let i = 0; i < Path.ALL; i++) if (!got(i)) return i; return -1; };
 
   function home(o) {
-    O = o; O.ST.stars = Path.clean(O.ST.stars, Path.ALL); const L = line(), n = count(0, N), now = L.fog ? -1 : firstOpen(), me = Path.STOPS[at()];
+    O = o; O.ST.stars = Path.clean(O.ST.stars, Path.ALL); O.ST.q = asked(O.ST.q); const L = line(), n = count(0, N), now = L.fog ? -1 : firstOpen(), me = Path.STOPS[at()];
     const stage = i => { const s = O.ST.stars[i] || 0, shut = !!L.fog || locked(i); return `<li><button type="button" class="sp-s${s ? " ok" : ""}${i === now ? " now" : ""}" data-i="${i}" ${shut ? "disabled" : ""} aria-label="Stage ${i + 1}, ${O.LV[i].n}${s ? `, finished with ${s} ${s === 1 ? "star" : "stars"}` : i === now ? ", next" : ", not open yet"}"><b>${s ? TICK : i + 1}</b>${O.LV[i].n}${s ? `<i aria-hidden="true">${"★".repeat(s)}</i>` : ""}</button></li>`; };
     const world = w => `<section style="--c:${O.W[w].c}"><h2>${O.W[w].n}</h2><ol>${[0, 1, 2].map(k => stage(w * 3 + k)).join("")}</ol></section>`;
     const deep = n < N ? "Two extra worlds. They open after stage 12." : "Two extra worlds, whenever you like.";
@@ -41,25 +41,30 @@ const Stop = (() => {
   }
 
   /* the same building open in a second window: take over the stars it saves, so an older copy never overwrites newer ones */
-  addEventListener("storage", e => { if (!O || e.key !== Path.STOPS[at()].key) return; const s = Path.read(e.key); O.ST.stars = Path.clean(s && s.stars, Path.ALL); if (!el("home").hidden) O.home(); });
+  addEventListener("storage", e => { if (!O || e.key !== Path.STOPS[at()].key) return; const s = Path.read(e.key); O.ST.stars = Path.clean(s && s.stars, Path.ALL); O.ST.q = asked(s && s.q); if (!el("home").hidden) O.home(); });
+
+  /* The question on the win card. ST.q[i] is 1 once stage i's question has been answered right; the card then skips it and
+     counts its star. Older saves have no q, but three stars can only be won with the right answer. learn(i) before save(). */
+  function asked(q) { const z = {}; if (q && typeof q === "object") for (let i = 0; i < Path.ALL; i++) if (q[i] === 1) z[i] = 1; return z; }
+  const knew = i => O.ST.q[i] === 1 || O.ST.stars[i] === 3, learn = i => { O.ST.q[i] = 1; };
 
   /* the win card: was = Stop.before() taken before the stars were saved */
   const before = () => ({ path: count(0, N) === N, w: O.W.map((_, w) => [0, 1, 2].every(k => got(w * 3 + k))) });
   let opened = false;
   function after(was, cur) {
-    const k = at(), w = Math.floor(cur / 3), L = Path.look(), next = L.stops[k + 1]; opened = !was.path && count(0, N) === N; let say = "";
+    const k = at(), w = Math.floor(cur / 3), L = Path.look(), next = L.stops[k + 1]; /* stage 12 leads to the map until its road has been seen lighting up there. Played again, or with the next stop open already, stage 12 goes on to stage 13 like any other. The ceremony is offered until it has been seen */ const first = !was.path || (k < 4 && !L.seen["part" + k]), end = L.all && !L.grad; opened = count(0, N) === N && (first || cur === N - 1) && (end || first && !(next && next.any)); const left = L.stops.filter(s => !s.done).map(s => s.the); let say = "";
     if (!was.w[w] && [0, 1, 2].every(j => got(w * 3 + j))) say = `New badge: ${O.W[w].b}! `;
     el("winMap").hidden = false;
     if (opened) {
       const h = el("win").querySelector("h2"); h.dataset.t = h.dataset.t || h.textContent; h.textContent = READY[O.id] + "!";
-      say += L.all ? "All five parts are done. It is time to light the lighthouse!" : next && !L.stops[k + 1].any ? `The fog is lifting from ${next.the}.` : "That is one more part of the new light.";
-      el("winMap").textContent = "Keep going here"; el("winNext").textContent = L.all ? "Light the lighthouse" : "See what opened";
+      say += end ? "All five parts are done. It is time to light the lighthouse!" : next && !next.any ? `The fog is lifting from ${next.the}.` : left.length ? `Still to finish for the new light: ${left.join(", ").replace(/, ([^,]*)$/, " and $1")}.` : "";
+      el("winMap").hidden = true; el("winNext").textContent = end ? "Light the lighthouse" : "See the map";
     } else { const last = cur >= Path.ALL - 1; el("winMap").textContent = "All stages"; el("winMap").hidden = last; el("winNext").textContent = last ? "All stages" : "Next stage →"; }
     el("winNews").textContent = say;
   }
   function begin() { opened = false; const h = el("win").querySelector("h2"); if (h.dataset.t) h.textContent = h.dataset.t; el("winNews").textContent = ""; }
   function winNext(cur) { O.snd("click"); if (opened) bay("opened"); else if (cur < Path.ALL - 1) O.start(cur + 1); else O.home(); }
-  function winMap() { O.snd("click"); if (opened) O.start(N); else O.home(); }
+  function winMap() { O.snd("click"); O.home(); }
   /* a link to one stage: play it if it is open, else stay on this page and say why */
   function link(hash) {
     const m = /^#level-(\d+)$/.exec(hash); if (!m) return; const i = m[1] - 1; if (!O.LV[i] || i >= Path.ALL) return; const L = Path.look();
@@ -67,5 +72,5 @@ const Stop = (() => {
     if (L.stops[at()].open) el("spLine").textContent = `${O.LV[i].n} is stage ${i + 1}. Next up here is stage ${firstOpen() + 1}, ${O.LV[firstOpen()].n}.`;
   }
   const num = i => i < N ? `${i + 1} of ${N}` : i + 1;
-  return { home, before, after, begin, winNext, winMap, link, num, locked };
+  return { home, knew, learn, before, after, begin, winNext, winMap, link, num, locked };
 })();
